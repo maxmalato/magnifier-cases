@@ -44,14 +44,14 @@ describe('appName', () => {
     expect(offenders).toEqual([])
   })
 
-  it('o nome no endereço do site (casos-da-lupa) só aparece na configuração do Worker', () => {
-    // O nome do Worker vira o endereço público (decisão do dono, 27/11/2026). Se o nome mudar
+  it('o nome no endereço do site (casosdalupa) só aparece na configuração do Worker', () => {
+    // O nome do Worker vira o endereço público (decisão do dono, 07/12/2026). Se o nome mudar
     // depois da consulta ao INPI, só este arquivo (e o appName) muda.
     const slug = appName
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .toLocaleLowerCase('pt-BR')
-      .replace(/\s+/g, '-')
+      .replace(/\s+/g, '')
     const allowed = join(root, 'apps/server/wrangler.jsonc')
     const found = [...files(root)]
       .filter((file) => file !== fileURLToPath(import.meta.url))
