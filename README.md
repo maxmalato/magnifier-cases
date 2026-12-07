@@ -30,7 +30,7 @@ Detalhes e medições em [`docs/quality-checklist.md`](docs/quality-checklist.md
 
 ## Situação
 
-Etapa 6 (acabamento) concluída: sons, animações, revisão de acessibilidade, leitura fácil, medições de desempenho e o botão "Encerrar partida" em todos os modos. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. Etapa 7 (partidas reais e publicação) em andamento: a publicação na Cloudflare está preparada e o roteiro das partidas de teste está em `docs/playtests/README.md`. Veja `docs/ROADMAP.md`.
+Etapa 6 (acabamento) concluída: sons, animações, revisão de acessibilidade, leitura fácil, medições de desempenho e o botão "Encerrar partida" em todos os modos. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado. Próxima: Etapa 7, nova dinâmica dos mistérios, com fichas de características e caderno preenchido pela equipe (proposta em `docs/new-dynamics.md`); depois, Etapa 8, partidas reais e versão 1.0. Veja `docs/ROADMAP.md`.
 
 ## Como rodar
 
@@ -76,6 +76,7 @@ As dependências apontam para dentro: a interface e o servidor dependem do motor
 - [Relatórios da simulação](docs/simulation/README.md)
 - [Publicação na Cloudflare](docs/deploy.md)
 - [Partidas de teste com pessoas](docs/playtests/README.md)
+- [Nova dinâmica dos mistérios (proposta)](docs/new-dynamics.md)
 - [Instruções para o Claude Code](CLAUDE.md)
 
 ## Privacidade

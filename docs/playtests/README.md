@@ -1,4 +1,6 @@
-# Partidas de teste com pessoas (Etapa 7)
+# Partidas de teste com pessoas (Etapa 8)
+
+A dinâmica dos mistérios vai mudar na Etapa 7 (`docs/new-dynamics.md`). As anotações feitas antes disso valem como base; as taxas de vitória precisam ser medidas de novo com a dinâmica nova.
 
 Roteiro para as partidas com família e amigos. O objetivo é saber se as taxas de vitória reais ficam perto das faixas-alvo e decidir os pontos "a testar" das regras. O jogo não coleta nada sozinho (sem analytics, LGPD): os resultados são anotados à mão, **sem nome nem dado pessoal**. Use só apelidos ou "Jogador 1, 2…". Para crianças, anote no máximo "criança" ou "adulto".
 

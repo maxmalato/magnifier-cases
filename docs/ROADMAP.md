@@ -17,7 +17,8 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 4 – Online | Concluída | `v0.5-online` |
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
-| 7 – Calibração com partidas reais e publicação | Em andamento | `v1.0` |
+| 7 – Nova dinâmica dos mistérios | Proposta em revisão (`docs/new-dynamics.md`) | `v0.10-new-dynamics` |
+| 8 – Calibração com partidas reais e publicação | Em andamento (publicado; partidas reais depois da Etapa 7) | `v1.0` |
 
 ## Etapa 0 – Fundação
 
@@ -106,9 +107,24 @@ Deixa o projeto pronto para receber código.
 - Checklist em `docs/quality-checklist.md`.
 - `README.md` e `README.en.md` finais.
 
-**Ficou para a Etapa 7:** teste com leitor de tela real (TalkBack ou VoiceOver) e novo teste em aparelhos reais depois da publicação com HTTPS (instalação do app e sons).
+**Ficou para a Etapa 8:** teste com leitor de tela real (TalkBack ou VoiceOver) e novo teste em aparelhos reais depois da publicação com HTTPS (instalação do app e sons).
 
-## Etapa 7 – Calibração com partidas reais e publicação
+## Etapa 7 – Nova dinâmica dos mistérios
+
+Pedido do dono depois das primeiras partidas (07/12/2026): vencer era só ler listas de descartados. Proposta completa em `docs/new-dynamics.md`.
+
+- Fichas de suspeitos e lugares com características; pistas por característica que a equipe cruza com as fichas.
+- Caderno que a equipe preenche a partir do Investigador (com conferência no Investigador, sem conferência no Perito e na Lenda).
+- Pistas-guia, que apontam onde há uma pista importante.
+- Limite de acusações erradas no Perito (2) e na Lenda (1), nos dados.
+- Nova calibração na simulação e "Como jogar" refeito.
+
+**Pronto quando:** metas da simulação cumpridas com a dinâmica nova, "dupla por dupla" medido de novo, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+## Etapa 8 – Calibração com partidas reais e publicação
+
+Era a Etapa 7 até 07/12/2026. A publicação já foi feita; as partidas reais com a dinâmica nova vêm depois da Etapa 7.
+
 
 - Partidas com pessoas (família e amigos) em cada nível e tamanho de equipe. Ajuste do bot casual e dos valores **nos dados**.
 - Revisão jurídica (LGPD, ECA Digital) e consulta ao INPI pelo dono do projeto.
@@ -129,7 +145,13 @@ Deixa o projeto pronto para receber código.
 
 ## Depois da v1
 
-Só começam depois que a v1 estiver finalizada: papéis e habilidades ("Modo Equipe", regras seção 10), outros temas, casos em capítulos, enigmas de código como tipo de pista.
+Aprovado pelo dono em 07/12/2026 (detalhes em `docs/new-dynamics.md`, seção 9):
+
+- **v1.1:** pistas que se combinam e escolha da pergunta no interrogatório.
+- **v1.2:** enigmas (bilhete rasgado e cadeado de símbolos, gerados pela semente, com "Pular enigma"; os outros veem e sugerem, quem recebeu resolve). A ordem entre v1.1 e v1.2 pode trocar depois das partidas reais.
+- **v1.3:** evidências na maleta, desafio do dia e revelação contada como história.
+
+Depois: papéis e habilidades ("Modo Equipe", regras seção 10), outros temas e casos em capítulos.
 
 ## Prompt sugerido para a primeira sessão
 
