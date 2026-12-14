@@ -162,9 +162,9 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 | Nível (`id`) | Suspeitos × lugares | Ações | Início | Acusação errada custa | Ruído | Exclusão em grupo | Parcial (`only-*`) | Folga mínima |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aprendiz (`apprentice`) | 5 × 5 | 11 (10) | 12:30 (13:00) | 1 ação (30 min) | 0% | 1 a 2 | 0% | ≥ 3 |
-| Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 10% | 1 a 3 | 15% | ≥ 2 |
-| Perito (`expert`) | 8 × 8 | 12 (8) | 12:00 (14:00) | 2 ações (1 h) | 20% | 2 a 4 | 25% | ≥ 1 |
-| Lenda (`legend`) | 10 × 10 | 10 (7) | 13:00 (14:30) | 3 ações (1 h 30) | 30% | 2 a 5 | 35% | ≥ 0 |
+| Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 5% (10%) | 1 a 3 | 15% | ≥ 2 |
+| Perito (`expert`) | 8 × 8 | 13 (12) | 11:30 (12:00) | 2 ações (1 h) | 10% (20%) | 2 a 4 | 25% | ≥ 1 |
+| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 10% (30%) | 2 a 5 | 35% | ≥ 0 |
 
 - "Ruído" é a taxa de cartas sem efeito. "Exclusão em grupo" é o tamanho do grupo nas cartas `exclude-*`. "Parcial" é a taxa de cartas `only-*`.
 - Dica de jogada (`suggest`): ligada só no Aprendiz, desligada nos outros níveis (decisão de 25/11/2026; o valor fica nos dados, em `suggestEnabled`).
@@ -193,10 +193,10 @@ As taxas abaixo são **metas** a validar. Ainda não houve simulação: ela depe
 
 | Nível | Bot ideal (mínimo) | Bot casual (proxy de equipe real) | Mistérios resolvíveis | Folga mínima do caminho mais curto |
 | --- | --- | --- | --- | --- |
-| Aprendiz | 98% | 85–95% | 100% | ≥ 3 ações |
-| Investigador | 90% | 65–80% | 100% | ≥ 2 ações |
-| Perito | 75% | 45–60% | 100% | ≥ 1 ação |
-| Lenda | 55% | 25–40% | 100% | ≥ 0 ação |
+| Aprendiz | 98% | 80–90% (85–95%) | 100% | ≥ 3 ações |
+| Investigador | 90% | 60–75% (65–80%) | 100% | ≥ 2 ações |
+| Perito | 75% | 40–55% (45–60%) | 100% | ≥ 1 ação |
+| Lenda | 55% | 20–35% (25–40%) | 100% | ≥ 0 ação |
 
 - **Resolvível** (oráculo): existe um caminho de custo ≤ ações do nível que determina a solução (seção 4.6).
 - **Bot ideal:** joga bem sem conhecer a resposta. Por isso a taxa dele fica abaixo de 100% mesmo com todos os mistérios resolvíveis.
@@ -281,6 +281,8 @@ Na v1, o código **não** implementa papéis. O ponto de extensão está descrit
 ## 15. Registro de decisões
 
 Decisão nova entra no topo, com data e motivo.
+
+- **14/12/2026 — Calibração da nova dinâmica (Etapa 7, passos 2 e 3).** Valores (inicial) nos dados: pistas-guia 15% no Aprendiz e no Investigador e 10% no Perito e na Lenda; indícios por característica em 70% a 80% das pistas com efeito (o resto são álibis por nome), com 30% a 50% de indícios "não tem"; ruído menor (0%, 5%, 10% e 10%); caderno automático no Aprendiz, conferido no Investigador e livre no Perito e na Lenda (onde qualquer dupla pode ser acusada); limite de erros 2 no Perito e 1 na Lenda. Para cumprir as metas, o Perito passou de 12 para 13 ações e a Lenda de 10 para 11 (seção 7). Faixas do bot casual 5 pontos mais exigentes (seção 9), como aprovado para o público jovem e adulto. O bot casual passou a representar jovens e adultos (acusa cedo mais vezes, esquece menos pistas, às vezes não entende uma pista misteriosa), e o bot ideal só chuta "dupla por dupla" quando os erros que ainda restam cobrem todas as duplas. **Resultado (`docs/simulation/2026-12-14-new-dynamics`):** bot ideal 99%, 94%, 85% e 59% (metas 98%, 90%, 75% e 55%), diferença ideal − aleatório de 26 a 44 pontos; no Perito e na Lenda o bot ideal erra em média 0,7 e 0,5 acusações por partida (o "dupla por dupla" acabou ali), enquanto no Aprendiz e no Investigador ainda erra 3,3 e 2,1 (sem limite, por decisão). O bot casual ficou acima da faixa em todos os níveis (97%, 88%, 80% e 50%): ele lê os conjuntos das pistas direto e não sofre com o caderno manual nem com as fichas, então só as partidas reais (Etapa 8) dizem quanto a dinâmica nova pesa para pessoas.
 
 - **14/12/2026 — Pistas misteriosas nos níveis altos; público principal jovem e adulto.** (1) No Perito e na Lenda, os indícios mostram só o achado, sem a frase final que diz a característica; no Aprendiz e no Investigador, a frase final continua (`docs/new-dynamics.md`, seção 4). (2) O dono informou que o público principal será de jovens e adultos, com poucas crianças. **Decidido pelo dono (14/12/2026):** (a) o conteúdo continua livre (tom leve, sem dados pessoais, sem chat) e os cuidados da LGPD e do ECA Digital seguem na revisão jurídica, porque crianças ainda podem jogar; (b) frases curtas na interface (até 12 palavras), e pistas do Perito e da Lenda com até 16 palavras por frase; (c) metas de vitória recalibradas no passo 3 da Etapa 7, um pouco mais exigentes para jovens e adultos, principalmente no Perito e na Lenda; (d) o bot casual passa a representar uma equipe casual de jovens e adultos (menos "esquecer de riscar", mais "acusar cedo demais").
 
