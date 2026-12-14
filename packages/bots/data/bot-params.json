@@ -1,11 +1,16 @@
 {
   "casual": {
-    "mistakeRate": 0.2,
-    "ignorePartialRate": 0.3,
-    "earlyAccuseRate": 0.3,
-    "earlyAccuseMaxPairs": 4
+    "mistakeRate": 0.15,
+    "ignorePartialRate": 0.15,
+    "earlyAccuseRate": 0.4,
+    "earlyAccuseMaxPairs": 4,
+    "misreadMysteryRate": 0.2
   },
   "random": {
     "accuseMaxPairs": 2
+  },
+  "model": {
+    "traitShare": 0.35,
+    "leadBonus": 2
   }
 }

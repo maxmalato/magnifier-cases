@@ -18,6 +18,7 @@ import {
   expectedGain,
   guessingIsSafe,
   openPairs,
+  pointedByLead,
   type Pair,
 } from './belief.ts'
 import { botParams, type BotParams } from './params.ts'
@@ -59,8 +60,9 @@ function idealDecision(
   view: PublicView,
   ignorePartial: boolean,
   pick: (pairs: Pair[]) => Pair,
+  ignoreMystery = false,
 ): Decision | null {
-  const belief = beliefOf(view, ignorePartial)
+  const belief = beliefOf(view, ignorePartial, ignoreMystery)
   const pairs = openPairs(view, belief)
   // sem dupla possível na crença (não deveria acontecer): usa os candidatos do motor
   const options = pairs.length > 0 ? pairs : openPairs(view)
@@ -71,7 +73,9 @@ function idealDecision(
   if (view.actionsLeft <= 1) return { action: accuse(pick(options)), reason: 'last-action' }
   let best: { source: CardSource; score: number } | null = null
   for (const source of affordable(view)) {
-    const score = expectedGain(view, source, belief) / costToOpen(view, source)
+    // carta apontada por uma pista-guia vale mais: ela é do caminho mais curto
+    const bonus = pointedByLead(view, source) ? botParams.model.leadBonus : 1
+    const score = (bonus * expectedGain(view, source, belief)) / costToOpen(view, source)
     if (score > 1e-9 && (best === null || score > best.score)) best = { source, score }
   }
   if (best) return { action: actionToOpen(view, best.source), reason: 'best-card' }
@@ -102,7 +106,12 @@ export function casualMove(
     if (options.length > 0)
       return { action: actionToOpen(view, rng.pick(options)), reason: 'mistake' }
   }
-  return idealDecision(view, rng.next() < params.ignorePartialRate, pick)
+  return idealDecision(
+    view,
+    rng.next() < params.ignorePartialRate,
+    pick,
+    rng.next() < params.misreadMysteryRate,
+  )
 }
 
 export function randomMove(
