@@ -20,7 +20,13 @@
     "placeTargetRate": 0.5,
     "minSlack": 3,
     "suggestEnabled": true,
-    "maxAttempts": 500
+    "maxAttempts": 500,
+    "leadRate": 0.15,
+    "traitRate": 0.7,
+    "traitLacksRate": 0.3,
+    "clueStyle": "explicit",
+    "notebookMode": "auto",
+    "maxWrongAccusations": null
   },
   {
     "id": "investigator",
@@ -30,7 +36,7 @@
     "actionMinutes": 30,
     "deadline": "18:00",
     "wrongAccusationCost": 1,
-    "noiseRate": 0.1,
+    "noiseRate": 0.05,
     "excludeGroupSize": {
       "min": 1,
       "max": 3
@@ -43,17 +49,23 @@
     "placeTargetRate": 0.5,
     "minSlack": 2,
     "suggestEnabled": false,
-    "maxAttempts": 500
+    "maxAttempts": 500,
+    "leadRate": 0.15,
+    "traitRate": 0.7,
+    "traitLacksRate": 0.4,
+    "clueStyle": "explicit",
+    "notebookMode": "checked",
+    "maxWrongAccusations": null
   },
   {
     "id": "expert",
     "suspectCount": 8,
     "placeCount": 8,
-    "actionsTotal": 12,
+    "actionsTotal": 13,
     "actionMinutes": 30,
     "deadline": "18:00",
     "wrongAccusationCost": 2,
-    "noiseRate": 0.2,
+    "noiseRate": 0.1,
     "excludeGroupSize": {
       "min": 2,
       "max": 4
@@ -66,17 +78,23 @@
     "placeTargetRate": 0.5,
     "minSlack": 1,
     "suggestEnabled": false,
-    "maxAttempts": 500
+    "maxAttempts": 500,
+    "leadRate": 0.1,
+    "traitRate": 0.75,
+    "traitLacksRate": 0.5,
+    "clueStyle": "mysterious",
+    "notebookMode": "free",
+    "maxWrongAccusations": 2
   },
   {
     "id": "legend",
     "suspectCount": 10,
     "placeCount": 10,
-    "actionsTotal": 10,
+    "actionsTotal": 11,
     "actionMinutes": 30,
     "deadline": "18:00",
     "wrongAccusationCost": 3,
-    "noiseRate": 0.3,
+    "noiseRate": 0.1,
     "excludeGroupSize": {
       "min": 2,
       "max": 5
@@ -89,6 +107,12 @@
     "placeTargetRate": 0.5,
     "minSlack": 0,
     "suggestEnabled": false,
-    "maxAttempts": 500
+    "maxAttempts": 500,
+    "leadRate": 0.1,
+    "traitRate": 0.8,
+    "traitLacksRate": 0.5,
+    "clueStyle": "mysterious",
+    "notebookMode": "free",
+    "maxWrongAccusations": 1
   }
 ]

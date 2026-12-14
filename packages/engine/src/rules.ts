@@ -22,6 +22,7 @@ export function applyEffect(lists: CandidateLists, effect: ClueEffect): Candidat
     case 'only-places':
       return { ...lists, places: lists.places.filter((id) => effect.ids.includes(id)) }
     case 'none':
+    case 'lead':
       return lists
   }
 }

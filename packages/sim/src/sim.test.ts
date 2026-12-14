@@ -23,7 +23,9 @@ describe('simulação', () => {
       if (o.won) expect(o.solvedAt).not.toBeNull()
       else {
         expect(o.solvedAt).toBeNull()
-        expect(o.actionsUsed).toBe(params.actionsTotal)
+        // tempo esgotado gasta todas as ações; acusações esgotadas podem acabar antes
+        if (o.cause !== 'accusations-exhausted') expect(o.actionsUsed).toBe(params.actionsTotal)
+        else expect(o.wrongAccusations).toBe((params.maxWrongAccusations ?? 0) + 1)
       }
     }
   })

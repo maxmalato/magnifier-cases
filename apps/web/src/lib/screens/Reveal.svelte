@@ -6,6 +6,7 @@
   import Avatar from '../ui/Avatar.svelte'
   import Header from '../ui/Header.svelte'
   import { t, ui } from '../locale.svelte.ts'
+  import { endTitleKey } from '../text.ts'
 
   let {
     game,
@@ -35,10 +36,12 @@
     <div class="top anim-pop" role="status" aria-live="polite">
       <Avatar name={nameOf(reveal.solution.culpritId, ui.locale)} size={96} />
       <span class="label">
-        {won ? t('reveal.solved') : ended ? t('reveal.ended') : t('reveal.timeout')}
+        {t(endTitleKey(view.phase))}
       </span>
       {#if ended}
         <p class="lead">{t('reveal.endedLead')}</p>
+      {:else if view.phase === 'exhausted'}
+        <p class="lead">{t('reveal.exhaustedLead')}</p>
       {:else if !won}
         <p class="lead">{themeText('theme.timeoutTitle', ui.locale)}</p>
       {/if}

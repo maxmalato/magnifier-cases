@@ -1,6 +1,6 @@
 // Textos montados a partir da visão pública (nomes vêm do conteúdo, frases da interface).
 import { formatItem, formatList, type Locale } from '@magnifier-cases/content'
-import type { ClueEffect, LevelId } from '@magnifier-cases/engine'
+import type { ClueEffect, LevelId, Phase } from '@magnifier-cases/engine'
 import type { SuggestionTarget } from '@magnifier-cases/protocol'
 import { t, type MessageKey } from '../i18n.ts'
 
@@ -18,7 +18,17 @@ export function effectSummary(effect: ClueEffect, locale: Locale): string {
       return t(locale, 'result.only', { list: formatList(effect.ids, locale, 'def', 'or') })
     case 'none':
       return t(locale, 'result.none')
+    case 'lead':
+      return t(locale, 'result.lead')
   }
+}
+
+/** Título da revelação conforme o fim da partida. */
+export function endTitleKey(phase: Phase): MessageKey {
+  if (phase === 'won') return 'reveal.solved'
+  if (phase === 'ended') return 'reveal.ended'
+  if (phase === 'exhausted') return 'reveal.exhausted'
+  return 'reveal.timeout'
 }
 
 /** Texto de uma sugestão (opinar): "interrogar o Seu Zé", "ir à Padaria". */

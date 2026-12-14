@@ -10,7 +10,9 @@ import { themeTexts } from './party-cake/ui.ts'
 
 /** Textos da nova dinâmica (docs/new-dynamics.md): indícios de cada característica e pistas-guia. */
 const traitClueKeys = [
-  ...partyCake.traits.flatMap((t) => [`clue.trait.${t.id}.has`, `clue.trait.${t.id}.lacks`]),
+  ...partyCake.traits.flatMap((t) =>
+    ['has', 'lacks'].flatMap((p) => [`clue.trait.${t.id}.${p}`, `clue.trait.${t.id}.${p}.mystery`]),
+  ),
   'clue.lead-place',
   'clue.lead-suspect',
 ]

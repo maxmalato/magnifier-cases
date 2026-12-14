@@ -18,10 +18,16 @@ export type ClueEffect =
   | { readonly kind: 'only-places'; readonly ids: readonly PlaceId[] }
   /** Ruído: verdadeiro e sem efeito. */
   | { readonly kind: 'none' }
+  /**
+   * Pista-guia (nova dinâmica): não descarta nada; aponta a origem de uma pista-chave (do
+   * caminho mais curto do solucionador). Não tem modelo no tema: o texto depende do alvo.
+   */
+  | { readonly kind: 'lead'; readonly target: CardSource }
 
-// Garante que os tipos de efeito do schema e da união são os mesmos.
-type _SameKinds = ClueEffect['kind'] extends ClueEffectKind
-  ? ClueEffectKind extends ClueEffect['kind']
+// Garante que os tipos de efeito do schema (os que têm modelo no tema) e da união são os mesmos.
+type TemplatedKind = Exclude<ClueEffect['kind'], 'lead'>
+type _SameKinds = TemplatedKind extends ClueEffectKind
+  ? ClueEffectKind extends TemplatedKind
     ? true
     : never
   : never
@@ -30,6 +36,15 @@ export const _sameKinds: _SameKinds = true
 export type CardSource =
   | { readonly type: 'place'; readonly id: PlaceId }
   | { readonly type: 'suspect'; readonly id: SuspectId }
+
+/**
+ * Indício por característica (nova dinâmica): o efeito é o conjunto do elenco que tem a
+ * característica (`has` → only-*, `lacks` → exclude-*). Público quando a carta abre.
+ */
+export interface TraitClue {
+  readonly id: string
+  readonly polarity: 'has' | 'lacks'
+}
 
 /** Ids que preenchem o modelo de texto (ex.: { suspects: [...], source: [...] }). */
 export type Slots = Readonly<Record<string, readonly string[]>>
@@ -43,6 +58,8 @@ export interface ClueCard {
   readonly textKey: string
   /** SECRETO enquanto a carta está fechada. */
   readonly slots: Slots
+  /** SECRETO enquanto a carta está fechada: a característica do indício, se for um. */
+  readonly trait?: TraitClue
   readonly opened: boolean
   readonly openedAtAction?: number
   readonly openedBySeat?: SeatId
@@ -73,8 +90,11 @@ export interface WrongAccusation {
   readonly seat: SeatId
 }
 
-/** `ended`: a equipe encerrou a partida antes do fim (o jogo revela a resposta). */
-export type Phase = 'playing' | 'won' | 'timeout' | 'ended'
+/**
+ * `ended`: a equipe encerrou a partida antes do fim. `exhausted`: passou do limite de
+ * acusações erradas do nível. Nos dois, o jogo revela a resposta.
+ */
+export type Phase = 'playing' | 'won' | 'timeout' | 'ended' | 'exhausted'
 
 export interface GameState {
   readonly level: LevelId
@@ -117,6 +137,7 @@ export interface OpenedCard {
   readonly effect: ClueEffect
   readonly textKey: string
   readonly slots: Slots
+  readonly trait?: TraitClue
   readonly openedAtAction: number
   readonly openedBySeat: SeatId
 }
@@ -139,6 +160,7 @@ export interface RevealedCard {
   readonly effect: ClueEffect
   readonly textKey: string
   readonly slots: Slots
+  readonly trait?: TraitClue
   /** Já tinha sido aberta pela equipe? */
   readonly opened: boolean
 }
@@ -173,6 +195,8 @@ export type GameEvent =
   | { readonly type: 'timed-out' }
   /** A equipe encerrou a partida antes do fim. */
   | { readonly type: 'ended' }
+  /** Passou do limite de acusações erradas do nível. */
+  | { readonly type: 'accusations-exhausted' }
   | { readonly type: 'revealed'; readonly reveal: Reveal }
 
 /** Motivos de recusa: só códigos, nunca dados do mistério. */

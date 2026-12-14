@@ -41,6 +41,7 @@ export function eliminationMask(card: Pick<ClueCard, 'effect'>, cast: Cast): num
     case 'only-places':
       return allP & ~bitsOf(e.ids, cast.places, n)
     case 'none':
+    case 'lead':
       return 0
   }
 }

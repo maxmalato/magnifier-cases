@@ -187,6 +187,65 @@ describe('acusação', () => {
   })
 })
 
+describe('acusação na nova dinâmica (caderno da equipe e limite de erros)', () => {
+  const wrongPairs = (state: GameState) =>
+    state.cast.suspects
+      .filter((id) => id !== state.solution.culpritId)
+      .map((suspectId) => ({
+        type: 'accuse' as const,
+        suspectId,
+        placeId: state.solution.hideoutId,
+      }))
+
+  it('onde a equipe risca, dá para acusar um item já descartado (o motor não entrega a dedução)', () => {
+    // Seu Zé descarta Dona Lúcia e Profª Rita
+    const auto = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+    expect(
+      transition(auto, { type: 'accuse', suspectId: 'miss-lucia', placeId: 'bakery' }, B),
+    ).toMatchObject({ reason: 'suspect-eliminated' })
+    for (const level of ['investigator', 'expert', 'legend'] as const) {
+      const s = play(makeState({}, level), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+      const r = transition(s, { type: 'accuse', suspectId: 'miss-lucia', placeId: 'bakery' }, B)
+      expect(r.ok, level).toBe(true)
+      // a dupla aparece entre as ações possíveis
+      expect(legalActions(viewFor(s))).toContainEqual({
+        type: 'accuse',
+        suspectId: 'miss-lucia',
+        placeId: 'bakery',
+      })
+    }
+  })
+
+  it('Lenda: o 2º erro encerra a partida e revela a resposta', () => {
+    const s = makeState({}, 'legend')
+    expect(s.params.maxWrongAccusations).toBe(1)
+    const [first, second] = wrongPairs(s)
+    const one = ok(transition(s, first as Action, A))
+    expect(one.state.phase).toBe('playing')
+    const two = ok(transition(one.state, second as Action, B))
+    expect(two.state.phase).toBe('exhausted')
+    expect(two.events.map((e) => e.type)).toEqual([
+      'accused-wrong',
+      'accusations-exhausted',
+      'revealed',
+    ])
+    expect(viewFor(two.state).reveal?.solution).toEqual(s.solution)
+    expect(legalActions(viewFor(two.state))).toEqual([])
+  })
+
+  it('Perito: 2 erros são permitidos, o 3º encerra; Aprendiz e Investigador sem limite', () => {
+    const s = makeState({ actionsLeft: 12 }, 'expert')
+    const [a, b, c] = wrongPairs(s)
+    const after = play(s, [a, b] as Action[])
+    expect(after.phase).toBe('playing')
+    expect(ok(transition(after, c as Action, { seat: after.activeSeat })).state.phase).toBe(
+      'exhausted',
+    )
+    for (const level of ['apprentice', 'investigator'] as const)
+      expect(makeState({}, level).params.maxWrongAccusations).toBeNull()
+  })
+})
+
 describe('encerrar a partida', () => {
   it('termina na hora, sem gastar tempo, e revela a resposta', () => {
     const state = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze' }])

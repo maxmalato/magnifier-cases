@@ -55,10 +55,28 @@ export const DifficultyParamsSchema = z
     placeTargetRate: rate,
     minSlack: z.int().min(0),
     suggestEnabled: z.boolean(),
+    // ---- nova dinâmica (Etapa 7, docs/new-dynamics.md) ----
+    /** Taxa de pistas-guia (apontam onde há uma pista-chave; não descartam nada). */
+    leadRate: rate,
+    /** Das pistas com efeito, a taxa de indícios por característica; o resto são álibis. */
+    traitRate: rate,
+    /** Dos indícios, a taxa dos negativos ("não tem"); o resto são positivos ("tem"). */
+    traitLacksRate: rate,
+    /** explicit: o indício diz a característica; mysterious: só o achado (Perito e Lenda). */
+    clueStyle: z.enum(['explicit', 'mysterious']),
+    /**
+     * auto: o caderno risca sozinho e a acusação bloqueia o que foi descartado; checked: a equipe
+     * risca e o jogo confere; free: a equipe risca, sem conferência. Nos dois últimos, qualquer
+     * dupla pode ser acusada.
+     */
+    notebookMode: z.enum(['auto', 'checked', 'free']),
+    /** Acusações erradas permitidas; a seguinte encerra a partida. null: sem limite. */
+    maxWrongAccusations: z.int().min(0).nullable(),
     /** Tentativas do gerador antes de desistir (MysteryGenerationError). */
     maxAttempts: z.int().min(1),
   })
   .refine((p) => p.noiseRate + p.includeRate <= 1, 'noiseRate + includeRate passa de 1')
+  .refine((p) => p.noiseRate + p.leadRate <= 1, 'noiseRate + leadRate passa de 1')
   .refine(
     (p) => p.actionsTotal * p.actionMinutes <= minutesOf(p.deadline),
     'o relógio começaria antes da meia-noite',

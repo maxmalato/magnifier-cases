@@ -14,7 +14,7 @@
   import QrCode from '../ui/QrCode.svelte'
   import SoundToggle from '../ui/SoundToggle.svelte'
   import { roomLink } from '../online/link.ts'
-  import { suggestionText } from '../text.ts'
+  import { endTitleKey, suggestionText } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
   import { appName } from '@magnifier-cases/content'
 
@@ -105,13 +105,10 @@
     <section class="reveal" role="status" aria-live="polite">
       <Avatar name={nameOf(reveal.solution.culpritId, ui.locale)} size={120} />
       <span class="label">
-        {view.phase === 'won'
-          ? t('reveal.solved')
-          : view.phase === 'ended'
-            ? t('reveal.ended')
-            : t('reveal.timeout')}
+        {t(endTitleKey(view.phase))}
       </span>
       {#if view.phase === 'ended'}<p class="lead">{t('reveal.endedLead')}</p>{/if}
+      {#if view.phase === 'exhausted'}<p class="lead">{t('reveal.exhaustedLead')}</p>{/if}
       <h1>
         {themeText('theme.revealCulprit', ui.locale, { culprit: [reveal.solution.culpritId] })}
       </h1>

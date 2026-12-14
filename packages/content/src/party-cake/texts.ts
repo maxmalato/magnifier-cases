@@ -173,6 +173,65 @@ const ptBR: Texts = {
   'clue.trait.benches.lacks': {
     other: 'Não tinha onde sentar perto do esconderijo. O bolo não está num lugar com bancos.',
   },
+  // Perito e Lenda (pistas misteriosas): só o achado, sem dizer a característica
+  'clue.trait.hat.has.mystery': { other: 'Na parede, vi a sombra de alguém com aba na cabeça.' },
+  'clue.trait.hat.lacks.mystery': { other: 'O vento bagunçou todo o cabelo de quem levou o bolo.' },
+  'clue.trait.glasses.has.mystery': { other: 'Achei uma lente pequena e redonda perto do bolo.' },
+  'clue.trait.glasses.lacks.mystery': {
+    other: 'Vi bem os olhos de quem levou o bolo, sem nada na frente.',
+  },
+  'clue.trait.animal.has.mystery': {
+    other: 'Achei pelos, penas e marcas de patinhas na toalha da mesa.',
+  },
+  'clue.trait.animal.lacks.mystery': {
+    other: 'Quem levou o bolo abriu a porta girando a maçaneta.',
+  },
+  'clue.trait.wheels.has.mystery': { other: 'No chão de terra, tinha duas linhas finas e retas.' },
+  'clue.trait.wheels.lacks.mystery': { other: 'No chão, só pegadas, nenhuma linha reta.' },
+  'clue.trait.dirt-hands.has.mystery': {
+    other: 'O pano do bolo ficou com cheiro de terra molhada.',
+  },
+  'clue.trait.dirt-hands.lacks.mystery': {
+    other: 'O pano do bolo continua branquinho, sem uma sujeira.',
+  },
+  'clue.trait.apron.has.mystery': {
+    other: 'Perto do bolo, achei um bolso de pano, de roupa de trabalho.',
+  },
+  'clue.trait.apron.lacks.mystery': { other: 'Quem levou o bolo estava de roupa de passeio.' },
+  'clue.trait.bag.has.mystery': {
+    other: 'O bolo sumiu de uma vez, sem cair nenhuma migalha no caminho.',
+  },
+  'clue.trait.bag.lacks.mystery': {
+    other: 'Caíram migalhas por todo o caminho, como se o bolo fosse no colo.',
+  },
+  'clue.trait.bow.has.mystery': { other: 'Achei uma fita colorida caída perto do bolo.' },
+  'clue.trait.bow.lacks.mystery': { other: 'Vi quem levou o bolo de costas, sem nada amarrado.' },
+  'clue.trait.reach-high.has.mystery': {
+    other: 'O bolo estava no alto da prateleira, e ninguém usou escada.',
+  },
+  'clue.trait.reach-high.lacks.mystery': {
+    other: 'Achei um banquinho arrastado até a prateleira do bolo.',
+  },
+  'clue.trait.roof.has.mystery': { other: 'O bolo não pegou sol nem chuva.' },
+  'clue.trait.roof.lacks.mystery': { other: 'Caiu uma folha seca em cima do bolo.' },
+  'clue.trait.food-smell.has.mystery': { other: 'O bolo ficou com cheiro de pão e de fruta.' },
+  'clue.trait.food-smell.lacks.mystery': { other: 'O bolo só tem cheiro de bolo.' },
+  'clue.trait.books.has.mystery': { other: 'Tinha pó de papel na caixa do bolo.' },
+  'clue.trait.books.lacks.mystery': { other: 'Nenhuma folha de papel encostou na caixa do bolo.' },
+  'clue.trait.noisy.has.mystery': { other: 'Perto do esconderijo, ouvi gritos e apitos.' },
+  'clue.trait.noisy.lacks.mystery': {
+    other: 'O esconderijo é tão quieto que dava para ouvir um grilo.',
+  },
+  'clue.trait.grass.has.mystery': { other: 'Achei grama grudada na caixa do bolo.' },
+  'clue.trait.grass.lacks.mystery': { other: 'A caixa do bolo está sem nenhum fiapo verde.' },
+  'clue.trait.water.has.mystery': { other: 'A caixa do bolo está molhada.' },
+  'clue.trait.water.lacks.mystery': { other: 'A caixa do bolo está bem sequinha.' },
+  'clue.trait.benches.has.mystery': {
+    other: 'Achei a caixa do bolo embaixo de um assento de madeira.',
+  },
+  'clue.trait.benches.lacks.mystery': {
+    other: 'Quem escondeu o bolo ficou de pé, sem onde descansar.',
+  },
   // pistas-guia: apontam onde há uma pista que ajuda; não descartam nada
   'clue.lead-place': { other: 'Vi alguém mexendo em algo {places|in}. Vale a pena olhar lá.' },
   'clue.lead-suspect': { other: 'Acho que {suspects} viu alguma coisa. Vale a pena perguntar.' },
@@ -338,6 +397,59 @@ const en: Texts = {
   'clue.trait.benches.lacks': {
     other:
       'There was nowhere to sit near the hiding place. The cake is not in a place with benches.',
+  },
+  // Expert and Legend (mysterious clues): only the finding, without naming the trait
+  'clue.trait.hat.has.mystery': {
+    other: 'On the wall, I saw the shadow of someone with a brim on their head.',
+  },
+  'clue.trait.hat.lacks.mystery': { other: "The wind messed up all the thief's hair." },
+  'clue.trait.glasses.has.mystery': { other: 'I found a small round lens near the cake.' },
+  'clue.trait.glasses.lacks.mystery': {
+    other: "I saw the thief's eyes clearly, with nothing in front of them.",
+  },
+  'clue.trait.animal.has.mystery': {
+    other: 'I found fur, feathers and little paw prints on the tablecloth.',
+  },
+  'clue.trait.animal.lacks.mystery': { other: 'The thief opened the door by turning the knob.' },
+  'clue.trait.wheels.has.mystery': {
+    other: 'On the dirt floor, there were two thin straight lines.',
+  },
+  'clue.trait.wheels.lacks.mystery': { other: 'On the floor, only footprints, no straight lines.' },
+  'clue.trait.dirt-hands.has.mystery': { other: 'The cloth over the cake smells of wet soil.' },
+  'clue.trait.dirt-hands.lacks.mystery': { other: 'The cloth over the cake is still spotless.' },
+  'clue.trait.apron.has.mystery': {
+    other: 'Near the cake, I found a cloth pocket from work clothes.',
+  },
+  'clue.trait.apron.lacks.mystery': { other: 'The thief was wearing going-out clothes.' },
+  'clue.trait.bag.has.mystery': {
+    other: 'The cake vanished all at once, without dropping a single crumb.',
+  },
+  'clue.trait.bag.lacks.mystery': {
+    other: 'Crumbs fell all along the way, as if the cake was carried in arms.',
+  },
+  'clue.trait.bow.has.mystery': { other: 'I found a colorful ribbon on the floor near the cake.' },
+  'clue.trait.bow.lacks.mystery': { other: 'I saw the thief from behind, with nothing tied on.' },
+  'clue.trait.reach-high.has.mystery': {
+    other: 'The cake was on a high shelf, and nobody used a ladder.',
+  },
+  'clue.trait.reach-high.lacks.mystery': { other: 'I found a stool dragged up to the cake shelf.' },
+  'clue.trait.roof.has.mystery': { other: 'The cake got no sun and no rain.' },
+  'clue.trait.roof.lacks.mystery': { other: 'A dry leaf fell on top of the cake.' },
+  'clue.trait.food-smell.has.mystery': { other: 'The cake now smells of bread and fruit.' },
+  'clue.trait.food-smell.lacks.mystery': { other: 'The cake only smells of cake.' },
+  'clue.trait.books.has.mystery': { other: 'There was paper dust on the cake box.' },
+  'clue.trait.books.lacks.mystery': { other: 'Not a single sheet of paper touched the cake box.' },
+  'clue.trait.noisy.has.mystery': { other: 'Near the hiding place, I heard shouts and whistles.' },
+  'clue.trait.noisy.lacks.mystery': {
+    other: 'The hiding place is so quiet you could hear a cricket.',
+  },
+  'clue.trait.grass.has.mystery': { other: 'I found grass stuck to the cake box.' },
+  'clue.trait.grass.lacks.mystery': { other: 'The cake box has not a single green blade.' },
+  'clue.trait.water.has.mystery': { other: 'The cake box is wet.' },
+  'clue.trait.water.lacks.mystery': { other: 'The cake box is completely dry.' },
+  'clue.trait.benches.has.mystery': { other: 'I found the cake box under a wooden seat.' },
+  'clue.trait.benches.lacks.mystery': {
+    other: 'Whoever hid the cake stood the whole time, with nowhere to rest.',
   },
   // leads: point to where a helpful clue is; they rule nothing out
   'clue.lead-place': { other: 'I saw someone moving something {places|in}. It is worth a look.' },
