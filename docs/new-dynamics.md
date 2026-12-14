@@ -82,6 +82,8 @@ Regras de justiça que continuam (regras, seção 4.4) e as novas:
 - A pista-guia sempre diz a verdade: o lugar ou suspeito apontado tem mesmo uma pista que ajuda.
 - O formato das cartas não pode revelar a resposta (o gerador embaralha os tipos).
 
+**Estilo das pistas por nível (aprovado pelo dono em 14/12/2026):** cada indício tem duas partes, o achado ("Achei uma marca de óculos no vidro da janela.") e a conclusão ("Quem levou o bolo usa óculos."). No Aprendiz e no Investigador a pista mostra as duas partes. No **Perito e na Lenda** as pistas são **misteriosas**: mostram só o achado, e a equipe conclui sozinha qual característica ele indica. O estilo fica nos dados do nível.
+
 Mistura de tipos por nível **(inicial, nos dados)**: mais indícios e pistas-guia no Aprendiz; mais indícios negativos e cruzados nos níveis altos; álibis e ruído em menor quantidade.
 
 ### Exemplo de partida (Aprendiz)
