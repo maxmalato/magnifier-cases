@@ -1,8 +1,15 @@
 // Tema fictício para os testes do motor (o motor não importa packages/content). Mesmo
-// tamanho do tema da v1: 10 suspeitos e 10 lugares, um modelo por efeito e origem.
+// tamanho do tema da v1: 10 suspeitos e 10 lugares, um modelo por efeito e origem, e fichas
+// com 2 de 5 características para cada lado.
 import { clueEffectKinds, parseThemePack, type ThemePack } from './schema.ts'
 
 const letters = 'abcdefghij'.split('')
+
+/** As 10 duplas de 5 características: 10 fichas diferentes, cada característica em 4. */
+const pairs = [1, 2, 3, 4, 5].flatMap((a) =>
+  [1, 2, 3, 4, 5].filter((b) => b > a).map((b) => [a, b] as const),
+)
+const traitCard = (prefix: string, i: number) => (pairs[i] ?? [1, 2]).map((n) => `${prefix}-${n}`)
 
 export const testTheme: ThemePack = parseThemePack({
   id: 'test-theme',
@@ -11,12 +18,18 @@ export const testTheme: ThemePack = parseThemePack({
     id: `suspect-${l}`,
     nameKey: `s.${l}`,
     gender: i % 2 ? 'f' : 'm',
+    traits: traitCard('st', i),
   })),
   places: letters.map((l, i) => ({
     id: `place-${l}`,
     nameKey: `p.${l}`,
     gender: i % 2 ? 'm' : 'f',
+    traits: traitCard('pt', i),
   })),
+  traits: [1, 2, 3, 4, 5].flatMap((n) => [
+    { id: `st-${n}`, domain: 'suspect' as const, nameKey: `st.${n}` },
+    { id: `pt-${n}`, domain: 'place' as const, nameKey: `pt.${n}` },
+  ]),
   templates: clueEffectKinds.flatMap((kind) => [
     {
       id: `${kind}-suspect`,

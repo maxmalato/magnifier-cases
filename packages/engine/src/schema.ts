@@ -73,12 +73,27 @@ export const DifficultiesSchema = z
     'precisa de exatamente um item por nível',
   )
 
+/**
+ * Característica visível na ficha de um suspeito ou de um lugar (nova dinâmica, Etapa 7:
+ * docs/new-dynamics.md). As pistas por característica falam dela; a equipe cruza com as fichas.
+ */
+export const TraitSchema = z.object({
+  id: slug,
+  /** De quem é a característica: suspeitos ou lugares. */
+  domain: z.enum(['suspect', 'place']),
+  /** Chave i18n do nome mostrado na ficha (packages/content). */
+  nameKey: z.string().min(1),
+})
+export type Trait = z.infer<typeof TraitSchema>
+
 const CastItemSchema = z.object({
   id: slug,
   /** Chave i18n do nome (packages/content). */
   nameKey: z.string().min(1),
   /** Gênero gramatical, para os formatadores de concordância. */
   gender: z.enum(['m', 'f']),
+  /** Ficha: ids das características (do mesmo domínio). */
+  traits: z.array(slug).min(1),
 })
 export type CastItem = z.infer<typeof CastItemSchema>
 
@@ -99,6 +114,7 @@ export const ThemePackSchema = z
     suspects: z.array(CastItemSchema).min(2),
     places: z.array(CastItemSchema).min(2),
     templates: z.array(ClueTemplateSchema).min(1),
+    traits: z.array(TraitSchema).min(2),
   })
   .superRefine((theme, ctx) => {
     const ids = [...theme.suspects, ...theme.places].map((i) => i.id)
@@ -109,6 +125,7 @@ export const ThemePackSchema = z
     const templateIds = theme.templates.map((t) => t.id)
     if (new Set(templateIds).size !== templateIds.length)
       ctx.addIssue({ code: 'custom', message: 'ids de modelo repetidos' })
+    traitProblems(theme).forEach((message) => ctx.addIssue({ code: 'custom', message }))
     // todo tipo de efeito precisa de um modelo para cada origem (lugar e suspeito)
     for (const kind of clueEffectKinds) {
       for (const source of ['place', 'suspect'] as const) {
@@ -121,6 +138,41 @@ export const ThemePackSchema = z
     }
   })
 export type ThemePack = z.infer<typeof ThemePackSchema>
+
+/**
+ * Regras das fichas (docs/new-dynamics.md, seção 3): característica conhecida e do domínio
+ * certo, sem repetir na mesma ficha; toda característica vale para pelo menos 2 e não para
+ * todos (nenhuma aponta uma só pessoa nem é inútil); duas fichas nunca são iguais.
+ */
+function traitProblems(theme: {
+  readonly suspects: readonly CastItem[]
+  readonly places: readonly CastItem[]
+  readonly traits: readonly Trait[]
+}): string[] {
+  const problems: string[] = []
+  const ids = theme.traits.map((t) => t.id)
+  if (new Set(ids).size !== ids.length) problems.push('ids de característica repetidos')
+  for (const [domain, items] of [
+    ['suspect', theme.suspects],
+    ['place', theme.places],
+  ] as const) {
+    const known = new Set(theme.traits.filter((t) => t.domain === domain).map((t) => t.id))
+    for (const item of items) {
+      if (new Set(item.traits).size !== item.traits.length)
+        problems.push(`característica repetida na ficha de ${item.id}`)
+      for (const trait of item.traits)
+        if (!known.has(trait)) problems.push(`${item.id}: característica desconhecida ${trait}`)
+    }
+    for (const trait of known) {
+      const count = items.filter((i) => i.traits.includes(trait)).length
+      if (count < 2) problems.push(`${trait} vale para menos de 2`)
+      if (count === items.length) problems.push(`${trait} vale para todos`)
+    }
+    const cards = items.map((i) => [...i.traits].sort().join('+'))
+    if (new Set(cards).size !== cards.length) problems.push(`fichas iguais entre ${domain}s`)
+  }
+  return problems
+}
 
 /** Valida os níveis; lança um erro legível se o arquivo estiver errado. */
 export function parseDifficulties(raw: unknown): readonly DifficultyParams[] {
