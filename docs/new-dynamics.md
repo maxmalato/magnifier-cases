@@ -1,6 +1,6 @@
 # Nova dinâmica dos mistérios (proposta)
 
-Status: **proposta para revisão do dono** (07/12/2026). Nada disto está no código ainda. Depois da aprovação, vira a Etapa 7 do roadmap e as regras (`magnifier-cases-rules.md`) são atualizadas junto com o código. Todos os números marcados **(inicial)** ou **(a testar)** ficam em dados e são calibrados pela simulação e pelas partidas reais.
+Status: **aprovada pelo dono em 14/12/2026**, inclusive o caderno compartilhado (seção 5). É a Etapa 7 do roadmap; as regras (`magnifier-cases-rules.md`) são atualizadas junto com o código. Todos os números marcados **(inicial)** ou **(a testar)** ficam em dados e são calibrados pela simulação e pelas partidas reais.
 
 ## 1. Por que mudar
 
@@ -106,7 +106,7 @@ Elenco: Seu Zé, Dona Lúcia, Biscoito, Vovô Nando e Pipa; Quintal da Lúcia, C
 Consequências:
 
 - Nos níveis com caderno manual, a tela de acusação mostra todos os suspeitos e lugares, sem bloquear os descartados (bloquear entregaria a dedução). Os riscos da equipe aparecem lá, só como lembrete.
-- **Para confirmar com o dono:** no online e na mesa, o caderno da equipe é **compartilhado** (qualquer pessoa risca, todos veem, a TV mostra). Recomendado, porque o jogo é cooperativo. Fica fora do estado do motor, como as sugestões.
+- **Aprovado pelo dono (14/12/2026):** no online e na mesa, o caderno da equipe é **compartilhado** (qualquer pessoa risca, todos veem, a TV mostra), porque o jogo é cooperativo. Fica fora do estado do motor, como as sugestões.
 - A dica de jogada (só no Aprendiz) continua igual.
 
 ## 6. Acusação com peso

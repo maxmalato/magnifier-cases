@@ -17,7 +17,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 4 – Online | Concluída | `v0.5-online` |
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
-| 7 – Nova dinâmica dos mistérios | Proposta em revisão (`docs/new-dynamics.md`) | `v0.10-new-dynamics` |
+| 7 – Nova dinâmica dos mistérios | Em andamento (proposta aprovada: `docs/new-dynamics.md`) | `v0.10-new-dynamics` |
 | 8 – Calibração com partidas reais e publicação | Em andamento (publicado; partidas reais depois da Etapa 7) | `v1.0` |
 
 ## Etapa 0 – Fundação
