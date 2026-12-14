@@ -15,6 +15,23 @@ const ptBR: Texts = {
   'theme.secretTitle': 'Só o jogo sabe a resposta',
   'theme.secretText':
     'O jogo sorteou quem pegou o bolo e onde ele está. Isso fica em segredo até o fim.',
+  // nomes das características nas fichas (theme.ts)
+  'trait.hat': 'Chapéu ou boné',
+  'trait.glasses': 'Óculos',
+  'trait.animal': 'É um bicho',
+  'trait.wheels': 'Anda sobre rodas',
+  'trait.dirt-hands': 'Terra nas mãos',
+  'trait.apron': 'Avental ou jaleco',
+  'trait.bag': 'Bolsa ou mochila',
+  'trait.bow': 'Laço ou lenço',
+  'trait.reach-high': 'Alcança lugares altos',
+  'trait.roof': 'Tem telhado',
+  'trait.food-smell': 'Cheiro de comida',
+  'trait.books': 'Livros e papéis',
+  'trait.noisy': 'Muito barulho',
+  'trait.grass': 'Tem grama',
+  'trait.water': 'Tem água',
+  'trait.benches': 'Bancos para sentar',
 }
 
 const en: Texts = {
@@ -28,6 +45,23 @@ const en: Texts = {
   'theme.secretTitle': 'Only the game knows the answer',
   'theme.secretText':
     'The game picked who took the cake and where it is. That stays secret until the end.',
+  // trait names on the cards (theme.ts)
+  'trait.hat': 'Hat or cap',
+  'trait.glasses': 'Glasses',
+  'trait.animal': 'Is an animal',
+  'trait.wheels': 'Rides on wheels',
+  'trait.dirt-hands': 'Dirt on hands',
+  'trait.apron': 'Apron or coat',
+  'trait.bag': 'Bag or backpack',
+  'trait.bow': 'Bow or scarf',
+  'trait.reach-high': 'Reaches high places',
+  'trait.roof': 'Has a roof',
+  'trait.food-smell': 'Smells of food',
+  'trait.books': 'Books and papers',
+  'trait.noisy': 'Very noisy',
+  'trait.grass': 'Has grass',
+  'trait.water': 'Has water',
+  'trait.benches': 'Benches to sit on',
 }
 
 export const themeTexts: Readonly<Record<Locale, Texts>> = { 'pt-BR': ptBR, en }

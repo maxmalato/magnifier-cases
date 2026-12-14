@@ -6,6 +6,14 @@ import { nameOf, renderClue } from './format.ts'
 import { locales } from './i18n.ts'
 import { clueTexts } from './party-cake/texts.ts'
 import { partyCake } from './party-cake/theme.ts'
+import { themeTexts } from './party-cake/ui.ts'
+
+/** Textos da nova dinâmica (docs/new-dynamics.md): indícios de cada característica e pistas-guia. */
+const traitClueKeys = [
+  ...partyCake.traits.flatMap((t) => [`clue.trait.${t.id}.has`, `clue.trait.${t.id}.lacks`]),
+  'clue.lead-place',
+  'clue.lead-suspect',
+]
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
 
@@ -54,8 +62,42 @@ describe('tema party-cake', () => {
     // nenhum texto sobrando sem modelo
     for (const locale of locales)
       expect(Object.keys(clueTexts[locale]).sort()).toEqual(
-        partyCake.templates.map((t) => t.textKey).sort(),
+        [...partyCake.templates.map((t) => t.textKey), ...traitClueKeys].sort(),
       )
+  })
+
+  it('fichas aprovadas: cada característica tem nome e as duas pistas, nos dois idiomas', () => {
+    expect(partyCake.traits.filter((t) => t.domain === 'suspect')).toHaveLength(9)
+    expect(partyCake.traits.filter((t) => t.domain === 'place')).toHaveLength(7)
+    for (const locale of locales) {
+      for (const trait of partyCake.traits)
+        expect(themeTexts[locale][trait.nameKey], `${trait.nameKey} ${locale}`).toBeDefined()
+      for (const key of traitClueKeys) {
+        const text = clueTexts[locale][key]
+        expect(text, `${key} ${locale}`).toBeDefined()
+        // indícios não citam nomes do elenco: a equipe cruza com as fichas
+        if (key.startsWith('clue.trait.')) expect(placeholders(text?.other ?? '')).toEqual([])
+      }
+      // pistas-guia citam só o alvo
+      expect(placeholders(clueTexts[locale]['clue.lead-place']?.other ?? '')).toEqual(['places'])
+      expect(placeholders(clueTexts[locale]['clue.lead-suspect']?.other ?? '')).toEqual([
+        'suspects',
+      ])
+    }
+  })
+
+  it('o exemplo da proposta fecha a resposta (Dona Lúcia na Biblioteca)', () => {
+    const has = (id: string, trait: string) =>
+      [...partyCake.suspects, ...partyCake.places].find((i) => i.id === id)?.traits.includes(trait)
+    let suspects = ['baker-ze', 'miss-lucia', 'dog-biscuit', 'gardener-nando', 'parrot-pipa']
+    suspects = suspects.filter((id) => has(id, 'dirt-hands')) // terra no pano
+    suspects = suspects.filter((id) => !has(id, 'animal')) // não era bicho
+    suspects = suspects.filter((id) => id !== 'gardener-nando') // álibi do Vovô Nando
+    expect(suspects).toEqual(['miss-lucia'])
+    let places = ['lucia-backyard', 'ball-field', 'bakery', 'library', 'bandstand']
+    places = places.filter((id) => has(id, 'roof')) // com telhado
+    places = places.filter((id) => !has(id, 'food-smell')) // sem cheiro de comida
+    expect(places).toEqual(['library'])
   })
 
   it('cartas geradas em todos os níveis viram texto nos dois idiomas, citando só os itens da carta', () => {
