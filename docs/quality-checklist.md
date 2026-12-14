@@ -19,7 +19,7 @@ Etapa 6 (acabamento), 27/11/2026. Cada item diz como é verificado. Os testes au
 | Idioma da página (`lang`) e textos em PT-BR e inglês | Cumprido | E2E `home`; teste de unidade garante as mesmas chaves nos dois idiomas |
 | Som com botão "Som" em todas as telas, lembrado no aparelho; nenhum som carrega informação que não esteja na tela | Cumprido | E2E `a11y` (liga, desliga e lembra depois de recarregar); revisão de código |
 | Partida de treino ("Como jogar"): axe-core nos dois temas, alvos de 44 px, painel em `aria-live`, destaque com contorno (não só cor) e rolagem até o próximo botão destacado | Cumprido | E2E `tutorial` |
-| Leitor de tela real (TalkBack no Android, VoiceOver no iPhone ou Mac) | Manual, pendente | Dono do projeto, na Etapa 7 |
+| Leitor de tela real (TalkBack no Android, VoiceOver no iPhone ou Mac) | Manual, pendente | Dono do projeto, na Etapa 8 |
 
 ## Desempenho
 
@@ -43,4 +43,4 @@ Observações:
 - No modo de um aparelho, o bot e o gerador rodam na mesma linha do navegador; mesmo o pior caso com CPU 6× fica longe de travar a tela.
 - No online e na mesa, o bot roda no servidor.
 - O mapa é HTML/CSS, sem canvas nem WebGL. Os sons são sintetizados (Web Audio), sem arquivos para baixar.
-- Teste em aparelho real (celular, tablet, notebook e Smart TV) feito pelo dono do projeto na Etapa 5. Repetir na Etapa 7, depois da publicação com HTTPS, para conferir também a instalação do app e ouvir os sons.
+- Teste em aparelho real (celular, tablet, notebook e Smart TV) feito pelo dono do projeto na Etapa 5. Repetir na Etapa 8, depois da publicação com HTTPS, para conferir também a instalação do app e ouvir os sons.
