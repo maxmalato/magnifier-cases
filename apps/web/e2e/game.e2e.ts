@@ -50,6 +50,36 @@ test.describe('partida em um aparelho', () => {
     await expect(page.getByRole('button', { name: /^Acusar / })).toBeDisabled()
   })
 
+  test('caderno da equipe: o Investigador confere a marca', async ({ page }) => {
+    await startGame(page, 'investigator', TWO_PEOPLE)
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await expect(page.getByText('O jogo avisa se riscarem algo que ainda pode ser.')).toBeVisible()
+    // no começo ninguém foi descartado: riscar é recusado com aviso
+    await page.locator('button.mark').first().click()
+    await expect(
+      page.getByText('Cuidado: as pistas ainda não descartam', { exact: false }),
+    ).toBeVisible()
+    await expect(page.locator('button.mark[aria-pressed="true"]')).toHaveCount(0)
+  })
+
+  test('caderno da equipe: no Perito a equipe risca livre e a acusação não bloqueia', async ({
+    page,
+  }) => {
+    await startGame(page, 'expert', TWO_PEOPLE)
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    const first = page.locator('button.mark').first()
+    await first.click()
+    await expect(first).toHaveAttribute('aria-pressed', 'true')
+    await expect(first).toHaveText('Desfazer')
+    await page.getByRole('button', { name: 'Voltar ao jogo' }).click()
+    await page.getByRole('button', { name: 'Acusar agora' }).click()
+    // o riscado aparece como lembrete, mas continua escolhível
+    const crossed = page.locator('fieldset').nth(0).locator('.opt').first()
+    await expect(crossed).toContainText('riscado')
+    await expect(crossed).toBeEnabled()
+    await expect(page.getByText('Vocês ainda podem errar 2 vezes.')).toBeVisible()
+  })
+
   test('encerrar: pede confirmação e mostra a resposta', async ({ page }) => {
     const { solution } = mysteryOf('apprentice', TWO_PEOPLE)
     await startGame(page, 'apprentice', TWO_PEOPLE)

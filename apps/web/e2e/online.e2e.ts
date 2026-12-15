@@ -178,6 +178,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
   })
 }
 
+test('caderno compartilhado: a marca de um jogador aparece para o outro', async ({
+  page: ana,
+  browser,
+}) => {
+  const code = await createRoom(ana, 'Ana')
+  const { page: bruno, context } = await joinRoom(browser, code, 'Bruno')
+  await ana.getByRole('radio', { name: /Perito/ }).check()
+  await ana.getByRole('button', { name: 'Começar a partida' }).click()
+  await expect(bruno.getByRole('heading', { name: 'Vez de Ana' })).toBeVisible()
+  // Bruno, fora da vez, risca no caderno da equipe
+  await bruno.getByRole('button', { name: 'Abrir caderno' }).click()
+  await expect(bruno.getByText('O caderno é da equipe: todos veem as marcas.')).toBeVisible()
+  await bruno.locator('button.mark').first().click()
+  await expect(bruno.locator('button.mark').first()).toHaveAttribute('aria-pressed', 'true')
+  await ana.getByRole('button', { name: 'Abrir caderno' }).click()
+  await expect(ana.locator('button.mark').first()).toHaveAttribute('aria-pressed', 'true')
+  await expect(ana.getByText('riscado').first()).toBeVisible()
+  await context.close()
+})
+
 test('encerrar: só quem comanda a sala vê o botão, e todos veem a resposta', async ({
   page: ana,
   browser,
