@@ -18,6 +18,8 @@ export type ClientMessage =
   | { type: 'suggest'; target: unknown }
   /** Tira a sugestão deste jogador. */
   | { type: 'unsuggest' }
+  /** Caderno compartilhado: risca (ou desfaz) um item. Qualquer jogador; a mesa não. */
+  | { type: 'mark'; target: unknown; crossed: boolean }
   /** Pede o estado completo de novo (reconexão, aba voltando do segundo plano). */
   | { type: 'resync' }
   | { type: 'again' }
@@ -70,6 +72,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       return { type: 'action', action: v.action }
     case 'suggest':
       return { type: 'suggest', target: v.target }
+    case 'mark':
+      return typeof v.crossed === 'boolean'
+        ? { type: 'mark', target: v.target, crossed: v.crossed }
+        : null
     case 'remove-seat':
       return shortText(v.seat, 32) ? { type: 'remove-seat', seat: v.seat } : null
     case 'add-bot':

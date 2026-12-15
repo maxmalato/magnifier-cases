@@ -61,6 +61,11 @@ export interface RoomRecord<S, C> {
   readonly suggestions: readonly Suggestion[]
   /** Quantas vezes cada jogador marcou ou trocou a sugestão neste turno. */
   readonly suggestionChanges: Readonly<Record<SeatId, number>>
+  /**
+   * Caderno compartilhado da equipe: itens riscados (chaves do jogo). Fora do estado do jogo;
+   * apagado a cada partida nova. Opcional para salas gravadas antes de existir.
+   */
+  readonly marks?: readonly string[]
   /** Próxima jogada de bot (null: ninguém do bot na vez). */
   readonly nextBotAt: number | null
   readonly nextSeatNumber: number
@@ -106,6 +111,8 @@ export interface RoomView<V, C> {
   readonly suggestionChanges: Readonly<Record<SeatId, number>>
   /** Limite de trocas de sugestão por vez (dados do jogo). */
   readonly suggestionLimit: number
+  /** Caderno compartilhado: itens riscados pela equipe. */
+  readonly marks: readonly string[]
   readonly table: { readonly connected: boolean } | null
 }
 
@@ -130,6 +137,7 @@ export function createRoom<S, C>(
     turnKey: null,
     suggestions: [],
     suggestionChanges: {},
+    marks: [],
     nextBotAt: null,
     nextSeatNumber: 1,
     table: tableTokenHash ? { tokenHash: tableTokenHash, connected: false } : null,
@@ -161,6 +169,7 @@ export function viewOf<S, A, E, C, V>(
     suggestions: record.suggestions,
     suggestionChanges: record.suggestionChanges,
     suggestionLimit: def.maxSuggestionChangesPerTurn,
+    marks: record.marks ?? [],
     table: record.table ? { connected: record.table.connected } : null,
   }
 }
@@ -417,6 +426,7 @@ export function startGame<S, A, E, C, V>(
     turnKey: def.turnKey(game),
     suggestions: [],
     suggestionChanges: {},
+    marks: [],
   }
   return ok(schedule(def, next, now, timings), { by: seat })
 }
@@ -584,9 +594,34 @@ export function playAgain<S, E, C>(
     turnKey: null,
     suggestions: [],
     suggestionChanges: {},
+    marks: [],
     nextBotAt: null,
   }
   return ok(next)
+}
+
+// ---------- Caderno compartilhado ----------
+
+/**
+ * Risca (ou desfaz) um item no caderno da equipe. Qualquer pessoa conectada da sala, na sua vez
+ * ou não; a mesa não (o servidor recusa antes). O jogo valida a marca (`parseMark`).
+ */
+export function mark<S, A, E, C, V>(
+  def: Def<S, A, E, C, V>,
+  record: RoomRecord<S, C>,
+  seat: SeatId,
+  rawTarget: unknown,
+  crossed: boolean,
+  now: number,
+): Outcome<S, E, C> {
+  if (record.status !== 'playing' || record.game === null) return fail(record, 'notPlaying')
+  const me = findSeat(record, seat)
+  if (!me || me.kind !== 'human' || me.presence !== 'connected')
+    return fail(record, 'notYourControl')
+  const key = def.parseMark(record.game, rawTarget, crossed)
+  if (key === null) return fail(record, 'invalidMark')
+  const marks = (record.marks ?? []).filter((m) => m !== key)
+  return ok({ ...touch(record, now), marks: crossed ? [...marks, key] : marks })
 }
 
 // ---------- Sugestões (opinar) ----------

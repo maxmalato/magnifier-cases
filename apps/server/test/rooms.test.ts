@@ -190,6 +190,22 @@ describe('salas', () => {
     await bruno.room((r) => r.status === 'lobby')
   })
 
+  it('caderno compartilhado: a marca de um aparelho chega aos outros; no Aprendiz não existe', async () => {
+    const { ana, bruno } = await startedRoom('expert')
+    const view = await bruno.room((r) => r.game !== null)
+    const suspect = view.game?.cast.suspects[0]
+    // Bruno não tem a vez e mesmo assim risca
+    bruno.send({ type: 'mark', target: suspect, crossed: true })
+    await ana.room((r) => r.marks.includes(suspect as string))
+    bruno.send({ type: 'mark', target: suspect, crossed: false })
+    await ana.room((r) => r.marks.length === 0)
+    bruno.send({ type: 'mark', target: 'ninguem', crossed: true })
+    expect((await bruno.waitFor(isError)).code).toBe('invalidMark')
+    const apprentice = await startedRoom('apprentice')
+    apprentice.ana.send({ type: 'mark', target: suspect, crossed: true })
+    expect((await apprentice.ana.waitFor(isError)).code).toBe('invalidMark')
+  })
+
   it('desconexão: o bot assume a vez de quem caiu e a pessoa volta pelo token', async () => {
     const { code, ana, bruno } = await startedRoom()
     await bruno.room((r) => r.game?.activeSeat === ana.seat)

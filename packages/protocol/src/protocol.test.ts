@@ -1,7 +1,10 @@
+import { difficultyOf } from '@magnifier-cases/engine'
+import { makeState } from '@magnifier-cases/engine/testing'
 import { describe, expect, it } from 'vitest'
 import {
   decodeSuggestion,
   encodeSuggestion,
+  parseMark,
   parseRoomConfig,
   parseSuggestion,
   PROTOCOL_ID,
@@ -42,5 +45,40 @@ describe('protocolo', () => {
 
   it('limite de trocas da sugestão vem dos dados', () => {
     expect(roomParams.maxSuggestionChangesPerTurn).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('caderno compartilhado (parseMark)', () => {
+  const base = makeState()
+  const at = (level: 'apprentice' | 'investigator' | 'expert') => ({
+    ...base,
+    params: difficultyOf(level),
+  })
+  // Seu Zé (aberto) descarta Dona Lúcia e Profª Rita
+  const opened = (level: 'apprentice' | 'investigator' | 'expert') => {
+    const s = at(level)
+    return {
+      ...s,
+      cards: s.cards.map((c) => (c.id === 'suspect:baker-ze' ? { ...c, opened: true } : c)),
+    }
+  }
+
+  it('Aprendiz: não existe (o caderno é automático)', () => {
+    expect(parseMark(opened('apprentice'), 'miss-lucia', true)).toBeNull()
+  })
+
+  it('Investigador: só risca o que as pistas já descartaram; desfazer vale sempre', () => {
+    const s = opened('investigator')
+    expect(parseMark(s, 'miss-lucia', true)).toBe('miss-lucia')
+    expect(parseMark(s, 'dog-biscuit', true)).toBeNull()
+    expect(parseMark(s, 'dog-biscuit', false)).toBe('dog-biscuit')
+  })
+
+  it('Perito e Lenda: risca qualquer item do elenco, e nada de fora', () => {
+    const s = opened('expert')
+    expect(parseMark(s, 'dog-biscuit', true)).toBe('dog-biscuit')
+    expect(parseMark(s, 'bakery', true)).toBe('bakery')
+    expect(parseMark(s, 'nobody', true)).toBeNull()
+    expect(parseMark(s, { id: 'bakery' }, true)).toBeNull()
   })
 })

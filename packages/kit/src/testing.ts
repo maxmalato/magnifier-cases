@@ -46,6 +46,11 @@ export const guessGame: GameDefinition<
       ? `guess:${raw}`
       : null,
   maxSuggestionChangesPerTurn: 3,
+  // caderno da equipe: só dá para riscar um número já tentado (o jogo confere); desfazer, sempre
+  parseMark: (state, raw, crossed) =>
+    typeof raw === 'number' && Number.isInteger(raw) && (!crossed || state.guesses.includes(raw))
+      ? `n:${raw}`
+      : null,
   parseAction: (raw) => {
     const a = raw as GuessAction | null
     return a?.type === 'guess' && Number.isInteger(a.n) ? { type: 'guess', n: a.n } : null

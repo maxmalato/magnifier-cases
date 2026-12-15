@@ -15,6 +15,7 @@ import {
   isExpired,
   joinRoom,
   leave,
+  mark,
   MESSAGE_LIMIT,
   nextWake,
   parseClientMessage,
@@ -188,6 +189,8 @@ export class Room extends DurableObject<Env> {
         return this.commit(suggest(def, record, seat, message.target, now), ws)
       case 'unsuggest':
         return this.commit(unsuggest(record, seat, now), ws)
+      case 'mark':
+        return this.commit(mark(def, record, seat, message.target, message.crossed, now), ws)
       case 'again':
         return this.commit(playAgain(record, seat, now), ws)
       case 'end':

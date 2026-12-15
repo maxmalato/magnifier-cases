@@ -11,6 +11,7 @@ import {
   isExpired,
   joinRoom,
   leave,
+  mark,
   nextWake,
   playAgain,
   reconnect,
@@ -170,6 +171,40 @@ describe('partida', () => {
     const room = started()
     const away = okRecord(disconnect(def, room, 'seat-1', 11, timings))
     expect(endGame(def, away, 'seat-2', 12, timings).error).toBeUndefined()
+  })
+})
+
+describe('caderno compartilhado', () => {
+  it('qualquer pessoa risca e desfaz; o jogo valida; a partida nova começa limpa', () => {
+    let room = started()
+    // número ainda não tentado: o jogo recusa riscar
+    expect(mark(def, room, 'seat-2', 1, true, 11).error).toBe('invalidMark')
+    room = okRecord(act(def, room, 'seat-1', { type: 'guess', n: 1 }, 11, timings))
+    // quem não tem a vez também risca
+    room = okRecord(mark(def, room, 'seat-1', 1, true, 12))
+    expect(viewOf(def, room, 'seat-2').marks).toEqual(['n:1'])
+    expect(viewOf(def, room, TABLE_SEAT).marks).toEqual(['n:1'])
+    // riscar de novo não duplica; desfazer tira
+    room = okRecord(mark(def, room, 'seat-2', 1, true, 13))
+    expect(room.marks).toEqual(['n:1'])
+    room = okRecord(mark(def, room, 'seat-2', 1, false, 14))
+    expect(room.marks).toEqual([])
+    expect(mark(def, room, 'seat-2', 'x', true, 15).error).toBe('invalidMark')
+    // fim e jogar de novo: caderno limpo
+    room = okRecord(mark(def, room, 'seat-1', 1, true, 16))
+    room = okRecord(act(def, room, 'seat-2', { type: 'guess', n: 5 }, 17, timings))
+    expect(mark(def, room, 'seat-1', 1, true, 18).error).toBe('notPlaying')
+    const again = okRecord(playAgain(room, 'seat-1', 19))
+    expect(again.marks).toEqual([])
+  })
+
+  it('valida a mensagem', () => {
+    expect(parseClientMessage('{"type":"mark","target":3,"crossed":true}')).toEqual({
+      type: 'mark',
+      target: 3,
+      crossed: true,
+    })
+    expect(parseClientMessage('{"type":"mark","target":3}')).toBeNull()
   })
 })
 

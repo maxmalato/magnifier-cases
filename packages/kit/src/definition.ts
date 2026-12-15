@@ -32,6 +32,12 @@ export interface GameDefinition<S, A, E, C, V> {
   parseAction(raw: unknown): A | null
   /** Alvo de uma sugestão (opinar) fora da vez, validado contra a partida. Null: recusado. */
   parseSuggestion(state: S, raw: unknown): string | null
+  /**
+   * Caderno compartilhado da equipe: valida uma marca (riscar ou desfazer) e devolve a chave do
+   * item, ou null se recusada (item desconhecido, ou riscar algo que as pistas ainda não
+   * descartam, quando o jogo confere). Fica fora do estado do jogo, como as sugestões.
+   */
+  parseMark(state: S, raw: unknown, crossed: boolean): string | null
   /** Quantas vezes cada jogador pode marcar ou trocar a sugestão num mesmo turno (dados). */
   readonly maxSuggestionChangesPerTurn: number
 
