@@ -4,17 +4,24 @@
   import { nameOf } from '@magnifier-cases/content'
   import type { PublicView } from '@magnifier-cases/engine'
   import { t, ui } from '../locale.svelte.ts'
+  import { isManual } from '../notebook.ts'
 
   let {
     view,
     onpick,
     guide,
+    crossed,
     large = false,
   }: {
     view: PublicView
     onpick?: ((placeId: string) => void) | undefined
     /** Treino: lugares destacados ("place:ID"). */
     guide?: readonly string[] | undefined
+    /**
+     * Lugares riscados (notebook.ts: no Aprendiz, os descartados pelas pistas; nos outros
+     * níveis, as marcas da equipe). Sem isto, usa os candidatos do motor.
+     */
+    crossed?: readonly string[] | undefined
     /** Tamanho da tela da mesa (TV, notebook ou tablet). */
     large?: boolean
   } = $props()
@@ -31,7 +38,9 @@
   function status(id: string): { note: string; kind: 'here' | 'off' | 'plain' } {
     if (view.teamAt === id) return { note: t('turn.here'), kind: 'here' }
     if (id === 'square') return { note: t('turn.start'), kind: 'plain' }
-    if (!view.candidates.places.includes(id)) return { note: t('turn.discarded'), kind: 'off' }
+    const off = crossed ? crossed.includes(id) : !view.candidates.places.includes(id)
+    if (off)
+      return { note: isManual(view) ? t('notebook.crossed') : t('turn.discarded'), kind: 'off' }
     const closed = view.unopened.some((u) => u.source.type === 'place' && u.source.id === id)
     return { note: closed ? t('turn.clueClosed') : t('turn.clueOpen'), kind: 'plain' }
   }

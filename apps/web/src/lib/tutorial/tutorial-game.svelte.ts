@@ -73,6 +73,12 @@ export class TutorialGame implements GameController {
     return null
   }
   end(): void {}
+  get marks() {
+    return this.#game.marks
+  }
+  toggleMark(id: string) {
+    return this.#game.toggleMark(id)
+  }
 
   act(action: Action): void {
     if (this.step.kind !== 'act' || !sameAction(action, this.step.action)) {

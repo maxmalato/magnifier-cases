@@ -4,7 +4,6 @@
   // visível: na TV sem toque ninguém precisa abrir nada) e a vez de cada um.
   import { formatItem, formatList, nameOf, renderClue, themeText } from '@magnifier-cases/content'
   import { formatCode } from '@magnifier-cases/kit'
-  import type { NotebookEntry } from '@magnifier-cases/engine'
   import type { OnlineGame } from '../online/online-game.svelte.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Avatar from '../ui/Avatar.svelte'
@@ -12,6 +11,8 @@
   import NoticeBar from '../ui/NoticeBar.svelte'
   import PlaceGrid from '../ui/PlaceGrid.svelte'
   import QrCode from '../ui/QrCode.svelte'
+  import TraitChips from '../ui/TraitChips.svelte'
+  import { crossedIds, isManual, notebookRows, type NotebookRow } from '../notebook.ts'
   import SoundToggle from '../ui/SoundToggle.svelte'
   import { roomLink } from '../online/link.ts'
   import { endTitleKey, suggestionText } from '../text.ts'
@@ -32,24 +33,39 @@
   )
   const nameOfSeat = (id: string) => room?.seats.find((s) => s.seat === id)?.name ?? '?'
 
-  function badge(entry: NotebookEntry): { text: string; kind: 'off' | 'group' | 'open' } {
-    if (entry.status === 'eliminated') return { text: t('notebook.discarded'), kind: 'off' }
-    const id = entry.inGroupOf.at(-1)
-    const card = view?.opened.find((c) => c.id === id)
-    if (card && 'ids' in card.effect)
-      return { text: t('notebook.oneOf', { n: card.effect.ids.length }), kind: 'group' }
+  /** Caderno na TV: no Aprendiz, o automático; nos outros níveis, o da equipe (compartilhado). */
+  const rows = $derived(
+    view
+      ? {
+          suspects: notebookRows(view, game.marks, 'suspects'),
+          places: notebookRows(view, game.marks, 'places'),
+        }
+      : null,
+  )
+  const openCount = (list: readonly NotebookRow[]) => list.filter((r) => r.status === 'open').length
+
+  function badge(row: NotebookRow): { text: string; kind: 'off' | 'group' | 'open' } {
+    if (row.status === 'crossed')
+      return {
+        text: view && isManual(view) ? t('notebook.crossed') : t('notebook.discarded'),
+        kind: 'off',
+      }
+    if (row.groupSize) return { text: t('notebook.oneOf', { n: row.groupSize }), kind: 'group' }
     return { text: t('notebook.open'), kind: 'open' }
   }
 </script>
 
-{#snippet notebook(list: readonly NotebookEntry[], title: string)}
+{#snippet notebook(list: readonly NotebookRow[], title: string)}
   <div class="nb-col">
     <h3 class="label">{title}</h3>
     <ul>
       {#each list as entry (entry.id)}
         {@const b = badge(entry)}
         <li>
-          <span class:struck={b.kind === 'off'}>{nameOf(entry.id, ui.locale)}</span>
+          <span class="nb-name">
+            <span class:struck={b.kind === 'off'}>{nameOf(entry.id, ui.locale)}</span>
+            <TraitChips id={entry.id} compact />
+          </span>
           <span
             class="badge"
             class:badge-off={b.kind === 'off'}
@@ -157,7 +173,7 @@
     <div class="main">
       <section class="map" aria-label={t('turn.map')}>
         <h2 class="label">{t('turn.map')}</h2>
-        <PlaceGrid {view} large />
+        <PlaceGrid {view} large crossed={crossedIds(view, game.marks)} />
       </section>
 
       <section class="side">
@@ -195,7 +211,7 @@
           <div>
             <strong>
               {t('table.countOf', {
-                n: view.candidates.suspects.length,
+                n: openCount(rows?.suspects ?? []),
                 total: view.cast.suspects.length,
               })}
             </strong>
@@ -204,7 +220,7 @@
           <div>
             <strong>
               {t('table.countOf', {
-                n: view.candidates.places.length,
+                n: openCount(rows?.places ?? []),
                 total: view.cast.places.length,
               })}
             </strong>
@@ -217,8 +233,8 @@
         </div>
 
         <section class="panel notebook" aria-label={t('notebook.title')}>
-          {@render notebook(view.notebook.suspects, t('notebook.suspects'))}
-          {@render notebook(view.notebook.places, t('notebook.places'))}
+          {@render notebook(rows?.suspects ?? [], t('notebook.suspects'))}
+          {@render notebook(rows?.places ?? [], t('notebook.places'))}
         </section>
       </section>
     </div>

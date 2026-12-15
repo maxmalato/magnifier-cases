@@ -10,6 +10,24 @@
     pointer: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z',
     'sound-on': 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
     'sound-off': 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',
+    // características das fichas (nova dinâmica): sempre ao lado do nome, nunca sozinhos
+    hat: 'M3 17h18M7 17c0-6 2-9 5-9s5 3 5 9',
+    glasses: 'M3 13a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 13a3 3 0 1 0 6 0a3 3 0 1 0-6 0M9 13h6',
+    animal:
+      'M12 13c-3 0-5 3-5 5s2 2 5 2s5 0 5-2s-2-5-5-5zM6 11a1.5 1.5 0 1 0 .01 0M9.5 7a1.5 1.5 0 1 0 .01 0M14.5 7a1.5 1.5 0 1 0 .01 0M18 11a1.5 1.5 0 1 0 .01 0',
+    wheels: 'M4 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M14 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0M7 17l4-8h4l2 8',
+    'dirt-hands': 'M12 20v-8M12 12c0-4-3-6-7-6c0 4 3 6 7 6zM12 12c0-3 2-5 6-5c0 3-2 5-6 5zM6 20h12',
+    apron: 'M9 3h6M9 3v4l-4 3v11h14V10l-4-3V3M9 14h6',
+    bag: 'M5 9h14v11H5zM9 9V6a3 3 0 0 1 6 0v3',
+    bow: 'M12 12L5 7v10zM12 12l7-5v10z',
+    'reach-high': 'M12 21V4M6 10l6-6l6 6',
+    roof: 'M3 11l9-7l9 7M6 10v10h12V10',
+    'food-smell': 'M4 14h16v5H4zM8 11c0-2 2-2 2-4M14 11c0-2 2-2 2-4',
+    books: 'M4 5h7v14H4zM13 5h7v14h-7z',
+    noisy: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12',
+    grass: 'M3 20h18M6 20l1-7M10 20l1-10M14 20l1-7M18 20l1-10',
+    water: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
+    benches: 'M4 11h16M6 11v7M18 11v7M4 8h16M4 15h16',
   } as const
 
   let { name, size = 24 }: { name: keyof typeof paths; size?: number } = $props()

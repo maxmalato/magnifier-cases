@@ -1,0 +1,52 @@
+import { difficultyOf, viewFor } from '@magnifier-cases/engine'
+import { makeState } from '@magnifier-cases/engine/testing'
+import { describe, expect, it } from 'vitest'
+import { canCross, crossedIds, notebookRows, wrongAccusationsLeft } from './notebook.ts'
+
+// Seu Zé (aberto) descarta Dona Lúcia e Profª Rita
+const viewAt = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
+  const s = makeState({}, level)
+  return viewFor({
+    ...s,
+    params: difficultyOf(level),
+    cards: s.cards.map((c) =>
+      c.id === 'suspect:baker-ze'
+        ? { ...c, opened: true, openedAtAction: 1, openedBySeat: 'seat-1' }
+        : c,
+    ),
+  })
+}
+
+describe('caderno por nível', () => {
+  it('Aprendiz: mostra o que as pistas descartaram; marcas não contam', () => {
+    const view = viewAt('apprentice')
+    const rows = notebookRows(view, ['dog-biscuit'], 'suspects')
+    expect(rows.filter((r) => r.status === 'crossed').map((r) => r.id)).toEqual([
+      'miss-lucia',
+      'teacher-rita',
+    ])
+    expect(crossedIds(view, ['dog-biscuit'])).toEqual(['miss-lucia', 'teacher-rita'])
+    expect(canCross(view, 'miss-lucia')).toBe(false)
+  })
+
+  it('Investigador e acima: mostra só as marcas da equipe, nunca a dedução do motor', () => {
+    for (const level of ['investigator', 'expert', 'legend'] as const) {
+      const view = viewAt(level)
+      expect(notebookRows(view, [], 'suspects').every((r) => r.status === 'open')).toBe(true)
+      expect(crossedIds(view, ['bakery'])).toEqual(['bakery'])
+    }
+  })
+
+  it('Investigador confere a marca; Perito e Lenda deixam riscar qualquer item', () => {
+    const investigator = viewAt('investigator')
+    expect(canCross(investigator, 'miss-lucia')).toBe(true)
+    expect(canCross(investigator, 'dog-biscuit')).toBe(false)
+    expect(canCross(viewAt('expert'), 'dog-biscuit')).toBe(true)
+  })
+
+  it('acusações erradas que restam', () => {
+    expect(wrongAccusationsLeft(viewAt('apprentice'))).toBeNull()
+    expect(wrongAccusationsLeft(viewAt('expert'))).toBe(2)
+    expect(wrongAccusationsLeft(viewAt('legend'))).toBe(1)
+  })
+})

@@ -107,7 +107,15 @@
 {#if game.isOver}
   <Reveal {game} {onagain} {onhome} {waitText} {homeLabel} />
 {:else if game.overlay?.kind === 'clue'}
-  <ClueResult {game} overlay={game.overlay} onok={() => game.dismiss()} />
+  <ClueResult
+    {game}
+    overlay={game.overlay}
+    onok={() => game.dismiss()}
+    onnotebook={() => {
+      game.dismiss()
+      page = 'notebook'
+    }}
+  />
 {:else if game.overlay?.kind === 'wrong'}
   <WrongResult {game} overlay={game.overlay} onok={() => game.dismiss()} />
 {:else if page === 'notebook'}

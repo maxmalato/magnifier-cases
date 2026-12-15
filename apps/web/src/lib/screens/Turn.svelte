@@ -8,6 +8,7 @@
   import Header from '../ui/Header.svelte'
   import Icon from '../ui/Icon.svelte'
   import PlaceGrid from '../ui/PlaceGrid.svelte'
+  import { crossedIds } from '../notebook.ts'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
 
   let {
@@ -123,6 +124,7 @@
     <PlaceGrid
       {view}
       guide={game.guide}
+      crossed={crossedIds(view, game.marks)}
       onpick={human
         ? (placeId) => onask({ type: 'move', placeId })
         : canPropose

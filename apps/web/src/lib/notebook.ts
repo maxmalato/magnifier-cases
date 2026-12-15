@@ -1,0 +1,66 @@
+// Caderno do detetive na nova dinâmica (docs/new-dynamics.md, seção 5). No Aprendiz o caderno é
+// automático: mostra o que as pistas descartaram. Nos outros níveis quem risca é a equipe
+// (marcas do aparelho, ou compartilhadas no online e na mesa): a tela mostra as marcas, nunca a
+// dedução do motor, para não entregar a resposta.
+import type { NotebookEntry, PublicView } from '@magnifier-cases/engine'
+
+export type Domain = 'suspects' | 'places'
+
+export interface NotebookRow {
+  readonly id: string
+  /** crossed: descartado (Aprendiz) ou riscado pela equipe (demais níveis). */
+  readonly status: 'open' | 'crossed'
+  /** "Um dos N" (só no caderno automático). */
+  readonly groupSize: number | null
+}
+
+/** A equipe risca o caderno neste nível? */
+export const isManual = (view: PublicView): boolean => view.params.notebookMode !== 'auto'
+
+function groupSize(view: PublicView, entry: NotebookEntry): number | null {
+  const id = entry.inGroupOf.at(-1)
+  const card = view.opened.find((c) => c.id === id)
+  return card && 'ids' in card.effect ? card.effect.ids.length : null
+}
+
+export function notebookRows(
+  view: PublicView,
+  marks: readonly string[],
+  domain: Domain,
+): NotebookRow[] {
+  if (!isManual(view))
+    return view.notebook[domain].map((entry) => ({
+      id: entry.id,
+      status: entry.status === 'eliminated' ? 'crossed' : 'open',
+      groupSize: entry.status === 'open' ? groupSize(view, entry) : null,
+    }))
+  return view.cast[domain].map((id) => ({
+    id,
+    status: marks.includes(id) ? 'crossed' : 'open',
+    groupSize: null,
+  }))
+}
+
+/** Itens riscados (Aprendiz: descartados pelas pistas; demais: marcados pela equipe). */
+export function crossedIds(view: PublicView, marks: readonly string[]): readonly string[] {
+  if (isManual(view)) return marks
+  return [
+    ...view.cast.suspects.filter((id) => !view.candidates.suspects.includes(id)),
+    ...view.cast.places.filter((id) => !view.candidates.places.includes(id)),
+  ]
+}
+
+/**
+ * Pode riscar este item? No Investigador o jogo confere: só o que as pistas já descartaram. No
+ * Perito e na Lenda, qualquer item. Desfazer vale sempre.
+ */
+export function canCross(view: PublicView, id: string): boolean {
+  if (view.params.notebookMode !== 'checked') return isManual(view)
+  return !view.candidates.suspects.includes(id) && !view.candidates.places.includes(id)
+}
+
+/** Acusações erradas que ainda cabem no limite do nível (null: sem limite). */
+export function wrongAccusationsLeft(view: PublicView): number | null {
+  const max = view.params.maxWrongAccusations
+  return max === null ? null : Math.max(0, max - view.wrongAccusations.length)
+}
