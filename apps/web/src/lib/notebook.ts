@@ -23,22 +23,27 @@ function groupSize(view: PublicView, entry: NotebookEntry): number | null {
   return card && 'ids' in card.effect ? card.effect.ids.length : null
 }
 
+/**
+ * Linhas do caderno, com os itens ainda possíveis primeiro e os riscados depois (decisão de
+ * 16/12/2026), cada grupo na ordem do elenco.
+ */
 export function notebookRows(
   view: PublicView,
   marks: readonly string[],
   domain: Domain,
 ): NotebookRow[] {
-  if (!isManual(view))
-    return view.notebook[domain].map((entry) => ({
-      id: entry.id,
-      status: entry.status === 'eliminated' ? 'crossed' : 'open',
-      groupSize: entry.status === 'open' ? groupSize(view, entry) : null,
-    }))
-  return view.cast[domain].map((id) => ({
-    id,
-    status: marks.includes(id) ? 'crossed' : 'open',
-    groupSize: null,
-  }))
+  const rows: NotebookRow[] = isManual(view)
+    ? view.cast[domain].map((id) => ({
+        id,
+        status: marks.includes(id) ? 'crossed' : 'open',
+        groupSize: null,
+      }))
+    : view.notebook[domain].map((entry) => ({
+        id: entry.id,
+        status: entry.status === 'eliminated' ? 'crossed' : 'open',
+        groupSize: entry.status === 'open' ? groupSize(view, entry) : null,
+      }))
+  return [...rows.filter((r) => r.status === 'open'), ...rows.filter((r) => r.status === 'crossed')]
 }
 
 /** Itens riscados (Aprendiz: descartados pelas pistas; demais: marcados pela equipe). */

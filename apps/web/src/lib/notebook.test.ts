@@ -44,6 +44,14 @@ describe('caderno por nível', () => {
     expect(canCross(viewAt('expert'), 'dog-biscuit')).toBe(true)
   })
 
+  it('os riscados vão para o fim da lista, nos dois tipos de caderno', () => {
+    const auto = notebookRows(viewAt('apprentice'), [], 'suspects').map((r) => r.id)
+    expect(auto.slice(-2)).toEqual(['miss-lucia', 'teacher-rita'])
+    const manual = notebookRows(viewAt('expert'), ['baker-ze'], 'suspects').map((r) => r.id)
+    expect(manual.at(-1)).toBe('baker-ze')
+    expect(manual[0]).not.toBe('baker-ze')
+  })
+
   it('acusações erradas que restam', () => {
     expect(wrongAccusationsLeft(viewAt('apprentice'))).toBeNull()
     expect(wrongAccusationsLeft(viewAt('expert'))).toBe(2)

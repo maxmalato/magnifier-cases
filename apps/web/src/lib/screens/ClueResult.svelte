@@ -26,10 +26,11 @@
   const card = $derived(overlay.card)
   const manual = $derived(isManual(view))
   /**
-   * "O que ela mostra": nos níveis em que a equipe risca, um indício não diz quem sai (a equipe
-   * cruza com as fichas); álibis por nome e pistas-guia continuam com o resumo.
+   * "O que ela mostra" só no Aprendiz (decisão de 16/12/2026): nos outros níveis a equipe tira a
+   * conclusão sozinha e risca no caderno. Pista-guia e ruído não pedem risco.
    */
-  const showSummary = $derived(!manual || !card.trait)
+  const showSummary = $derived(!manual)
+  const asksToCross = $derived(card.effect.kind !== 'lead' && card.effect.kind !== 'none')
   let okButton: HTMLButtonElement | undefined = $state()
   $effect(() => okButton?.focus())
 </script>
@@ -71,11 +72,12 @@
           ? `“${renderClue(card, ui.locale)}”`
           : renderClue(card, ui.locale)}
       </p>
-      <hr />
       {#if showSummary}
+        <hr />
         <span class="label">{t('result.shows')}</span>
         <p class="shows">{effectSummary(card.effect, ui.locale)}</p>
-      {:else}
+      {:else if asksToCross}
+        <hr />
         <p class="shows">{t('result.crossYourself')}</p>
       {/if}
     </article>

@@ -67,10 +67,15 @@ test.describe('partida em um aparelho', () => {
   }) => {
     await startGame(page, 'expert', TWO_PEOPLE)
     await page.getByRole('button', { name: 'Abrir caderno' }).click()
-    const first = page.locator('button.mark').first()
-    await first.click()
-    await expect(first).toHaveAttribute('aria-pressed', 'true')
-    await expect(first).toHaveText('Desfazer')
+    await page.locator('button.mark').first().click()
+    // o riscado vai para o fim da lista, com o botão Desfazer
+    const crossedMark = page.locator('button.mark[aria-pressed="true"]')
+    await expect(crossedMark).toHaveCount(1)
+    await expect(crossedMark).toHaveText('Desfazer')
+    await expect(page.locator('section').first().locator('button.mark').last()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
     await page.getByRole('button', { name: 'Voltar ao jogo' }).click()
     await page.getByRole('button', { name: 'Acusar agora' }).click()
     // o riscado aparece como lembrete, mas continua escolhível
@@ -138,7 +143,9 @@ test.describe('partida em um aparelho', () => {
     await expect(page.getByText(/levou a equipe/)).toBeVisible()
     await page.getByRole('button', { name: /^Investigar / }).click()
     await page.getByRole('button', { name: 'Confirmar' }).click()
-    await expect(page.getByText('O que ela mostra')).toBeVisible()
+    // fora do Aprendiz, a pista não diz o que descarta (a equipe conclui e risca)
+    await expect(page.getByText('Pista 1', { exact: false })).toBeVisible()
+    await expect(page.getByText('O que ela mostra')).toHaveCount(0)
     await page.getByRole('button', { name: 'OK' }).click()
     // o lugar investigado não pode ser investigado de novo
     await expect(page.getByRole('button', { name: /Este lugar já foi investigado/ })).toBeDisabled()
@@ -150,6 +157,8 @@ test.describe('partida em um aparelho', () => {
     await page.getByRole('button', { name: 'Abrir caderno' }).click()
     await expect(page.getByRole('heading', { name: 'Caderno do detetive' })).toBeVisible()
     await expect(page.locator('.clues li')).toHaveCount(2)
+    // da mais nova para a mais antiga
+    await expect(page.locator('ol.clues')).toHaveAttribute('reversed', '')
   })
 
   test('o bot joga sozinho a vez dele', async ({ page }) => {

@@ -91,8 +91,9 @@
     {#if view.opened.length === 0}
       <p class="empty">{t('notebook.noClues')}</p>
     {:else}
-      <ol class="clues">
-        {#each view.opened as card (card.id)}
+      <!-- da mais nova para a mais antiga (decisão de 16/12/2026); a numeração continua a da pista -->
+      <ol class="clues" reversed>
+        {#each [...view.opened].reverse() as card (card.id)}
           <li>{renderClue(card, ui.locale)}</li>
         {/each}
       </ol>
