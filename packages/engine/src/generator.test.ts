@@ -90,6 +90,9 @@ describe('gerador de mistérios', () => {
     expect(traitTextKey({ id: 'x', polarity: 'has' }, 'mysterious')).toBe(
       'clue.trait.x.has.mystery',
     )
+    // Investigador: só o achado, claro; Aprendiz: com a frase final
+    expect(traitTextKey({ id: 'x', polarity: 'lacks' }, 'clear')).toBe('clue.trait.x.lacks.clear')
+    expect(traitTextKey({ id: 'x', polarity: 'has' }, 'explicit')).toBe('clue.trait.x.has')
   })
 
   it('indício por característica: o grupo é exatamente quem tem a característica no elenco', () => {

@@ -53,7 +53,7 @@
     "leadRate": 0.15,
     "traitRate": 0.7,
     "traitLacksRate": 0.4,
-    "clueStyle": "explicit",
+    "clueStyle": "clear",
     "notebookMode": "checked",
     "maxWrongAccusations": null
   },

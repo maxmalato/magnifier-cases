@@ -153,9 +153,10 @@ function traitEffect(
   return { effect, trait: { id, polarity } }
 }
 
-/** Chave do texto de um indício: explícito, ou só o achado nos níveis misteriosos. */
+/** Chave do texto de um indício, conforme o estilo do nível (explícito, claro ou misterioso). */
 export function traitTextKey(trait: TraitClue, style: DifficultyParams['clueStyle']): string {
-  return `clue.trait.${trait.id}.${trait.polarity}${style === 'mysterious' ? '.mystery' : ''}`
+  const suffix = style === 'mysterious' ? '.mystery' : style === 'clear' ? '.clear' : ''
+  return `clue.trait.${trait.id}.${trait.polarity}${suffix}`
 }
 
 /** Chave do texto de uma pista-guia (depende do tipo do alvo). */

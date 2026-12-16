@@ -62,8 +62,11 @@ export const DifficultyParamsSchema = z
     traitRate: rate,
     /** Dos indícios, a taxa dos negativos ("não tem"); o resto são positivos ("tem"). */
     traitLacksRate: rate,
-    /** explicit: o indício diz a característica; mysterious: só o achado (Perito e Lenda). */
-    clueStyle: z.enum(['explicit', 'mysterious']),
+    /**
+     * explicit: o achado e a frase que diz a característica (Aprendiz); clear: só o achado, claro
+     * (Investigador); mysterious: só o achado, mais sutil (Perito e Lenda).
+     */
+    clueStyle: z.enum(['explicit', 'clear', 'mysterious']),
     /**
      * auto: o caderno risca sozinho e a acusação bloqueia o que foi descartado; checked: a equipe
      * risca e o jogo confere; free: a equipe risca, sem conferência. Nos dois últimos, qualquer
