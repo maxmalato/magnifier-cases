@@ -17,7 +17,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 4 – Online | Concluída | `v0.5-online` |
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
-| 7 – Nova dinâmica dos mistérios | Em andamento (proposta aprovada: `docs/new-dynamics.md`) | `v0.10-new-dynamics` |
+| 7 – Nova dinâmica dos mistérios | Pronta para revisão | `v0.10-new-dynamics` |
 | 8 – Calibração com partidas reais e publicação | Em andamento (publicado; partidas reais depois da Etapa 7) | `v1.0` |
 
 ## Etapa 0 – Fundação
@@ -120,6 +120,15 @@ Pedido do dono depois das primeiras partidas (07/12/2026): vencer era só ler li
 - Nova calibração na simulação e "Como jogar" refeito.
 
 **Pronto quando:** metas da simulação cumpridas com a dinâmica nova, "dupla por dupla" medido de novo, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+**Feito (16/12/2026):**
+
+- **Dados:** fichas de 10 suspeitos e 10 lugares (9 e 7 características), validadas pelo schema; indícios "tem" e "não tem" de cada característica em três estilos (Aprendiz com a frase final, Investigador com o achado claro, Perito e Lenda com o achado sutil); pistas-guia; tudo em PT e EN.
+- **Motor e gerador:** indícios por característica, pistas-guia que apontam uma pista-chave, modo do caderno e limite de acusações nos dados do nível, fase "acusações esgotadas". Testes de propriedade novos (grupo do indício igual a quem tem a característica, pista-guia sempre verdadeira).
+- **Bots e simulação:** bot ideal com o limite de acusações e as pistas novas; bot casual de jovens e adultos. Perito com 13 ações e Lenda com 11. Bot ideal 99%, 94%, 85% e 59% (metas cumpridas); o "dupla por dupla" acabou no Perito e na Lenda (`docs/simulation/2026-12-14-new-dynamics`).
+- **Interface:** fichas no caderno, botão Riscar/Desfazer (Investigador conferido; Perito e Lenda livres), caderno compartilhado no online e na mesa, "O que ela mostra" só no Aprendiz, caderno com os possíveis primeiro e as pistas da mais nova para a mais antiga, acusação sem bloqueio fora do Aprendiz e contador de erros que restam.
+- **"Como jogar" refeito:** 17 passos com um mistério fixo (semente 217) em que as 4 pistas são indícios; ensina a ler a pista, abrir o caderno, conferir as fichas e riscar.
+- Testes: 185 de unidade e de propriedades e 91 de ponta a ponta, com axe-core nos dois temas.
 
 ## Etapa 8 – Calibração com partidas reais e publicação
 

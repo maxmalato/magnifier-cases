@@ -77,9 +77,13 @@ Elenco completo (o jogo sorteia um subconjunto por nível):
 
 Cada lugar tem **uma** carta e cada suspeito tem **uma** carta, ou seja, N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a carta dele. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
 
+### 4.2.1 Fichas (nova dinâmica, Etapa 7)
+
+Cada suspeito e cada lugar tem uma **ficha** com características visíveis desde o começo (ícone e texto, nunca só cor): 9 características de suspeitos (chapéu ou boné, óculos, é um bicho, anda sobre rodas, terra nas mãos, avental ou jaleco, bolsa ou mochila, laço ou lenço, alcança lugares altos) e 7 de lugares (tem telhado, cheiro de comida, livros e papéis, muito barulho, tem grama, tem água, bancos para sentar). Toda característica vale para pelo menos 2 e não para todos, e duas fichas nunca são iguais. As fichas ficam no tema (`packages/content`) e aparecem no caderno. Tabela completa em `docs/new-dynamics.md`, seção 3.
+
 ### 4.3 Efeitos
 
-Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
+Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). Desde a Etapa 7, a maior parte das cartas são **indícios por característica**: o efeito é o grupo do elenco que tem a característica (`only-*` para "tem", `exclude-*` para "não tem"), e o texto fala da característica, não dos nomes. A equipe cruza com as fichas. Os álibis por nome continuam, em menor quantidade (mistura nos dados do nível).
 
 | Efeito (`kind`) | Significado | Exemplo de texto |
 | --- | --- | --- |
@@ -88,6 +92,11 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
 | `only-suspects` | O culpado **está** neste grupo (pista parcial). O grupo tem 2 ou mais. | "Vi um bicho de pelo rondando. Foi o Biscoito ou a Cleo." |
 | `only-places` | O esconderijo **está** neste grupo (pista parcial). O grupo tem 2 ou mais. | "O rastro termina na Escola ou no Coreto." |
 | `none` | Ruído: verdadeiro, mas sem efeito sobre a solução. | "A Padaria cheira a canela." |
+| indício "tem" (`only-*` com característica) | O culpado (ou o esconderijo) tem a característica. | "Tinha terra no pano que cobria o bolo." |
+| indício "não tem" (`exclude-*` com característica) | O culpado (ou o esconderijo) não tem a característica. | "A caixa do bolo está bem sequinha." |
+| `lead` (pista-guia) | Não descarta nada; aponta onde há uma pista do caminho mais curto. | "Vi alguém mexendo em algo no Coreto. Vale a pena olhar lá." |
+
+**Estilo dos indícios por nível:** Aprendiz com o achado e a frase que diz a característica; Investigador só com o achado, claro; Perito e Lenda só com o achado, mais sutil (`clueStyle` nos dados).
 
 ### 4.4 Regras de verdade e de justiça
 
@@ -96,15 +105,21 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
 3. Pista de grupo (`only-*`) nunca tem grupo de tamanho 1: nenhuma carta entrega a resposta sozinha.
 4. **Sem denúncia por padrão:** uma carta nunca elimina a própria origem (o suspeito não se dá álibi, o lugar não diz "não está aqui"). Se pudesse, o culpado e o esconderijo seriam os únicos sem "autoálibi". Álibis vêm de outros suspeitos ou de outros lugares.
 5. Quem joga não deve conseguir deduzir a solução só pelo formato das cartas (tipo de efeito, tamanho do texto). O gerador embaralha as formas.
+6. **Indícios:** o grupo é exatamente quem tem a característica no elenco sorteado; "tem" nunca aponta uma só pessoa nem vale para todos; "não tem" sempre deixa pelo menos 2. A origem nunca se descarta (quem dá um "tem" tem a característica; quem dá um "não tem", não tem).
+7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma.
 
 ### 4.5 Caderno
 
-Todos veem o mesmo caderno. Ele mostra suspeitos, lugares e as pistas abertas, e é **derivado** das cartas abertas (nunca guardado à parte).
+Todos veem o mesmo caderno. Ele mostra suspeitos e lugares com as fichas e as pistas abertas (da mais nova para a mais antiga). Os itens ainda possíveis vêm primeiro e os riscados depois. Desde a Etapa 7, o caderno depende do nível (`notebookMode` nos dados):
 
-- `eliminated`: o item foi excluído por uma pista (mostra o número da pista).
-- `open`: ainda possível.
-- Marca `in-group` (pontilhada, âmbar): item que está no grupo de uma pista `only-*`, por exemplo "um dos 2".
-- Notas de ruído aparecem na lista de pistas e podem aparecer como nota cinza junto ao item. Nota **nunca** altera o estado do item.
+| Nível | Quem risca | O jogo confere? |
+| --- | --- | --- |
+| Aprendiz | O próprio caderno: é **derivado** das cartas abertas (`eliminated`, `open` e a marca "um dos N" das pistas `only-*`). | — |
+| Investigador | A equipe, com o botão Riscar/Desfazer. | Sim: riscar algo que as pistas ainda não descartam é recusado com um aviso. |
+| Perito e Lenda | A equipe. | Não. |
+
+- Fora do Aprendiz, a tela da pista não diz o que ela descarta ("O que ela mostra" fica só no Aprendiz) e o mapa, a lista de suspeitos e a acusação mostram as marcas da equipe, nunca a dedução do motor.
+- No online e na mesa, o caderno da equipe é **compartilhado**: qualquer pessoa risca, todos veem, a TV mostra. Fica fora do estado do jogo, como as sugestões, e é apagado a cada partida nova. No modo de um aparelho, fica no próprio aparelho.
 
 ### 4.6 Provado resolvível (solucionador)
 
@@ -148,7 +163,8 @@ Custo: 1 + 1 + 2 + 1 + 2 = 7 ações, folga de 4 em 11 (valores da primeira cali
 
 ## 6. Acusação e fim
 
-- Só dá para acusar quando `actionsLeft ≥ 1`. A equipe escolhe um suspeito e um lugar entre os possíveis (itens eliminados ficam bloqueados).
+- Só dá para acusar quando `actionsLeft ≥ 1`. No Aprendiz, a equipe escolhe entre os possíveis (itens eliminados ficam bloqueados). Nos outros níveis, qualquer dupla pode ser acusada: bloquear entregaria a dedução; os itens riscados pela equipe aparecem só como lembrete.
+- **Limite de acusações erradas (`maxWrongAccusations`, a testar):** Perito, 2; Lenda, 1; Aprendiz e Investigador, sem limite. A tela mostra quantos erros ainda restam. Passar do limite encerra a partida ("Acabaram as acusações") e revela a resposta.
 - **Acerto:** vitória imediata, sem custo de tempo. A tela mostra o horário em que foi resolvido, quantas ações sobraram e as pistas que bastavam.
 - **Erro:** o relógio avança `wrongAccusationCost` ações. O jogo diz apenas que a dupla está errada, **sem** dizer qual metade. A mesma dupla não pode ser acusada de novo. Se `actionsLeft` chegar a 0 ou menos, vira tempo esgotado.
 - **Tempo esgotado** (por ações ou por erro de acusação): revela o culpado e o esconderijo, mostra as pistas que levavam à resposta (o conjunto de custo mínimo do solucionador) e uma dica gerada dele ("as pistas 2 e 5, juntas, já deixavam um único lugar"). Sem punição e sem placar negativo.

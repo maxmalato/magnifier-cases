@@ -56,6 +56,12 @@ type ClueEffect =
   | { kind: 'only-suspects'; ids: SuspectId[] }   // grupo com 2 ou mais
   | { kind: 'only-places'; ids: PlaceId[] }       // grupo com 2 ou mais
   | { kind: 'none' }                              // ruído
+  | { kind: 'lead'; target: CardSource }          // pista-guia (nova dinâmica): não descarta nada
+
+// Indício por característica (nova dinâmica, Etapa 7): o efeito é o grupo do elenco com a
+// característica ('has' → only-*, 'lacks' → exclude-*). Texto: clue.trait.ID.POLARIDADE com
+// o sufixo do estilo do nível ('', '.clear' ou '.mystery').
+interface TraitClue { id: string; polarity: 'has' | 'lacks' }
 
 type CardSource = { type: 'place'; id: PlaceId } | { type: 'suspect'; id: SuspectId }
 
@@ -65,6 +71,7 @@ interface ClueCard {
   effect: ClueEffect
   textKey: string                    // chave i18n do modelo
   slots: Record<string, string[]>    // ids que preenchem o modelo
+  trait?: TraitClue                  // só nos indícios
   opened: boolean
   openedAtAction?: number
   openedBySeat?: SeatId
@@ -202,7 +209,7 @@ Os valores iniciais da tabela da seção 7 do documento de regras entram em `Dif
 ## 8. Protocolo e salas
 
 - Reaproveitar o protocolo do `kit`: código de sala de 6 caracteres, token de assento (a "senha" do assento) guardado como hash SHA-256, limite de 40 mensagens por 10 s, expiração de 12 h, assento de mesa.
-- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência) e eventos de desconexão.
+- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência), `mark` (caderno compartilhado da equipe: qualquer jogador risca ou desfaz, a mesa não; validada pelo jogo; apagada a cada partida nova), `end` (encerrar, só quem comanda) e eventos de desconexão.
 - O servidor guarda o estado completo (com a solução) e **só envia `PublicView`**. Nenhuma mensagem, log ou erro pode conter a solução, a semente, o `oracle` ou o conteúdo de cartas fechadas.
 - A semente é gerada no servidor (fonte de aleatoriedade do ambiente). No modo local, no aparelho.
 - Sem contas. Apelido digitado, até 20 caracteres e único na sala (como no Enchente na Vila); nunca em log, apagado com a sala. Nada de dado pessoal em logs.
@@ -249,7 +256,8 @@ Telas (alinhadas aos mockups em `docs/mockups/`): início (criar sala, entrar, j
 - **Papéis e habilidades ("Modo Equipe"):** só depois da v1. Quando entrar: `CharacterParams` em dados, um registro de habilidades que o `transition` consulta por assento (`ctx.seat`), opção ligável no lobby, metas de vitória próprias. Na v1 não escrever esse código nem campos reservados no estado.
 - **Outros temas:** novo `ThemePack` (elenco, modelos de texto, arte) sem mudar o motor. Só depois da v1.
 - **Casos em capítulos** e **enigmas de código** como tipo de pista (inspiração geral de séries de mistério): ideias, sem compromisso.
-- **Pistas que apontam onde procurar** (`lead`): entram se a simulação mostrar que o jogo depende demais da sorte (regras, seção 11, item 1).
+- **Pistas que apontam onde procurar** (`lead`): entraram na Etapa 7 (nova dinâmica), depois das partidas reais.
+- **Nova dinâmica (Etapa 7):** fichas no `ThemePack` (`traits` e a ficha de cada item, validadas pelo schema), novos dados do nível (`leadRate`, `traitRate`, `traitLacksRate`, `clueStyle`, `notebookMode`, `maxWrongAccusations`), fase `exhausted` (acusações esgotadas) e o caderno compartilhado no `kit` (mensagem `mark`, validada por `GameDefinition.parseMark`, fora do estado do jogo). Detalhes em `docs/new-dynamics.md`. Depois da v1.0: pistas que se combinam, escolha da pergunta, enigmas, evidências, desafio do dia.
 
 ## 13. Segurança e privacidade
 
