@@ -10,7 +10,8 @@ import {
 } from '@magnifier-cases/engine'
 import { botMove, type BotOptions } from '@magnifier-cases/bots'
 
-export type EndCause = 'won' | 'timeout-actions' | 'timeout-accusation'
+/** `accusations-exhausted`: passou do limite de acusações erradas do nível (Perito e Lenda). */
+export type EndCause = 'won' | 'timeout-actions' | 'timeout-accusation' | 'accusations-exhausted'
 
 export interface GameOutcome {
   readonly won: boolean
@@ -47,7 +48,13 @@ export function playGame(
   const actionsUsed = params.actionsTotal - Math.max(0, state.actionsLeft)
   return {
     won,
-    cause: won ? 'won' : lastWasWrongAccusation ? 'timeout-accusation' : 'timeout-actions',
+    cause: won
+      ? 'won'
+      : state.phase === 'exhausted'
+        ? 'accusations-exhausted'
+        : lastWasWrongAccusation
+          ? 'timeout-accusation'
+          : 'timeout-actions',
     actionsUsed,
     solvedAt: won ? clockAt(params, state.actionsLeft) : null,
     wrongAccusations: state.wrongAccusations.length,

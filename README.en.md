@@ -2,7 +2,7 @@
 
 [Versão em português](README.md)
 
-A cooperative deduction game for the browser, for 2 to 6 players (people or bots), 20 to 30 minutes, for all ages (8+). In the first case, the party cake has vanished: the team investigates places, questions suspects and accuses who took the cake and where it is hidden, before 6 PM. Every clue is true.
+A cooperative deduction game for the browser, for 2 to 6 players (people or bots), 20 to 30 minutes, for all ages (8+). In the first case, the party cake has vanished: the team investigates places, questions suspects and accuses who took the cake and where it is hidden, before 6 PM. Every clue is true. Each suspect and each place has a card with traits (hat, glasses, grass, roof…): the clues talk about those traits, and the team matches them with the cards and crosses out in the notebook who it cannot be.
 
 It runs on phones, tablets, desktops and Smart TVs with a browser, as a PWA.
 
@@ -16,7 +16,11 @@ First time? The **How to play** button (next to Sound) opens a guided practice g
 
 ## Levels
 
-Apprentice, Investigator, Expert and Legend. The map and the clock change with the level.
+Apprentice, Investigator, Expert and Legend. The map, the clock and the clues change with the level:
+
+- **Apprentice:** the clue names the trait and the notebook crosses out by itself.
+- **Investigator:** the clue shows only the finding; the team crosses out, and the game warns if something still possible is crossed out.
+- **Expert and Legend:** subtler clues, the team crosses out with no checking, and there is a limit of wrong accusations (2 and 1).
 
 ## Accessibility
 
@@ -30,7 +34,7 @@ Details and measurements in [`docs/quality-checklist.md`](docs/quality-checklist
 
 ## Status
 
-Stage 6 (polish) done: sounds, animations, accessibility review, easy reading, performance measurements and an "End game" button in every mode. All three modes work (one device, online and table, with the big screen showing the game and phones as controllers, joining by code or QR code), and the game can be installed and played offline in one-device mode. The game is published. Next: Stage 7, a new mystery dynamic, with trait cards and a notebook the team fills in (proposal in `docs/new-dynamics.md`, in Portuguese); then Stage 8, real games and version 1.0. See `docs/ROADMAP.md` (in Portuguese).
+Version 1.0, with the new mystery dynamic (Stage 7): trait cards, clues that talk about those traits, leads, a notebook the team fills in (shared online and on the table), a limit of wrong accusations in Expert and Legend, and a new "How to play". All three modes work (one device, online and table, with the big screen showing the game and phones as controllers, joining by code or QR code), and the game can be installed and played offline in one-device mode. The game is published. In progress: Stage 8, calibration with real games. See `docs/ROADMAP.md` (in Portuguese).
 
 ## How to run
 

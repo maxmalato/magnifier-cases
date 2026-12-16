@@ -73,6 +73,16 @@ export class TutorialGame implements GameController {
     return null
   }
   end(): void {}
+  get marks() {
+    return this.#game.marks
+  }
+  /** No passo de riscar, avança quando todos os itens pedidos estão riscados. */
+  toggleMark(id: string) {
+    const result = this.#game.toggleMark(id)
+    const wanted = this.step.kind === 'cross' ? (this.step.marks ?? []) : null
+    if (wanted && wanted.every((m) => this.#game.marks.includes(m))) this.#advance()
+    return result
+  }
 
   act(action: Action): void {
     if (this.step.kind !== 'act' || !sameAction(action, this.step.action)) {

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { difficulties, difficultyOf } from './data.ts'
 import {
   fairnessProblems,
+  leadTextKey,
+  traitTextKey,
   generateMystery,
   generateMysteryWithStats,
   MysteryGenerationError,
@@ -56,12 +58,12 @@ describe('gerador de mistérios', () => {
           expect(lists.suspects).toContain(m.solution.culpritId)
           expect(lists.places).toContain(m.solution.hideoutId)
         }
-        // grupos dentro dos limites do nível; nenhuma carta só com a própria origem
+        // grupos dentro dos limites do nível (álibis por nome); grupos only-* com 2 ou mais
         const p = difficultyOf(level)
-        for (const { effect } of m.cards) {
+        for (const { effect, trait } of m.cards) {
           if (effect.kind.startsWith('only'))
             expect((effect as { ids: readonly string[] }).ids.length).toBeGreaterThanOrEqual(2)
-          if (effect.kind.startsWith('exclude'))
+          if (effect.kind.startsWith('exclude') && !trait)
             expect((effect as { ids: readonly string[] }).ids.length).toBeLessThanOrEqual(
               p.excludeGroupSize.max,
             )
@@ -71,27 +73,102 @@ describe('gerador de mistérios', () => {
     )
   })
 
-  it('cartas fechadas não levam ao texto o efeito de outra origem', () => {
-    const m = generateMystery(difficultyOf('expert'), testTheme, 99)
-    for (const card of m.cards) {
-      expect(card.slots.source).toEqual([card.source.id])
-      expect(card.opened).toBe(false)
-      expect(testTheme.templates.some((t) => t.textKey === card.textKey)).toBe(true)
+  it('cada carta tem o texto do seu tipo: álibi do tema, indício ou pista-guia', () => {
+    for (const level of levelIds) {
+      const p = difficultyOf(level)
+      const m = generateMystery(p, testTheme, 99)
+      for (const card of m.cards) {
+        expect(card.slots.source).toEqual([card.source.id])
+        expect(card.opened).toBe(false)
+        if (card.trait) expect(card.textKey).toBe(traitTextKey(card.trait, p.clueStyle))
+        else if (card.effect.kind === 'lead')
+          expect(card.textKey).toBe(leadTextKey(card.effect.target))
+        else expect(testTheme.templates.some((t) => t.textKey === card.textKey)).toBe(true)
+      }
     }
+    // Perito e Lenda: indícios misteriosos (só o achado)
+    expect(traitTextKey({ id: 'x', polarity: 'has' }, 'mysterious')).toBe(
+      'clue.trait.x.has.mystery',
+    )
+    // Investigador: só o achado, claro; Aprendiz: com a frase final
+    expect(traitTextKey({ id: 'x', polarity: 'lacks' }, 'clear')).toBe('clue.trait.x.lacks.clear')
+    expect(traitTextKey({ id: 'x', polarity: 'has' }, 'explicit')).toBe('clue.trait.x.has')
   })
 
-  it('sem ruído no Aprendiz e com a mistura dos dados nos outros níveis', () => {
-    const kinds = (level: (typeof levelIds)[number]) => {
-      const count: Record<string, number> = {}
+  it('indício por característica: o grupo é exatamente quem tem a característica no elenco', () => {
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        const m = generateMystery(difficultyOf(level), testTheme, seed)
+        for (const card of m.cards) {
+          if (!card.trait) continue
+          const suspects = card.effect.kind.endsWith('suspects')
+          const items = suspects ? m.cast.suspects : m.cast.places
+          const fichas = suspects ? testTheme.suspects : testTheme.places
+          const group = items.filter((id) =>
+            fichas.find((f) => f.id === id)?.traits.includes(card.trait?.id ?? ''),
+          )
+          const e = card.effect as { kind: string; ids: readonly string[] }
+          expect(e.ids).toEqual(group)
+          expect(e.kind.startsWith(card.trait.polarity === 'has' ? 'only' : 'exclude')).toBe(true)
+          const answer = suspects ? m.solution.culpritId : m.solution.hideoutId
+          expect(group.includes(answer)).toBe(card.trait.polarity === 'has')
+          // nunca aponta uma só, nunca vale para todos, e sempre sobram pelo menos 2
+          if (card.trait.polarity === 'has') {
+            expect(group.length).toBeGreaterThanOrEqual(2)
+            expect(group.length).toBeLessThan(items.length)
+          } else expect(items.length - group.length).toBeGreaterThanOrEqual(2)
+        }
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('pista-guia: aponta a origem de uma pista-chave, nunca a si mesma, e não descarta nada', () => {
+    let leads = 0
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        const m = generateMystery(difficultyOf(level), testTheme, seed)
+        for (const card of m.cards) {
+          if (card.effect.kind !== 'lead') continue
+          leads++
+          const target = card.effect.target
+          const key = m.cards.find(
+            (c) => c.source.type === target.type && c.source.id === target.id,
+          )
+          expect(key && m.oracle.keyCardIds.includes(key.id)).toBe(true)
+          expect(key?.id).not.toBe(card.id)
+          expect(card.slots[target.type === 'suspect' ? 'suspects' : 'places']).toEqual([target.id])
+          expect(candidatesOf(m.cast, [card])).toEqual({
+            suspects: m.cast.suspects,
+            places: m.cast.places,
+          })
+        }
+      }),
+      { numRuns: 200 },
+    )
+    expect(leads).toBeGreaterThan(0)
+  })
+
+  it('mistura dos dados: Aprendiz sem ruído, indícios na maior parte, pistas-guia em todos', () => {
+    const mix = (level: (typeof levelIds)[number]) => {
+      const count = { none: 0, lead: 0, trait: 0, alibi: 0 }
       for (let seed = 0; seed < 200; seed++)
-        for (const c of generateMystery(difficultyOf(level), testTheme, seed).cards)
-          count[c.effect.kind] = (count[c.effect.kind] ?? 0) + 1
+        for (const c of generateMystery(difficultyOf(level), testTheme, seed).cards) {
+          if (c.effect.kind === 'none') count.none++
+          else if (c.effect.kind === 'lead') count.lead++
+          else if (c.trait) count.trait++
+          else count.alibi++
+        }
       return count
     }
-    const apprentice = kinds('apprentice')
-    expect(apprentice.none ?? 0).toBe(0)
-    expect((apprentice['only-suspects'] ?? 0) + (apprentice['only-places'] ?? 0)).toBe(0)
-    expect(kinds('legend').none ?? 0).toBeGreaterThan(0)
+    const apprentice = mix('apprentice')
+    expect(apprentice.none).toBe(0)
+    for (const level of levelIds) {
+      const m = mix(level)
+      expect(m.trait, level).toBeGreaterThan(m.alibi)
+      expect(m.lead, level).toBeGreaterThan(0)
+    }
+    expect(mix('legend').none).toBeGreaterThan(0)
   })
 
   it('erro tipado quando o nível é impossível (folga maior que as ações)', () => {

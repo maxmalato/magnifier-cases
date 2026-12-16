@@ -17,8 +17,8 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 4 – Online | Concluída | `v0.5-online` |
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
-| 7 – Nova dinâmica dos mistérios | Em andamento (proposta aprovada: `docs/new-dynamics.md`) | `v0.10-new-dynamics` |
-| 8 – Calibração com partidas reais e publicação | Em andamento (publicado; partidas reais depois da Etapa 7) | `v1.0` |
+| 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
+| 8 – Calibração com partidas reais | Em andamento (a `v1.0` saiu com a Etapa 7) | `v1.x` |
 
 ## Etapa 0 – Fundação
 
@@ -121,9 +121,18 @@ Pedido do dono depois das primeiras partidas (07/12/2026): vencer era só ler li
 
 **Pronto quando:** metas da simulação cumpridas com a dinâmica nova, "dupla por dupla" medido de novo, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
-## Etapa 8 – Calibração com partidas reais e publicação
+**Feito (16/12/2026):**
 
-Era a Etapa 7 até 07/12/2026. A publicação já foi feita; as partidas reais com a dinâmica nova vêm depois da Etapa 7.
+- **Dados:** fichas de 10 suspeitos e 10 lugares (9 e 7 características), validadas pelo schema; indícios "tem" e "não tem" de cada característica em três estilos (Aprendiz com a frase final, Investigador com o achado claro, Perito e Lenda com o achado sutil); pistas-guia; tudo em PT e EN.
+- **Motor e gerador:** indícios por característica, pistas-guia que apontam uma pista-chave, modo do caderno e limite de acusações nos dados do nível, fase "acusações esgotadas". Testes de propriedade novos (grupo do indício igual a quem tem a característica, pista-guia sempre verdadeira).
+- **Bots e simulação:** bot ideal com o limite de acusações e as pistas novas; bot casual de jovens e adultos. Perito com 13 ações e Lenda com 11. Bot ideal 99%, 94%, 85% e 59% (metas cumpridas); o "dupla por dupla" acabou no Perito e na Lenda (`docs/simulation/2026-12-14-new-dynamics`).
+- **Interface:** fichas no caderno, botão Riscar/Desfazer (Investigador conferido; Perito e Lenda livres), caderno compartilhado no online e na mesa, "O que ela mostra" só no Aprendiz, caderno com os possíveis primeiro e as pistas da mais nova para a mais antiga, acusação sem bloqueio fora do Aprendiz e contador de erros que restam.
+- **"Como jogar" refeito:** 17 passos com um mistério fixo (semente 217) em que as 4 pistas são indícios; ensina a ler a pista, abrir o caderno, conferir as fichas e riscar.
+- Testes: 185 de unidade e de propriedades e 91 de ponta a ponta, com axe-core nos dois temas.
+
+## Etapa 8 – Calibração com partidas reais
+
+Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o dono decidiu lançar a `v1.0` junto com a Etapa 7, porque já está jogando com outras pessoas; esta etapa segue com as partidas reais, a calibração nos dados (versões `v1.x`), o teste com leitor de tela, o novo teste em aparelhos com HTTPS, a revisão jurídica e a consulta ao INPI.
 
 
 - Partidas com pessoas (família e amigos) em cada nível e tamanho de equipe. Ajuste do bot casual e dos valores **nos dados**.

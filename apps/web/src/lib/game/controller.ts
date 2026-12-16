@@ -99,6 +99,16 @@ export interface GameController {
   /** Encerra a partida para todos; o jogo revela a resposta. */
   end(): void
   /**
+   * Caderno da equipe (nova dinâmica): itens riscados. No modo de um aparelho ficam no aparelho;
+   * no online e na mesa, compartilhados pela sala. No Aprendiz (caderno automático), vazio.
+   */
+  readonly marks: readonly string[]
+  /**
+   * Risca ou desfaz um item. `still-possible`: no Investigador, as pistas ainda não descartam o
+   * item (o jogo confere e não risca).
+   */
+  toggleMark(id: string): 'ok' | 'still-possible'
+  /**
    * Partida de treino ("Como jogar"): o que fica destacado na tela agora (ex.: "interrogate",
    * "suspect:baker-ze", "confirm"). Ausente fora do treino.
    */

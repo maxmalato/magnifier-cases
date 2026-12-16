@@ -19,7 +19,7 @@ export function mysteryOf(level: LevelId, players: readonly Player[], seed = SEE
     seats: players.map((_, i) => `seat-${i + 1}`),
     seed,
   })
-  return { solution: state.solution, cast: state.cast, params: state.params }
+  return { solution: state.solution, cast: state.cast, params: state.params, cards: state.cards }
 }
 
 /** Do início até a tela da vez, com o nível e os detetives pedidos. */

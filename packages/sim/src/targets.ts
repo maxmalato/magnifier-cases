@@ -16,7 +16,7 @@ export const TargetsSchema = z.object({
   minIdealRandomGap: rate,
   /**
    * A faixa do bot casual quebra o build? Enquanto o casual não for calibrado com partidas reais
-   * (Etapa 7), fica como aviso (false).
+   * (Etapa 8), fica como aviso (false).
    */
   casualEnforced: z.boolean(),
 })

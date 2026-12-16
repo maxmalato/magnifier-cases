@@ -19,6 +19,7 @@ Etapa 6 (acabamento), 27/11/2026. Cada item diz como é verificado. Os testes au
 | Idioma da página (`lang`) e textos em PT-BR e inglês | Cumprido | E2E `home`; teste de unidade garante as mesmas chaves nos dois idiomas |
 | Som com botão "Som" em todas as telas, lembrado no aparelho; nenhum som carrega informação que não esteja na tela | Cumprido | E2E `a11y` (liga, desliga e lembra depois de recarregar); revisão de código |
 | Partida de treino ("Como jogar"): axe-core nos dois temas, alvos de 44 px, painel em `aria-live`, destaque com contorno (não só cor) e rolagem até o próximo botão destacado | Cumprido | E2E `tutorial` |
+| Nova dinâmica: fichas com ícone **e** nome de cada característica, botão Riscar/Desfazer com nome do item e estado (`aria-pressed`), aviso do Investigador em `aria-live`, contador de erros na acusação; alvos de 44 px e axe-core nos dois temas | Cumprido | E2E `game`, `online`, `table`, `a11y` e `tutorial` |
 | Leitor de tela real (TalkBack no Android, VoiceOver no iPhone ou Mac) | Manual, pendente | Dono do projeto, na Etapa 8 |
 
 ## Desempenho

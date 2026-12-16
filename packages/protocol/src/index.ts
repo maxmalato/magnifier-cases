@@ -3,6 +3,7 @@
 // toda ação passa por parseAction (formato) e depois pelo motor (regra). O estado só sai como
 // PublicView, nunca o estado completo.
 import {
+  candidatesOf,
   LevelIdSchema,
   type GameEvent,
   type GameState,
@@ -99,6 +100,31 @@ export function parseSuggestion(state: Pick<GameState, 'cast'>, value: unknown):
   )
     return null
   return encodeSuggestion(target)
+}
+
+/**
+ * Caderno compartilhado (nova dinâmica, docs/new-dynamics.md, seção 5): a marca é o id de um
+ * suspeito ou lugar do elenco. Não existe no caderno automático (Aprendiz). No Investigador o
+ * jogo confere: riscar o que as pistas ainda não descartam é recusado (desfazer vale sempre).
+ */
+export function parseMark(
+  state: Pick<GameState, 'cast' | 'params' | 'cards'>,
+  value: unknown,
+  crossed: boolean,
+): string | null {
+  if (typeof value !== 'string') return null
+  const { suspects, places } = state.cast
+  if (!suspects.includes(value) && !places.includes(value)) return null
+  const mode = state.params.notebookMode
+  if (mode === 'auto') return null
+  if (crossed && mode === 'checked') {
+    const open = candidatesOf(
+      state.cast,
+      state.cards.filter((c) => c.opened),
+    )
+    if (open.suspects.includes(value) || open.places.includes(value)) return null
+  }
+  return value
 }
 
 /** O que cada aparelho recebe: a sala com a visão pública do jogo. */

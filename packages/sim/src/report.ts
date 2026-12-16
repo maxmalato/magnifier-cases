@@ -49,13 +49,13 @@ export function toMarkdown(
   lines.push('', `Meta da diferença ideal − aleatório: ≥ ${pct(targets.minIdealRandomGap)}.`, '')
   lines.push('## Partidas', '')
   lines.push(
-    '| Nível | Bot | Ações usadas | Horário médio da vitória | Vitória | Tempo (ações) | Tempo (acusação) | Acusações erradas | Cartas abertas |',
+    '| Nível | Bot | Ações usadas | Horário médio da vitória | Vitória | Tempo (ações) | Tempo (acusação) | Acusações esgotadas | Acusações erradas | Cartas abertas |',
   )
-  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |')
   for (const r of results)
     for (const b of r.bots)
       lines.push(
-        `| ${r.level} | ${b.skill} | ${num(b.avgActionsUsed)} | ${b.avgSolvedAt ?? '–'} | ${b.endCauses.won} | ${b.endCauses['timeout-actions']} | ${b.endCauses['timeout-accusation']} | ${num(b.avgWrongAccusations)} | ${num(b.avgCardsOpened)} |`,
+        `| ${r.level} | ${b.skill} | ${num(b.avgActionsUsed)} | ${b.avgSolvedAt ?? '–'} | ${b.endCauses.won} | ${b.endCauses['timeout-actions']} | ${b.endCauses['timeout-accusation']} | ${b.endCauses['accusations-exhausted']} | ${num(b.avgWrongAccusations)} | ${num(b.avgCardsOpened)} |`,
       )
   lines.push('', '## Gerador', '')
   lines.push(
@@ -80,7 +80,7 @@ export function toMarkdown(
   if (!targets.casualEnforced)
     lines.push(
       '',
-      'A faixa do bot casual é só aviso até ele ser calibrado com partidas reais (Etapa 7).',
+      'A faixa do bot casual é só aviso até ele ser calibrado com partidas reais (Etapa 8).',
     )
   lines.push('')
   return lines.join('\n')

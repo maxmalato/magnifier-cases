@@ -1,11 +1,14 @@
 <script lang="ts">
-  // Acusação: um suspeito e um lugar. Itens descartados ficam bloqueados com o motivo; a dupla
-  // já acusada também. O texto da regra vem dos dados do nível (nada fixo na tela).
+  // Acusação: um suspeito e um lugar. No Aprendiz, itens descartados ficam bloqueados com o
+  // motivo; nos outros níveis qualquer item vale (bloquear entregaria a dedução) e as marcas da
+  // equipe aparecem só como lembrete. A dupla já acusada fica bloqueada. O texto da regra e o
+  // limite de erros vêm dos dados do nível (nada fixo na tela).
   import { formatItem, nameOf, themeText } from '@magnifier-cases/content'
   import type { GameController } from '../game/controller.ts'
   import Header from '../ui/Header.svelte'
   import Icon from '../ui/Icon.svelte'
-  import { duration, t, ui } from '../locale.svelte.ts'
+  import { crossedIds, isManual, wrongAccusationsLeft } from '../notebook.ts'
+  import { duration, t, tn, ui } from '../locale.svelte.ts'
 
   let {
     game,
@@ -30,6 +33,9 @@
   )
   const errorEnds = $derived(view.actionsLeft <= view.params.wrongAccusationCost)
   const errorMinutes = $derived(view.params.wrongAccusationCost * view.params.actionMinutes)
+  const manual = $derived(isManual(view))
+  const crossed = $derived(crossedIds(view, game.marks))
+  const wrongLeft = $derived(wrongAccusationsLeft(view))
 </script>
 
 {#snippet options(
@@ -44,7 +50,8 @@
     <legend class="label">{legend}</legend>
     <div class="grid">
       {#each ids as id (id)}
-        {@const off = !open.includes(id)}
+        {@const off = !manual && !open.includes(id)}
+        {@const marked = manual && crossed.includes(id)}
         <button
           type="button"
           class="opt"
@@ -54,8 +61,9 @@
           aria-pressed={chosen === id}
           onclick={() => pick(id)}
         >
-          <span class="opt-name" class:struck={off}>{nameOf(id, ui.locale)}</span>
+          <span class="opt-name" class:struck={off || marked}>{nameOf(id, ui.locale)}</span>
           {#if off}<span class="opt-note">{t('accuse.discarded')}</span>{/if}
+          {#if marked}<span class="opt-note">{t('accuse.crossedNote')}</span>{/if}
           {#if chosen === id}<span class="check"><Icon name="check" size={20} /></span>{/if}
         </button>
       {/each}
@@ -87,6 +95,11 @@
 
   <p class="card rule">
     {errorEnds ? t('accuse.ruleLast') : t('accuse.rule', { duration: duration(errorMinutes) })}
+    {#if wrongLeft !== null}
+      <strong class="left">
+        {wrongLeft === 0 ? t('accuse.lastChance') : tn('accuse.wrongLeft', wrongLeft)}
+      </strong>
+    {/if}
   </p>
   {#if tried}<p class="tried" role="alert">{t('accuse.tried')}</p>{/if}
 
@@ -168,6 +181,10 @@
     margin: 0;
     padding: 14px 16px;
     font-size: 1rem;
+  }
+  .left {
+    display: block;
+    margin-top: 6px;
   }
   .tried {
     margin: 0;

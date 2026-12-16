@@ -77,9 +77,13 @@ Elenco completo (o jogo sorteia um subconjunto por nível):
 
 Cada lugar tem **uma** carta e cada suspeito tem **uma** carta, ou seja, N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a carta dele. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
 
+### 4.2.1 Fichas (nova dinâmica, Etapa 7)
+
+Cada suspeito e cada lugar tem uma **ficha** com características visíveis desde o começo (ícone e texto, nunca só cor): 9 características de suspeitos (chapéu ou boné, óculos, é um bicho, anda sobre rodas, terra nas mãos, avental ou jaleco, bolsa ou mochila, laço ou lenço, alcança lugares altos) e 7 de lugares (tem telhado, cheiro de comida, livros e papéis, muito barulho, tem grama, tem água, bancos para sentar). Toda característica vale para pelo menos 2 e não para todos, e duas fichas nunca são iguais. As fichas ficam no tema (`packages/content`) e aparecem no caderno. Tabela completa em `docs/new-dynamics.md`, seção 3.
+
 ### 4.3 Efeitos
 
-Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
+Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). Desde a Etapa 7, a maior parte das cartas são **indícios por característica**: o efeito é o grupo do elenco que tem a característica (`only-*` para "tem", `exclude-*` para "não tem"), e o texto fala da característica, não dos nomes. A equipe cruza com as fichas. Os álibis por nome continuam, em menor quantidade (mistura nos dados do nível).
 
 | Efeito (`kind`) | Significado | Exemplo de texto |
 | --- | --- | --- |
@@ -88,6 +92,11 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
 | `only-suspects` | O culpado **está** neste grupo (pista parcial). O grupo tem 2 ou mais. | "Vi um bicho de pelo rondando. Foi o Biscoito ou a Cleo." |
 | `only-places` | O esconderijo **está** neste grupo (pista parcial). O grupo tem 2 ou mais. | "O rastro termina na Escola ou no Coreto." |
 | `none` | Ruído: verdadeiro, mas sem efeito sobre a solução. | "A Padaria cheira a canela." |
+| indício "tem" (`only-*` com característica) | O culpado (ou o esconderijo) tem a característica. | "Tinha terra no pano que cobria o bolo." |
+| indício "não tem" (`exclude-*` com característica) | O culpado (ou o esconderijo) não tem a característica. | "A caixa do bolo está bem sequinha." |
+| `lead` (pista-guia) | Não descarta nada; aponta onde há uma pista do caminho mais curto. | "Vi alguém mexendo em algo no Coreto. Vale a pena olhar lá." |
+
+**Estilo dos indícios por nível:** Aprendiz com o achado e a frase que diz a característica; Investigador só com o achado, claro; Perito e Lenda só com o achado, mais sutil (`clueStyle` nos dados).
 
 ### 4.4 Regras de verdade e de justiça
 
@@ -96,15 +105,21 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo):
 3. Pista de grupo (`only-*`) nunca tem grupo de tamanho 1: nenhuma carta entrega a resposta sozinha.
 4. **Sem denúncia por padrão:** uma carta nunca elimina a própria origem (o suspeito não se dá álibi, o lugar não diz "não está aqui"). Se pudesse, o culpado e o esconderijo seriam os únicos sem "autoálibi". Álibis vêm de outros suspeitos ou de outros lugares.
 5. Quem joga não deve conseguir deduzir a solução só pelo formato das cartas (tipo de efeito, tamanho do texto). O gerador embaralha as formas.
+6. **Indícios:** o grupo é exatamente quem tem a característica no elenco sorteado; "tem" nunca aponta uma só pessoa nem vale para todos; "não tem" sempre deixa pelo menos 2. A origem nunca se descarta (quem dá um "tem" tem a característica; quem dá um "não tem", não tem).
+7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma.
 
 ### 4.5 Caderno
 
-Todos veem o mesmo caderno. Ele mostra suspeitos, lugares e as pistas abertas, e é **derivado** das cartas abertas (nunca guardado à parte).
+Todos veem o mesmo caderno. Ele mostra suspeitos e lugares com as fichas e as pistas abertas (da mais nova para a mais antiga). Os itens ainda possíveis vêm primeiro e os riscados depois. Desde a Etapa 7, o caderno depende do nível (`notebookMode` nos dados):
 
-- `eliminated`: o item foi excluído por uma pista (mostra o número da pista).
-- `open`: ainda possível.
-- Marca `in-group` (pontilhada, âmbar): item que está no grupo de uma pista `only-*`, por exemplo "um dos 2".
-- Notas de ruído aparecem na lista de pistas e podem aparecer como nota cinza junto ao item. Nota **nunca** altera o estado do item.
+| Nível | Quem risca | O jogo confere? |
+| --- | --- | --- |
+| Aprendiz | O próprio caderno: é **derivado** das cartas abertas (`eliminated`, `open` e a marca "um dos N" das pistas `only-*`). | — |
+| Investigador | A equipe, com o botão Riscar/Desfazer. | Sim: riscar algo que as pistas ainda não descartam é recusado com um aviso. |
+| Perito e Lenda | A equipe. | Não. |
+
+- Fora do Aprendiz, a tela da pista não diz o que ela descarta ("O que ela mostra" fica só no Aprendiz) e o mapa, a lista de suspeitos e a acusação mostram as marcas da equipe, nunca a dedução do motor.
+- No online e na mesa, o caderno da equipe é **compartilhado**: qualquer pessoa risca, todos veem, a TV mostra. Fica fora do estado do jogo, como as sugestões, e é apagado a cada partida nova. No modo de um aparelho, fica no próprio aparelho.
 
 ### 4.6 Provado resolvível (solucionador)
 
@@ -148,7 +163,8 @@ Custo: 1 + 1 + 2 + 1 + 2 = 7 ações, folga de 4 em 11 (valores da primeira cali
 
 ## 6. Acusação e fim
 
-- Só dá para acusar quando `actionsLeft ≥ 1`. A equipe escolhe um suspeito e um lugar entre os possíveis (itens eliminados ficam bloqueados).
+- Só dá para acusar quando `actionsLeft ≥ 1`. No Aprendiz, a equipe escolhe entre os possíveis (itens eliminados ficam bloqueados). Nos outros níveis, qualquer dupla pode ser acusada: bloquear entregaria a dedução; os itens riscados pela equipe aparecem só como lembrete.
+- **Limite de acusações erradas (`maxWrongAccusations`, a testar):** Perito, 2; Lenda, 1; Aprendiz e Investigador, sem limite. A tela mostra quantos erros ainda restam. Passar do limite encerra a partida ("Acabaram as acusações") e revela a resposta.
 - **Acerto:** vitória imediata, sem custo de tempo. A tela mostra o horário em que foi resolvido, quantas ações sobraram e as pistas que bastavam.
 - **Erro:** o relógio avança `wrongAccusationCost` ações. O jogo diz apenas que a dupla está errada, **sem** dizer qual metade. A mesma dupla não pode ser acusada de novo. Se `actionsLeft` chegar a 0 ou menos, vira tempo esgotado.
 - **Tempo esgotado** (por ações ou por erro de acusação): revela o culpado e o esconderijo, mostra as pistas que levavam à resposta (o conjunto de custo mínimo do solucionador) e uma dica gerada dele ("as pistas 2 e 5, juntas, já deixavam um único lugar"). Sem punição e sem placar negativo.
@@ -162,9 +178,9 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 | Nível (`id`) | Suspeitos × lugares | Ações | Início | Acusação errada custa | Ruído | Exclusão em grupo | Parcial (`only-*`) | Folga mínima |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Aprendiz (`apprentice`) | 5 × 5 | 11 (10) | 12:30 (13:00) | 1 ação (30 min) | 0% | 1 a 2 | 0% | ≥ 3 |
-| Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 10% | 1 a 3 | 15% | ≥ 2 |
-| Perito (`expert`) | 8 × 8 | 12 (8) | 12:00 (14:00) | 2 ações (1 h) | 20% | 2 a 4 | 25% | ≥ 1 |
-| Lenda (`legend`) | 10 × 10 | 10 (7) | 13:00 (14:30) | 3 ações (1 h 30) | 30% | 2 a 5 | 35% | ≥ 0 |
+| Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 5% (10%) | 1 a 3 | 15% | ≥ 2 |
+| Perito (`expert`) | 8 × 8 | 13 (12) | 11:30 (12:00) | 2 ações (1 h) | 10% (20%) | 2 a 4 | 25% | ≥ 1 |
+| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 10% (30%) | 2 a 5 | 35% | ≥ 0 |
 
 - "Ruído" é a taxa de cartas sem efeito. "Exclusão em grupo" é o tamanho do grupo nas cartas `exclude-*`. "Parcial" é a taxa de cartas `only-*`.
 - Dica de jogada (`suggest`): ligada só no Aprendiz, desligada nos outros níveis (decisão de 25/11/2026; o valor fica nos dados, em `suggestEnabled`).
@@ -193,10 +209,10 @@ As taxas abaixo são **metas** a validar. Ainda não houve simulação: ela depe
 
 | Nível | Bot ideal (mínimo) | Bot casual (proxy de equipe real) | Mistérios resolvíveis | Folga mínima do caminho mais curto |
 | --- | --- | --- | --- | --- |
-| Aprendiz | 98% | 85–95% | 100% | ≥ 3 ações |
-| Investigador | 90% | 65–80% | 100% | ≥ 2 ações |
-| Perito | 75% | 45–60% | 100% | ≥ 1 ação |
-| Lenda | 55% | 25–40% | 100% | ≥ 0 ação |
+| Aprendiz | 98% | 80–90% (85–95%) | 100% | ≥ 3 ações |
+| Investigador | 90% | 60–75% (65–80%) | 100% | ≥ 2 ações |
+| Perito | 75% | 40–55% (45–60%) | 100% | ≥ 1 ação |
+| Lenda | 55% | 20–35% (25–40%) | 100% | ≥ 0 ação |
 
 - **Resolvível** (oráculo): existe um caminho de custo ≤ ações do nível que determina a solução (seção 4.6).
 - **Bot ideal:** joga bem sem conhecer a resposta. Por isso a taxa dele fica abaixo de 100% mesmo com todos os mistérios resolvíveis.
@@ -281,6 +297,14 @@ Na v1, o código **não** implementa papéis. O ponto de extensão está descrit
 ## 15. Registro de decisões
 
 Decisão nova entra no topo, com data e motivo.
+
+- **16/12/2026 — Versão 1.0 com a nova dinâmica.** O dono decidiu publicar a Etapa 7 como `v1.0`, porque já está jogando com outras pessoas. A Etapa 8 continua: partidas reais e calibração nos dados (versões `v1.x`), teste com leitor de tela, teste em aparelhos com HTTPS, revisão jurídica (LGPD e ECA Digital) e consulta ao INPI. Os pontos "a testar" que ainda não têm decisão seguem abertos na seção 11.
+
+- **16/12/2026 — Ajustes depois das partidas com a dinâmica nova (pedido do dono).** (1) "O que ela mostra" só no Aprendiz: nos outros níveis a pista não diz o que descarta, nem nos álibis, e a equipe conclui e risca. (2) No caderno, os itens ainda possíveis vêm primeiro e os riscados depois, em todos os níveis (na TV também). (3) "Pistas até agora" da mais nova para a mais antiga, mantendo o número de cada pista. (4) Estilo das pistas em três degraus: Aprendiz com a frase final que diz a característica, Investigador só com o achado claro (textos novos `.clear`, em PT e EN), Perito e Lenda com o achado sutil. Escolha do dono entre três opções; o estilo só muda o texto, não o efeito, então a calibração não muda.
+
+- **14/12/2026 — Calibração da nova dinâmica (Etapa 7, passos 2 e 3).** Valores (inicial) nos dados: pistas-guia 15% no Aprendiz e no Investigador e 10% no Perito e na Lenda; indícios por característica em 70% a 80% das pistas com efeito (o resto são álibis por nome), com 30% a 50% de indícios "não tem"; ruído menor (0%, 5%, 10% e 10%); caderno automático no Aprendiz, conferido no Investigador e livre no Perito e na Lenda (onde qualquer dupla pode ser acusada); limite de erros 2 no Perito e 1 na Lenda. Para cumprir as metas, o Perito passou de 12 para 13 ações e a Lenda de 10 para 11 (seção 7). Faixas do bot casual 5 pontos mais exigentes (seção 9), como aprovado para o público jovem e adulto. O bot casual passou a representar jovens e adultos (acusa cedo mais vezes, esquece menos pistas, às vezes não entende uma pista misteriosa), e o bot ideal só chuta "dupla por dupla" quando os erros que ainda restam cobrem todas as duplas. **Resultado (`docs/simulation/2026-12-14-new-dynamics`):** bot ideal 99%, 94%, 85% e 59% (metas 98%, 90%, 75% e 55%), diferença ideal − aleatório de 26 a 44 pontos; no Perito e na Lenda o bot ideal erra em média 0,7 e 0,5 acusações por partida (o "dupla por dupla" acabou ali), enquanto no Aprendiz e no Investigador ainda erra 3,3 e 2,1 (sem limite, por decisão). O bot casual ficou acima da faixa em todos os níveis (97%, 88%, 80% e 50%): ele lê os conjuntos das pistas direto e não sofre com o caderno manual nem com as fichas, então só as partidas reais (Etapa 8) dizem quanto a dinâmica nova pesa para pessoas.
+
+- **14/12/2026 — Pistas misteriosas nos níveis altos; público principal jovem e adulto.** (1) No Perito e na Lenda, os indícios mostram só o achado, sem a frase final que diz a característica; no Aprendiz e no Investigador, a frase final continua (`docs/new-dynamics.md`, seção 4). (2) O dono informou que o público principal será de jovens e adultos, com poucas crianças. **Decidido pelo dono (14/12/2026):** (a) o conteúdo continua livre (tom leve, sem dados pessoais, sem chat) e os cuidados da LGPD e do ECA Digital seguem na revisão jurídica, porque crianças ainda podem jogar; (b) frases curtas na interface (até 12 palavras), e pistas do Perito e da Lenda com até 16 palavras por frase; (c) metas de vitória recalibradas no passo 3 da Etapa 7, um pouco mais exigentes para jovens e adultos, principalmente no Perito e na Lenda; (d) o bot casual passa a representar uma equipe casual de jovens e adultos (menos "esquecer de riscar", mais "acusar cedo demais").
 
 - **14/12/2026 — Proposta da nova dinâmica aprovada.** O dono aprovou `docs/new-dynamics.md` inteira: fichas propostas, tipos de pista, caderno por nível, limite de acusações e o caderno **compartilhado** no online e na mesa (fora do estado do motor, como as sugestões). Começa a Etapa 7.
 - **07/12/2026 — Nova dinâmica dos mistérios (direção aprovada).** Depois das primeiras partidas, o dono notou que vencer era só ler listas de descartados. Aprovado: (A) fichas com características e pistas por característica, que a equipe cruza com as fichas; (B) caderno que a equipe preenche a partir do Investigador (Investigador com conferência, Perito e Lenda sem); (C) pistas-guia, que apontam onde procurar; (F) limite de acusações erradas no Perito (2) e na Lenda (1), em dados e a testar; "todas as pistas são verdadeiras" continua; o Claude propõe as fichas e o dono revisa. Vira a Etapa 7 (a de partidas reais e publicação passa a ser a 8). Depois da v1.0: v1.1 pistas que se combinam e escolha da pergunta; v1.2 enigmas (bilhete rasgado e cadeado de símbolos, gerados pela semente, com "Pular enigma"; os outros veem e sugerem, quem recebeu resolve); v1.3 evidências na maleta, desafio do dia e revelação contada como história. Proposta completa em `docs/new-dynamics.md`. **Motivo:** o jogo fazia a dedução pela equipe (pistas com nomes e caderno automático), abrir pistas era sorte e acusar "dupla por dupla" compensava.

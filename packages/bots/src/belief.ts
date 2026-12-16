@@ -8,13 +8,40 @@ import {
   type CardSource,
   type PublicView,
 } from '@magnifier-cases/engine'
+import { botParams } from './params.ts'
 
-/** Candidatos segundo o bot; `ignorePartial` esquece as pistas only-* (bot casual). */
-export function beliefOf(view: PublicView, ignorePartial = false): CandidateLists {
-  const cards = ignorePartial
-    ? view.opened.filter((c) => !c.effect.kind.startsWith('only'))
-    : view.opened
+/**
+ * Candidatos segundo o bot. `ignorePartial` esquece as pistas only-*; `ignoreMystery` não
+ * entende os indícios misteriosos (Perito e Lenda). Os dois são defeitos do bot casual.
+ */
+export function beliefOf(
+  view: PublicView,
+  ignorePartial = false,
+  ignoreMystery = false,
+): CandidateLists {
+  const mysterious = view.params.clueStyle === 'mysterious'
+  const cards = view.opened.filter(
+    (c) =>
+      !(ignorePartial && c.effect.kind.startsWith('only')) &&
+      !(ignoreMystery && mysterious && c.trait),
+  )
   return candidatesOf(view.cast, cards)
+}
+
+/** Erros de acusação que ainda cabem no limite do nível (Infinity: sem limite). */
+export function wrongAccusationsLeft(view: PublicView): number {
+  const max = view.params.maxWrongAccusations
+  return max === null ? Infinity : Math.max(0, max - view.wrongAccusations.length)
+}
+
+/** A carta desta origem foi apontada por uma pista-guia já aberta? */
+export function pointedByLead(view: PublicView, source: CardSource): boolean {
+  return view.opened.some(
+    (c) =>
+      c.effect.kind === 'lead' &&
+      c.effect.target.type === source.type &&
+      c.effect.target.id === source.id,
+  )
 }
 
 export interface Pair {
@@ -40,7 +67,12 @@ export function openPairs(view: PublicView, belief: CandidateLists = view.candid
  * custa `wrongAccusationCost`) e um acerto (custo 0), e cada acusação exige ainda ter 1 ação.
  */
 export function guessingIsSafe(view: PublicView, pairs: number): boolean {
-  return pairs >= 1 && (pairs - 1) * view.params.wrongAccusationCost + 1 <= view.actionsLeft
+  return (
+    pairs >= 1 &&
+    (pairs - 1) * view.params.wrongAccusationCost + 1 <= view.actionsLeft &&
+    // com limite de erros (Perito e Lenda), os k − 1 erros precisam caber no que resta
+    pairs - 1 <= wrongAccusationsLeft(view)
+  )
 }
 
 /** Custo, em ações, de abrir a carta agora (lugar: ir + investigar; já no lugar: só investigar). */
@@ -70,6 +102,7 @@ function remainingAfter(
   c: number,
   srcIn: boolean,
   srcCand: boolean,
+  sizes?: { readonly min: number; readonly max: number },
 ): number {
   if (c <= 1) return c
   const p = view.params
@@ -77,13 +110,15 @@ function remainingAfter(
   if (kind === 'exclude') {
     const eligible = n - 1 - (srcIn ? 1 : 0)
     if (eligible <= 0) return c
-    return averageOver(p.excludeGroupSize.min, p.excludeGroupSize.max, (wanted) => {
+    const range = sizes ?? p.excludeGroupSize
+    return averageOver(range.min, range.max, (wanted) => {
       const k = Math.min(wanted, eligible)
       return c - (k * removable) / eligible
     })
   }
   const required = 1 + (srcIn ? 1 : 0)
-  return averageOver(p.includeGroupSize.min, p.includeGroupSize.max, (wanted) => {
+  const range = sizes ?? p.includeGroupSize
+  return averageOver(range.min, range.max, (wanted) => {
     const k = Math.min(Math.max(wanted, required, 2), n - 1)
     const others = n - required
     const keptOthers = others > 0 ? ((k - required) * removable) / others : 0
@@ -108,18 +143,28 @@ export function expectedAfter(
   inBelief: boolean,
 ): Counts {
   const p = view.params
-  const pNone = p.noiseRate
-  const pOnly = p.includeRate
-  const pExclude = Math.max(0, 1 - pNone - pOnly)
+  // mistura do nível (dados): ruído e pistas-guia não descartam; o resto são indícios por
+  // característica (grupo de tamanho médio traitShare do elenco) e álibis por nome
+  const pBlank = Math.min(1, p.noiseRate + p.leadRate)
+  const pTrait = (1 - pBlank) * p.traitRate
+  const pAlibi = (1 - pBlank) * (1 - p.traitRate)
+  const pHas = pTrait * (1 - p.traitLacksRate)
+  const pLacks = pTrait * p.traitLacksRate
+  const pOnly = pAlibi * p.includeRate
+  const pExclude = pAlibi * (1 - p.includeRate)
   const domain = (type: 'suspect' | 'place') => {
     const n = type === 'suspect' ? view.cast.suspects.length : view.cast.places.length
     const c = type === 'suspect' ? counts.suspects : counts.places
     const srcIn = source.type === type
     const srcCand = srcIn && inBelief
+    const k = Math.max(1, Math.round(n * botParams.model.traitShare))
+    const traitGroup = { min: Math.max(2, k), max: Math.max(2, k) }
     return (
-      pNone * c +
+      pBlank * c +
       pExclude * remainingAfter(view, 'exclude', n, c, srcIn, srcCand) +
-      pOnly * remainingAfter(view, 'only', n, c, srcIn, srcCand)
+      pOnly * remainingAfter(view, 'only', n, c, srcIn, srcCand) +
+      pLacks * remainingAfter(view, 'exclude', n, c, srcIn, srcCand, { min: k, max: k }) +
+      pHas * remainingAfter(view, 'only', n, c, srcIn, srcCand, traitGroup)
     )
   }
   const pt = p.placeTargetRate

@@ -20,6 +20,7 @@ import {
 import { t } from '../locale.svelte.ts'
 import type { MessageKey } from '../../i18n.ts'
 import { RoomConnection } from './connection.svelte.ts'
+import { canCross, isManual } from '../notebook.ts'
 import { cueFor } from '../sound/cues.ts'
 import { sound } from '../sound/player.svelte.ts'
 
@@ -31,6 +32,7 @@ const KNOWN_ERRORS = new Set([
   'invalidSuggestion',
   'notYourControl',
   'onlyHost',
+  'invalidMark',
   'tooManyRequests',
   'refused',
 ])
@@ -203,6 +205,20 @@ export class OnlineGame implements GameController {
 
   end(): void {
     this.connection.send({ type: 'end' })
+  }
+
+  /** Caderno compartilhado da sala (a mesa também mostra). */
+  get marks(): readonly string[] {
+    return this.room?.marks ?? []
+  }
+
+  toggleMark(id: string): 'ok' | 'still-possible' {
+    if (!this.room?.game || this.isTable || !isManual(this.view)) return 'ok'
+    const crossed = this.marks.includes(id)
+    // o servidor confere de novo; aqui só para avisar na hora, sem esperar a resposta
+    if (!crossed && !canCross(this.view, id)) return 'still-possible'
+    this.connection.send({ type: 'mark', target: id, crossed: !crossed })
+    return 'ok'
   }
 
   hint(): Decision | null {

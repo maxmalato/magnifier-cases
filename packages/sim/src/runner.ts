@@ -58,7 +58,12 @@ export interface LevelResult {
 function summarize(skill: BotSkill, outcomes: readonly GameOutcome[]): BotResult {
   const wins = outcomes.filter((o) => o.won)
   const solvedTimes = wins.map((o) => toMinutes(o.solvedAt ?? '00:00'))
-  const causes: Record<EndCause, number> = { won: 0, 'timeout-actions': 0, 'timeout-accusation': 0 }
+  const causes: Record<EndCause, number> = {
+    won: 0,
+    'timeout-actions': 0,
+    'timeout-accusation': 0,
+    'accusations-exhausted': 0,
+  }
   for (const o of outcomes) causes[o.cause]++
   return {
     skill,

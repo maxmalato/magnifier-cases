@@ -5,6 +5,7 @@
 // telas continuam desenhadas só com a PublicView.
 import { partyCake, tutorial } from '@magnifier-cases/content'
 import {
+  candidatesOf,
   difficultyOf,
   newGame,
   type Action,
@@ -22,7 +23,8 @@ export type StepKey =
   | 'interrogate'
   | 'readFirstClue'
   | 'readClue'
-  | 'notebook'
+  | 'crossFirst'
+  | 'cross'
   | 'move'
   | 'investigate'
   | 'accuse'
@@ -30,21 +32,33 @@ export type StepKey =
 
 /**
  * Um passo. `info`: o painel explica e a pessoa toca em Continuar. `act`: só a ação esperada é
- * aceita. `ok`: a pessoa lê a pista e toca em OK. `end`: a partida acabou.
+ * aceita. `ok`: a pessoa lê a pista e toca em OK. `cross`: a pessoa risca no caderno os itens
+ * que a pista descarta (cruzando com as fichas). `end`: a partida acabou.
  * `guide`: o que fica destacado na tela (valores de `guided` nos componentes).
  */
 export interface Step {
   readonly key: StepKey
-  readonly kind: 'info' | 'act' | 'ok' | 'end'
+  readonly kind: 'info' | 'act' | 'ok' | 'cross' | 'end'
   readonly action?: Action
+  /** Itens a riscar (passo `cross`). */
+  readonly marks?: readonly string[]
   readonly guide: readonly string[]
   readonly suspect?: string
   readonly place?: string
 }
 
-/** Nível do treino, sem a dica de jogada (o próprio treino já diz o que fazer). */
+/**
+ * Nível do treino: o Aprendiz, mas com o caderno que a equipe preenche (com a conferência do
+ * Investigador), para ensinar a cruzar a pista com as fichas, e com a frase final que diz a
+ * característica. Sem a dica de jogada: o próprio treino já diz o que fazer.
+ */
 export function tutorialParams(): DifficultyParams {
-  return { ...difficultyOf(tutorial.level), suggestEnabled: false }
+  return {
+    ...difficultyOf(tutorial.level),
+    suggestEnabled: false,
+    notebookMode: 'checked',
+    clueStyle: 'explicit',
+  }
 }
 
 export function tutorialState(): GameState {
@@ -70,6 +84,24 @@ export function buildScript(state: GameState): Step[] {
     { key: 'intro', kind: 'info', guide: [] },
     { key: 'clock', kind: 'info', guide: [] },
   ]
+  // o que cada pista descarta, na ordem em que o roteiro abre as cartas
+  const opened: ClueCard[] = []
+  let crossings = 0
+  const crossStep = (card: ClueCard): Step => {
+    const before = candidatesOf(state.cast, opened)
+    opened.push(card)
+    const after = candidatesOf(state.cast, opened)
+    const marks = [
+      ...before.suspects.filter((id) => !after.suspects.includes(id)),
+      ...before.places.filter((id) => !after.places.includes(id)),
+    ]
+    return {
+      key: crossings++ === 0 ? 'crossFirst' : 'cross',
+      kind: 'cross',
+      marks,
+      guide: ['notebook', ...marks.map((id) => `mark:${id}`)],
+    }
+  }
   const suspects = keyCards.filter((c) => c.source.type === 'suspect').sort(bySuspectEffect)
   suspects.forEach((card, i) => {
     const suspect = card.source.id
@@ -78,13 +110,13 @@ export function buildScript(state: GameState): Step[] {
         key: i === 0 ? 'interrogateFirst' : 'interrogate',
         kind: 'act',
         action: { type: 'interrogate', suspectId: suspect },
-        guide: ['interrogate', `suspect:${suspect}`, 'confirm'],
+        guide: ['notebook-back', 'interrogate', `suspect:${suspect}`, 'confirm'],
         suspect,
       },
       { key: i === 0 ? 'readFirstClue' : 'readClue', kind: 'ok', guide: ['ok'] },
+      crossStep(card),
     )
   })
-  steps.push({ key: 'notebook', kind: 'info', guide: ['notebook', 'notebook-back'] })
   let at = state.teamAt
   for (const card of keyCards.filter((c) => c.source.type === 'place')) {
     const place = card.source.id
@@ -93,7 +125,7 @@ export function buildScript(state: GameState): Step[] {
         key: 'move',
         kind: 'act',
         action: { type: 'move', placeId: place },
-        guide: ['move', `place:${place}`, 'confirm'],
+        guide: ['notebook-back', 'move', `place:${place}`, 'confirm'],
         place,
       })
       at = place
@@ -107,6 +139,7 @@ export function buildScript(state: GameState): Step[] {
         place,
       },
       { key: 'readClue', kind: 'ok', guide: ['ok'] },
+      crossStep(card),
     )
   }
   const { culpritId, hideoutId } = state.solution
@@ -116,6 +149,7 @@ export function buildScript(state: GameState): Step[] {
       kind: 'act',
       action: { type: 'accuse', suspectId: culpritId, placeId: hideoutId },
       guide: [
+        'notebook-back',
         'accuse',
         `accuse-suspect:${culpritId}`,
         `accuse-place:${hideoutId}`,

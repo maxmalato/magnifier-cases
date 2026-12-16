@@ -55,4 +55,33 @@ describe('schema do tema', () => {
     }
     expect(() => parseThemePack(missing)).toThrow(/none/)
   })
+
+  it('fichas: característica desconhecida, de 1 só, de todos ou fichas iguais são recusadas', () => {
+    const withSuspects = (traits: (string[] | undefined)[]) => ({
+      ...testTheme,
+      suspects: testTheme.suspects.map((s, i) => ({ ...s, traits: traits[i] ?? s.traits })),
+    })
+    // desconhecida e do domínio errado
+    expect(() => parseThemePack(withSuspects([['st-1', 'nada']]))).toThrow(/desconhecida nada/)
+    expect(() => parseThemePack(withSuspects([['st-1', 'pt-1']]))).toThrow(/desconhecida pt-1/)
+    // repetida na mesma ficha
+    expect(() => parseThemePack(withSuspects([['st-1', 'st-1']]))).toThrow(/repetida/)
+    // duas fichas iguais (a do primeiro vira igual à do segundo)
+    expect(() => parseThemePack(withSuspects([testTheme.suspects[1]?.traits.slice()]))).toThrow(
+      /fichas iguais/,
+    )
+    // característica de todos
+    const everyone = {
+      ...testTheme,
+      suspects: testTheme.suspects.map((s) => ({ ...s, traits: [...s.traits, 'st-6'] })),
+      traits: [...testTheme.traits, { id: 'st-6', domain: 'suspect', nameKey: 'x' }],
+    }
+    expect(() => parseThemePack(everyone)).toThrow(/st-6 vale para todos/)
+    // característica de uma pessoa só
+    const lonely = {
+      ...withSuspects([['st-1', 'st-2', 'st-6']]),
+      traits: [...testTheme.traits, { id: 'st-6', domain: 'suspect', nameKey: 'x' }],
+    }
+    expect(() => parseThemePack(lonely)).toThrow(/st-6 vale para menos de 2/)
+  })
 })

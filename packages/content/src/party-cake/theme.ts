@@ -3,31 +3,59 @@
 // schema do motor ao carregar.
 import { parseThemePack, type ClueEffectKind, type ThemePack } from '@magnifier-cases/engine'
 
-const suspects = [
-  ['baker-ze', 'm'],
-  ['miss-lucia', 'f'],
-  ['dog-biscuit', 'm'],
-  ['mail-tiao', 'm'],
-  ['teacher-rita', 'f'],
-  ['cat-cleo', 'f'],
-  ['gardener-nando', 'm'],
-  ['skater-bia', 'f'],
-  ['vet-caio', 'm'],
-  ['parrot-pipa', 'm'],
+/**
+ * Características das fichas (nova dinâmica, docs/new-dynamics.md, seção 3; aprovadas pelo dono
+ * em 14/12/2026). O nome de cada uma está em ui.ts (`trait.ID`) e as pistas em texts.ts.
+ */
+const suspectTraits = [
+  'hat', // chapéu ou boné
+  'glasses', // óculos
+  'animal', // é um bicho
+  'wheels', // anda sobre rodas
+  'dirt-hands', // terra nas mãos
+  'apron', // avental ou jaleco
+  'bag', // bolsa ou mochila
+  'bow', // laço ou lenço
+  'reach-high', // alcança lugares altos
 ] as const
+const placeTraits = [
+  'roof', // tem telhado
+  'food-smell', // cheiro de comida
+  'books', // livros e papéis
+  'noisy', // muito barulho
+  'grass', // tem grama
+  'water', // tem água
+  'benches', // bancos para sentar
+] as const
+type SuspectTrait = (typeof suspectTraits)[number]
+type PlaceTrait = (typeof placeTraits)[number]
 
-const places = [
-  ['bakery', 'f'],
-  ['school', 'f'],
-  ['market', 'm'],
-  ['post-office', 'm'],
-  ['lucia-backyard', 'm'],
-  ['bandstand', 'm'],
-  ['library', 'f'],
-  ['fountain', 'm'],
-  ['ball-field', 'm'],
-  ['fair', 'f'],
-] as const
+/** [id, gênero gramatical, ficha] */
+const suspects: readonly (readonly [string, 'm' | 'f', readonly SuspectTrait[]])[] = [
+  ['baker-ze', 'm', ['glasses', 'apron']],
+  ['miss-lucia', 'f', ['hat', 'dirt-hands', 'bow']],
+  ['dog-biscuit', 'm', ['animal', 'dirt-hands']],
+  ['mail-tiao', 'm', ['hat', 'wheels', 'bag']],
+  ['teacher-rita', 'f', ['glasses', 'apron', 'bag']],
+  ['cat-cleo', 'f', ['animal', 'bow', 'reach-high']],
+  ['gardener-nando', 'm', ['hat', 'glasses', 'dirt-hands', 'reach-high']],
+  ['skater-bia', 'f', ['wheels', 'bag', 'bow']],
+  ['vet-caio', 'm', ['glasses', 'wheels', 'apron']],
+  ['parrot-pipa', 'm', ['animal', 'reach-high']],
+]
+
+const places: readonly (readonly [string, 'm' | 'f', readonly PlaceTrait[]])[] = [
+  ['bakery', 'f', ['roof', 'food-smell']],
+  ['school', 'f', ['roof', 'books', 'noisy']],
+  ['market', 'm', ['roof', 'food-smell', 'water']],
+  ['post-office', 'm', ['roof', 'books']],
+  ['lucia-backyard', 'm', ['grass', 'water']],
+  ['bandstand', 'm', ['grass', 'benches']],
+  ['library', 'f', ['roof', 'books', 'benches']],
+  ['fountain', 'm', ['water', 'benches']],
+  ['ball-field', 'm', ['grass', 'noisy']],
+  ['fair', 'f', ['food-smell', 'noisy']],
+]
 
 /** Modelos de pista: [id, efeito, origem]. O texto de cada um está em texts.ts. */
 const templates: readonly (readonly [string, ClueEffectKind, 'suspect' | 'place'])[] = [
@@ -56,8 +84,17 @@ const templates: readonly (readonly [string, ClueEffectKind, 'suspect' | 'place'
 export const partyCake: ThemePack = parseThemePack({
   id: 'party-cake',
   startPlaceId: 'square',
-  suspects: suspects.map(([id, gender]) => ({ id, nameKey: `suspect.${id}`, gender })),
-  places: places.map(([id, gender]) => ({ id, nameKey: `place.${id}`, gender })),
+  suspects: suspects.map(([id, gender, traits]) => ({
+    id,
+    nameKey: `suspect.${id}`,
+    gender,
+    traits,
+  })),
+  places: places.map(([id, gender, traits]) => ({ id, nameKey: `place.${id}`, gender, traits })),
+  traits: [
+    ...suspectTraits.map((id) => ({ id, domain: 'suspect' as const, nameKey: `trait.${id}` })),
+    ...placeTraits.map((id) => ({ id, domain: 'place' as const, nameKey: `trait.${id}` })),
+  ],
   templates: templates.map(([id, effectKind, sourceType]) => ({
     id,
     effectKind,

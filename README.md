@@ -2,7 +2,7 @@
 
 [English version](README.en.md)
 
-Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras.
+Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser.
 
 Roda em celular, tablet, desktop e Smart TV com navegador, como PWA.
 
@@ -16,7 +16,11 @@ Primeira vez? O botão **Como jogar** (ao lado do Som) abre uma partida de trein
 
 ## Níveis
 
-Aprendiz, Investigador, Perito e Lenda. O mapa e o relógio mudam com o nível.
+Aprendiz, Investigador, Perito e Lenda. O mapa, o relógio e as pistas mudam com o nível:
+
+- **Aprendiz:** a pista diz a característica e o caderno risca sozinho.
+- **Investigador:** a pista mostra só o achado; a equipe risca, e o jogo avisa se riscar algo que ainda pode ser.
+- **Perito e Lenda:** pistas mais sutis, a equipe risca sem conferência e há limite de acusações erradas (2 e 1).
 
 ## Acessibilidade
 
@@ -30,7 +34,7 @@ Detalhes e medições em [`docs/quality-checklist.md`](docs/quality-checklist.md
 
 ## Situação
 
-Etapa 6 (acabamento) concluída: sons, animações, revisão de acessibilidade, leitura fácil, medições de desempenho e o botão "Encerrar partida" em todos os modos. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado. Próxima: Etapa 7, nova dinâmica dos mistérios, com fichas de características e caderno preenchido pela equipe (proposta em `docs/new-dynamics.md`); depois, Etapa 8, partidas reais e versão 1.0. Veja `docs/ROADMAP.md`.
+Versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado. Em andamento: Etapa 8, calibração com partidas reais. Veja `docs/ROADMAP.md`.
 
 ## Como rodar
 

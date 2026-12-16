@@ -25,6 +25,7 @@ Onde ficam os números:
 | --- | --- |
 | `2026-11-25-baseline` | Valores iniciais das regras, antes de qualquer ajuste. |
 | `2026-11-25-calibration` | Primeira calibração (só ações e custo da acusação errada). |
+| `2026-12-14-new-dynamics` | Nova dinâmica (Etapa 7): indícios por característica, pistas-guia, caderno por nível e limite de acusações no Perito e na Lenda. |
 
 ## Resumo da Etapa 2 (25/11/2026)
 

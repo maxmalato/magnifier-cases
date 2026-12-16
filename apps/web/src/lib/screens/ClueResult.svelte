@@ -7,16 +7,30 @@
   import Avatar from '../ui/Avatar.svelte'
   import Header from '../ui/Header.svelte'
   import { effectSummary } from '../text.ts'
+  import { isManual } from '../notebook.ts'
   import { t, ui } from '../locale.svelte.ts'
 
   let {
     game,
     overlay,
     onok,
-  }: { game: GameController; overlay: Extract<Overlay, { kind: 'clue' }>; onok: () => void } =
-    $props()
+    onnotebook,
+  }: {
+    game: GameController
+    overlay: Extract<Overlay, { kind: 'clue' }>
+    onok: () => void
+    /** Fecha a tela e abre o caderno (níveis em que a equipe risca). */
+    onnotebook?: (() => void) | undefined
+  } = $props()
   const view = $derived(game.view)
   const card = $derived(overlay.card)
+  const manual = $derived(isManual(view))
+  /**
+   * "O que ela mostra" só no Aprendiz (decisão de 16/12/2026): nos outros níveis a equipe tira a
+   * conclusão sozinha e risca no caderno. Pista-guia e ruído não pedem risco.
+   */
+  const showSummary = $derived(!manual)
+  const asksToCross = $derived(card.effect.kind !== 'lead' && card.effect.kind !== 'none')
   let okButton: HTMLButtonElement | undefined = $state()
   $effect(() => okButton?.focus())
 </script>
@@ -58,13 +72,18 @@
           ? `“${renderClue(card, ui.locale)}”`
           : renderClue(card, ui.locale)}
       </p>
-      <hr />
-      <span class="label">{t('result.shows')}</span>
-      <p class="shows">{effectSummary(card.effect, ui.locale)}</p>
+      {#if showSummary}
+        <hr />
+        <span class="label">{t('result.shows')}</span>
+        <p class="shows">{effectSummary(card.effect, ui.locale)}</p>
+      {:else if asksToCross}
+        <hr />
+        <p class="shows">{t('result.crossYourself')}</p>
+      {/if}
     </article>
   </div>
 
-  {#if overlay.changes.length > 0}
+  {#if !manual && overlay.changes.length > 0}
     <section class="panel changes" aria-labelledby="changes-title">
       <h2 id="changes-title" class="label">{t('result.notebookUpdated')}</h2>
       <ul>
@@ -100,6 +119,9 @@
   >
     {t('app.ok')}
   </button>
+  {#if manual && onnotebook}
+    <button type="button" class="btn" onclick={onnotebook}>{t('turn.notebook')}</button>
+  {/if}
 </main>
 
 <style>

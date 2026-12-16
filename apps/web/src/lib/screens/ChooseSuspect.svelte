@@ -2,6 +2,7 @@
   import { titleOf } from '@magnifier-cases/content'
   import type { GameController } from '../game/controller.ts'
   import Header from '../ui/Header.svelte'
+  import { crossedIds, isManual } from '../notebook.ts'
   import { t, ui } from '../locale.svelte.ts'
 
   let {
@@ -20,7 +21,7 @@
   <h1>{t('choose.suspectTitle')}</h1>
   <ul class="list">
     {#each view.cast.suspects as id (id)}
-      {@const open = view.candidates.suspects.includes(id)}
+      {@const open = !crossedIds(view, game.marks).includes(id)}
       <li>
         <button
           type="button"
@@ -33,7 +34,9 @@
           {#if !closed(id)}
             <span class="badge">{t('choose.alreadyAsked')}</span>
           {:else if !open}
-            <span class="badge badge-off">{t('notebook.discarded')}</span>
+            <span class="badge badge-off">
+              {isManual(view) ? t('notebook.crossed') : t('notebook.discarded')}
+            </span>
           {/if}
         </button>
       </li>

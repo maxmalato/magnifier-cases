@@ -25,6 +25,8 @@ export {
   fairnessProblems,
   generateMystery,
   generateMysteryWithStats,
+  leadTextKey,
+  traitTextKey,
   MysteryGenerationError,
   type GenerationResult,
   type Mystery,

@@ -77,6 +77,7 @@ function openedCard(card: ClueCard): OpenedCard {
     effect: card.effect,
     textKey: card.textKey,
     slots: card.slots,
+    ...(card.trait ? { trait: card.trait } : {}),
     openedAtAction: card.openedAtAction ?? 0,
     openedBySeat: card.openedBySeat ?? '',
   }
@@ -90,12 +91,13 @@ export function hintOf(state: GameState): HintData {
 function revealOf(state: GameState): Reveal {
   const keyCards = state.cards
     .filter((c) => state.oracle.keyCardIds.includes(c.id))
-    .map(({ id, source, effect, textKey, slots, opened }) => ({
+    .map(({ id, source, effect, textKey, slots, trait, opened }) => ({
       id,
       source,
       effect,
       textKey,
       slots,
+      ...(trait ? { trait } : {}),
       opened,
     }))
   return {
@@ -167,9 +169,13 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
       if (state.actionsLeft < 1) return refuse('no-time')
       if (!state.cast.suspects.includes(action.suspectId)) return refuse('unknown-suspect')
       if (!state.cast.places.includes(action.placeId)) return refuse('unknown-place')
-      const now = candidates(state)
-      if (!now.suspects.includes(action.suspectId)) return refuse('suspect-eliminated')
-      if (!now.places.includes(action.placeId)) return refuse('place-eliminated')
+      // caderno automático: o jogo bloqueia o que já foi descartado. Nos níveis em que a equipe
+      // risca (checked/free), qualquer dupla pode ser acusada: bloquear entregaria a dedução.
+      if (state.params.notebookMode === 'auto') {
+        const now = candidates(state)
+        if (!now.suspects.includes(action.suspectId)) return refuse('suspect-eliminated')
+        if (!now.places.includes(action.placeId)) return refuse('place-eliminated')
+      }
       if (
         state.wrongAccusations.some(
           (w) => w.suspectId === action.suspectId && w.placeId === action.placeId,
@@ -210,6 +216,14 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
         suspectId: action.suspectId,
         placeId: action.placeId,
       })
+      // passou do limite de acusações erradas do nível: a partida acaba e revela a resposta
+      const max = state.params.maxWrongAccusations
+      if (max !== null && next.wrongAccusations.length > max) {
+        next = { ...next, turn: state.turn + 1, phase: 'exhausted' }
+        events.push({ type: 'accusations-exhausted' })
+        events.push({ type: 'revealed', reveal: revealOf(next) })
+        return { ok: true, state: next, events }
+      }
       break
     }
   }
@@ -357,8 +371,10 @@ export function legalActions(view: PublicView): Action[] {
     if (closed('suspect', suspectId)) actions.push({ type: 'interrogate', suspectId })
   }
   if (view.actionsLeft >= 1) {
-    for (const suspectId of view.candidates.suspects) {
-      for (const placeId of view.candidates.places) {
+    // nos níveis em que a equipe risca, qualquer dupla vale (o motor não bloqueia)
+    const auto = view.params.notebookMode === 'auto'
+    for (const suspectId of auto ? view.candidates.suspects : view.cast.suspects) {
+      for (const placeId of auto ? view.candidates.places : view.cast.places) {
         const tried = view.wrongAccusations.some(
           (w) => w.suspectId === suspectId && w.placeId === placeId,
         )

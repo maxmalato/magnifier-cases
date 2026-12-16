@@ -4,6 +4,7 @@
 // última jogada. Nenhuma regra é calculada aqui: tudo passa pelo motor.
 import { botMove, suggest, type Decision } from '@magnifier-cases/bots'
 import { changesBetween, type GameController, type Overlay, type Seat } from './controller.ts'
+import { canCross, isManual } from '../notebook.ts'
 import { cueFor } from '../sound/cues.ts'
 import { sound } from '../sound/player.svelte.ts'
 import {
@@ -163,6 +164,17 @@ export class LocalGame implements GameController {
     this.#state = result.state
     this.overlay = null
     this.lastMove = null
+  }
+
+  /** Caderno da equipe (níveis com caderno manual): fica só neste aparelho. */
+  marks: readonly string[] = $state([])
+
+  toggleMark(id: string): 'ok' | 'still-possible' {
+    if (!isManual(this.view)) return 'ok'
+    const crossed = this.marks.includes(id)
+    if (!crossed && !canCross(this.view, id)) return 'still-possible'
+    this.marks = crossed ? this.marks.filter((m) => m !== id) : [...this.marks, id]
+    return 'ok'
   }
 
   /** "OK": fecha a tela neste aparelho. A pista continua no caderno. */

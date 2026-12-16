@@ -1,5 +1,6 @@
 // axe-core em todas as telas do modo de um aparelho, nos temas claro e escuro.
 import AxeBuilder from '@axe-core/playwright'
+import { candidatesOf } from '@magnifier-cases/engine'
 import { expect, test, type Page } from '@playwright/test'
 import { accuse, expectTargets, mysteryOf, settle, startGame, type Player } from './helpers.ts'
 
@@ -55,7 +56,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 // ---------- Revisão de acessibilidade (Etapa 6) ----------
 
 test('alvos de toque de pelo menos 44 px em todas as telas do modo local', async ({ page }) => {
-  const { solution, cast } = mysteryOf('apprentice', PLAYERS)
+  const { solution, cast, cards } = mysteryOf('apprentice', PLAYERS)
   await page.goto('/?seed=42&botDelay=0')
   await expectTargets(page, 'início')
   await page.getByRole('button', { name: 'Jogar neste aparelho' }).click()
@@ -79,7 +80,11 @@ test('alvos de toque de pelo menos 44 px em todas as telas do modo local', async
   await page.getByRole('button', { name: 'Acusar agora' }).click()
   await expectTargets(page, 'acusação')
   await page.getByRole('button', { name: 'Voltar' }).click()
-  const wrongPlace = cast.places.find((p) => p !== solution.hideoutId) as string
+  // um lugar errado que a pista do 1º interrogado (o 1º suspeito do elenco) não descartou: no
+  // Aprendiz, a acusação bloqueia o que o caderno já riscou
+  const firstCard = cards.find((c) => c.id === `suspect:${cast.suspects[0]}`)
+  const open = candidatesOf(cast, firstCard ? [firstCard] : []).places
+  const wrongPlace = open.find((p) => p !== solution.hideoutId) as string
   await accuse(page, solution.culpritId, wrongPlace)
   await expectTargets(page, 'acusação errada')
   await page.getByRole('button', { name: 'OK' }).click()

@@ -50,6 +50,41 @@ test.describe('partida em um aparelho', () => {
     await expect(page.getByRole('button', { name: /^Acusar / })).toBeDisabled()
   })
 
+  test('caderno da equipe: o Investigador confere a marca', async ({ page }) => {
+    await startGame(page, 'investigator', TWO_PEOPLE)
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await expect(page.getByText('O jogo avisa se riscarem algo que ainda pode ser.')).toBeVisible()
+    // no começo ninguém foi descartado: riscar é recusado com aviso
+    await page.locator('button.mark').first().click()
+    await expect(
+      page.getByText('Cuidado: as pistas ainda não descartam', { exact: false }),
+    ).toBeVisible()
+    await expect(page.locator('button.mark[aria-pressed="true"]')).toHaveCount(0)
+  })
+
+  test('caderno da equipe: no Perito a equipe risca livre e a acusação não bloqueia', async ({
+    page,
+  }) => {
+    await startGame(page, 'expert', TWO_PEOPLE)
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await page.locator('button.mark').first().click()
+    // o riscado vai para o fim da lista, com o botão Desfazer
+    const crossedMark = page.locator('button.mark[aria-pressed="true"]')
+    await expect(crossedMark).toHaveCount(1)
+    await expect(crossedMark).toHaveText('Desfazer')
+    await expect(page.locator('section').first().locator('button.mark').last()).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.getByRole('button', { name: 'Voltar ao jogo' }).click()
+    await page.getByRole('button', { name: 'Acusar agora' }).click()
+    // o riscado aparece como lembrete, mas continua escolhível
+    const crossed = page.locator('fieldset').nth(0).locator('.opt').first()
+    await expect(crossed).toContainText('riscado')
+    await expect(crossed).toBeEnabled()
+    await expect(page.getByText('Vocês ainda podem errar 2 vezes.')).toBeVisible()
+  })
+
   test('encerrar: pede confirmação e mostra a resposta', async ({ page }) => {
     const { solution } = mysteryOf('apprentice', TWO_PEOPLE)
     await startGame(page, 'apprentice', TWO_PEOPLE)
@@ -108,7 +143,9 @@ test.describe('partida em um aparelho', () => {
     await expect(page.getByText(/levou a equipe/)).toBeVisible()
     await page.getByRole('button', { name: /^Investigar / }).click()
     await page.getByRole('button', { name: 'Confirmar' }).click()
-    await expect(page.getByText('O que ela mostra')).toBeVisible()
+    // fora do Aprendiz, a pista não diz o que descarta (a equipe conclui e risca)
+    await expect(page.getByText('Pista 1', { exact: false })).toBeVisible()
+    await expect(page.getByText('O que ela mostra')).toHaveCount(0)
     await page.getByRole('button', { name: 'OK' }).click()
     // o lugar investigado não pode ser investigado de novo
     await expect(page.getByRole('button', { name: /Este lugar já foi investigado/ })).toBeDisabled()
@@ -120,6 +157,8 @@ test.describe('partida em um aparelho', () => {
     await page.getByRole('button', { name: 'Abrir caderno' }).click()
     await expect(page.getByRole('heading', { name: 'Caderno do detetive' })).toBeVisible()
     await expect(page.locator('.clues li')).toHaveCount(2)
+    // da mais nova para a mais antiga
+    await expect(page.locator('ol.clues')).toHaveAttribute('reversed', '')
   })
 
   test('o bot joga sozinho a vez dele', async ({ page }) => {

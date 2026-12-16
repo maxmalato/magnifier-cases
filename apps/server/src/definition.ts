@@ -20,6 +20,7 @@ import type { GameDefinition } from '@magnifier-cases/kit'
 import {
   defaultRoomConfig,
   parseRoomConfig,
+  parseMark,
   parseSuggestion,
   roomParams,
   type RoomConfig,
@@ -41,6 +42,7 @@ export const magnifierCases: GameDefinition<GameState, Action, GameEvent, RoomCo
     parseConfig: parseRoomConfig,
     parseAction,
     parseSuggestion,
+    parseMark,
     maxSuggestionChangesPerTurn: roomParams.maxSuggestionChangesPerTurn,
     newGame: (config, seats, seed) =>
       newGame({ params: difficultyOf(config.level), theme: partyCake, seats, seed }),

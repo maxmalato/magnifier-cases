@@ -4,7 +4,8 @@
   import type { GameController, Overlay } from '../game/controller.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Header from '../ui/Header.svelte'
-  import { duration, t, ui } from '../locale.svelte.ts'
+  import { duration, t, tn, ui } from '../locale.svelte.ts'
+  import { wrongAccusationsLeft } from '../notebook.ts'
 
   let {
     game,
@@ -13,6 +14,7 @@
   }: { game: GameController; overlay: Extract<Overlay, { kind: 'wrong' }>; onok: () => void } =
     $props()
   const view = $derived(game.view)
+  const wrongLeft = $derived(wrongAccusationsLeft(view))
   let okButton: HTMLButtonElement | undefined = $state()
   $effect(() => okButton?.focus())
 </script>
@@ -35,6 +37,11 @@
     </p>
     <p>{t('wrong.which')}</p>
     <p class="cost">{t('wrong.cost', { duration: duration(overlay.minutes) })}</p>
+    {#if wrongLeft !== null}
+      <p class="cost">
+        {wrongLeft === 0 ? t('accuse.lastChance') : tn('accuse.wrongLeft', wrongLeft)}
+      </p>
+    {/if}
   </div>
   {#if overlay.next}<p class="next">{t('result.next', { name: overlay.next.name })}</p>{/if}
   <button type="button" class="btn btn-primary ok" bind:this={okButton} onclick={onok}>
