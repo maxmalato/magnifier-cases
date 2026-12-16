@@ -17,8 +17,8 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 4 – Online | Concluída | `v0.5-online` |
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
-| 7 – Nova dinâmica dos mistérios | Pronta para revisão | `v0.10-new-dynamics` |
-| 8 – Calibração com partidas reais e publicação | Em andamento (publicado; partidas reais depois da Etapa 7) | `v1.0` |
+| 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
+| 8 – Calibração com partidas reais | Em andamento (a `v1.0` saiu com a Etapa 7) | `v1.x` |
 
 ## Etapa 0 – Fundação
 
@@ -130,9 +130,9 @@ Pedido do dono depois das primeiras partidas (07/12/2026): vencer era só ler li
 - **"Como jogar" refeito:** 17 passos com um mistério fixo (semente 217) em que as 4 pistas são indícios; ensina a ler a pista, abrir o caderno, conferir as fichas e riscar.
 - Testes: 185 de unidade e de propriedades e 91 de ponta a ponta, com axe-core nos dois temas.
 
-## Etapa 8 – Calibração com partidas reais e publicação
+## Etapa 8 – Calibração com partidas reais
 
-Era a Etapa 7 até 07/12/2026. A publicação já foi feita; as partidas reais com a dinâmica nova vêm depois da Etapa 7.
+Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o dono decidiu lançar a `v1.0` junto com a Etapa 7, porque já está jogando com outras pessoas; esta etapa segue com as partidas reais, a calibração nos dados (versões `v1.x`), o teste com leitor de tela, o novo teste em aparelhos com HTTPS, a revisão jurídica e a consulta ao INPI.
 
 
 - Partidas com pessoas (família e amigos) em cada nível e tamanho de equipe. Ajuste do bot casual e dos valores **nos dados**.
