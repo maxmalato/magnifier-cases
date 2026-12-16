@@ -152,17 +152,17 @@ const ptBR = {
   'tutorial.clock':
     'Cada ação gasta {duration} do relógio. A festa começa às {deadline}. A barra mostra as ações que restam.',
   'tutorial.interrogateFirst': 'Vamos começar! Toquem em Interrogar alguém e escolham {suspect}.',
-  'tutorial.interrogate': 'Agora toquem em Interrogar alguém e escolham {suspect}.',
-  'tutorial.readFirstClue':
-    'Leiam a pista juntos. O caderno já riscou quem foi descartado. Toquem em OK.',
-  'tutorial.readClue': 'Mais uma pista! Vejam o que ela descartou e toquem em OK.',
-  'tutorial.notebook':
-    'Toquem em Abrir caderno para ver o que ainda falta descobrir. Depois, voltem e toquem em Continuar.',
+  'tutorial.interrogate': 'Voltem ao jogo. Toquem em Interrogar alguém e escolham {suspect}.',
+  'tutorial.readFirstClue': 'Leiam a pista juntos. Ela fala de uma característica. Toquem em OK.',
+  'tutorial.readClue': 'Mais uma pista! Leiam juntos e toquem em OK.',
+  'tutorial.crossFirst':
+    'Toquem em Abrir caderno. Cada um tem uma ficha. Risquem {list}: a ficha não combina com a pista.',
+  'tutorial.cross': 'Abram o caderno e risquem {list}. A ficha não combina com a pista.',
   'tutorial.move':
-    'Para investigar um lugar, a equipe precisa estar lá. Toquem em Ir a outro lugar e escolham {place}.',
+    'Voltem ao jogo. Para investigar um lugar, a equipe precisa estar lá. Toquem em Ir a outro lugar e escolham {place}.',
   'tutorial.investigate': 'Chegaram! Agora toquem em Investigar {place}.',
   'tutorial.accuse':
-    'Só sobrou uma dupla no caderno! Toquem em Acusar agora. Escolham {suspect} e {place} e acusem.',
+    'Voltem ao jogo. Só sobrou uma dupla no caderno! Toquem em Acusar agora. Escolham {suspect} e {place} e acusem.',
   'tutorial.done':
     'Mistério resolvido! Agora vocês já sabem jogar. Toquem em Sair do treino para jogar de verdade.',
   'end.button': 'Encerrar partida',
@@ -443,17 +443,17 @@ const en: Record<MessageKey, string> = {
   'tutorial.clock':
     'Each action uses {duration} of the clock. The party starts at {deadline}. The bar shows the actions left.',
   'tutorial.interrogateFirst': "Let's start! Tap Question someone and choose {suspect}.",
-  'tutorial.interrogate': 'Now tap Question someone and choose {suspect}.',
-  'tutorial.readFirstClue':
-    'Read the clue together. The notebook already crossed out who was ruled out. Tap OK.',
-  'tutorial.readClue': 'One more clue! See what it ruled out and tap OK.',
-  'tutorial.notebook':
-    'Tap Open notebook to see what is still missing. Then go back and tap Continue.',
+  'tutorial.interrogate': 'Go back to the game. Tap Question someone and choose {suspect}.',
+  'tutorial.readFirstClue': 'Read the clue together. It talks about a trait. Tap OK.',
+  'tutorial.readClue': 'One more clue! Read it together and tap OK.',
+  'tutorial.crossFirst':
+    'Tap Open notebook. Everyone has a card. Cross out {list}: the card does not match the clue.',
+  'tutorial.cross': 'Open the notebook and cross out {list}. The card does not match the clue.',
   'tutorial.move':
-    'To search a place, the team must be there. Tap Go somewhere else and choose {place}.',
+    'Go back to the game. To search a place, the team must be there. Tap Go somewhere else and choose {place}.',
   'tutorial.investigate': 'You made it! Now tap Search {place}.',
   'tutorial.accuse':
-    'Only one pair is left in the notebook! Tap Accuse now. Choose {suspect} and {place}, then accuse.',
+    'Go back to the game. Only one pair is left in the notebook! Tap Accuse now. Choose {suspect} and {place}, then accuse.',
   'tutorial.done': 'Mystery solved! Now you know how to play. Tap Leave practice to play for real.',
   'end.button': 'End game',
   'end.title': 'End the game?',

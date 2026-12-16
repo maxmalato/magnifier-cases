@@ -46,6 +46,7 @@
         <button
           type="button"
           class="btn mark"
+          class:guided={game.guide?.includes(`mark:${entry.id}`)}
           aria-pressed={crossed}
           aria-label={crossed
             ? t('notebook.uncrossLabel', { name })

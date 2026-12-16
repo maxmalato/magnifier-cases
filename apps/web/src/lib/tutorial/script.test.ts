@@ -24,6 +24,17 @@ describe('roteiro da partida de treino', () => {
     expect(script.at(-1)?.key).toBe('done')
   })
 
+  it('ensina a dinâmica nova: as 4 pistas são indícios, com "tem" e "não tem"', () => {
+    const keys = state.oracle.keyCardIds.map((id) => state.cards.find((c) => c.id === id))
+    expect(keys.every((c) => c?.trait)).toBe(true)
+    expect(new Set(keys.map((c) => c?.trait?.polarity))).toEqual(new Set(['has', 'lacks']))
+    // depois de cada pista, um passo de riscar no caderno o que ela descarta
+    const crosses = script.filter((s) => s.kind === 'cross')
+    expect(crosses).toHaveLength(4)
+    expect(crosses.every((s) => (s.marks?.length ?? 0) > 0)).toBe(true)
+    expect(script.length).toBe(17)
+  })
+
   it('cada ação do roteiro é válida e, no fim, só sobra a dupla certa', () => {
     let s = state
     for (const action of actions.slice(0, -1)) {
@@ -40,6 +51,13 @@ describe('roteiro da partida de treino', () => {
 })
 
 describe('partida de treino', () => {
+  it('riscar algo que a pista ainda não descarta é recusado (conferência do Investigador)', () => {
+    const g = new TutorialGame('Detetive')
+    expect(g.toggleMark(g.view.cast.suspects[0] as string)).toBe('still-possible')
+    expect(g.marks).toEqual([])
+    g.destroy()
+  })
+
   it('só aceita a ação do passo; o resto vira aviso, sem gastar tempo', () => {
     const g = new TutorialGame('Detetive')
     expect(g.step.key).toBe('intro')
@@ -50,12 +68,20 @@ describe('partida de treino', () => {
     g.next()
     g.next()
     expect(g.step.key).toBe('interrogateFirst')
-    // segue o roteiro até o fim
-    for (let i = 0; i < 40 && !g.isOver; i++) {
+    // segue o roteiro até o fim, riscando no caderno o que cada pista descarta
+    for (let i = 0; i < 60 && !g.isOver; i++) {
       if (g.step.kind === 'info') g.next()
       else if (g.step.kind === 'ok') g.dismiss()
+      else if (g.step.kind === 'cross') for (const id of g.step.marks ?? []) g.toggleMark(id)
       else if (g.step.action) g.act(g.step.action)
     }
+    // o caderno da equipe terminou só com a dupla certa de fora
+    const crossedAll = [...g.view.cast.suspects, ...g.view.cast.places].filter(
+      (id) => !g.marks.includes(id),
+    )
+    expect(crossedAll.sort()).toEqual(
+      [g.view.reveal?.solution.culpritId, g.view.reveal?.solution.hideoutId].sort(),
+    )
     expect(g.view.phase).toBe('won')
     expect(g.step.key).toBe('done')
     expect(g.warning).toBe(false)
