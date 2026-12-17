@@ -19,7 +19,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 6 – Acabamento | Concluída | `v0.9-polish` |
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
-| 9 – v1.1: pistas que se combinam e escolha da pergunta | Em andamento (proposta aprovada em 17/12/2026; passo 1: textos em revisão) | `v1.1` |
+| 9 – v1.1: pistas que se combinam e escolha da pergunta | Em andamento (proposta aprovada em 17/12/2026; passos 1 e 2 feitos: textos, motor e gerador) | `v1.1` |
 
 ## Etapa 0 – Fundação
 
@@ -162,6 +162,11 @@ Proposta em `docs/v1.1-proposal.md`, aprovada pelo dono em 17/12/2026 (cinco pon
 - Pistas que se combinam: um mapa de visitas escondido alimenta pares "ligação + fato" (quem passou pela Feira; por onde a Bia passou), que só descartam juntos.
 - Escolha da pergunta no interrogatório: "Viu alguém?" (suspeitos) ou "Onde você esteve?" (lugares); cada suspeito com duas cartas.
 - Nova calibração, interface, "Como jogar" e testes.
+
+Andamento:
+
+- **Passo 1 (textos):** feito e aprovado em 17/12/2026.
+- **Passo 2 (motor e gerador):** feito. Cada suspeito tem uma carta por pergunta (`interrogate` leva `question`); mapa de visitas secreto e coerente com as outras pistas; pares que se combinam (`pairCount`, `routeSize` nos dados), com as deduções cruzadas no caderno e no solucionador; testes de propriedade (pares completos e justos, mapa coerente, solucionador igual à força bruta com pares). "Como jogar" com a semente 510 (volta à Dona Lúcia para a outra pergunta). A interface ainda escolhe a pergunta sozinha (a primeira não feita) até o passo 4. Gerador abaixo de 0,2 ms por mistério.
 
 **Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 

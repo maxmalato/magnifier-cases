@@ -75,7 +75,7 @@ Elenco completo (o jogo sorteia um subconjunto por nível):
 
 ### 4.2 Cartas de pista
 
-Cada lugar tem **uma** carta e cada suspeito tem **uma** carta, ou seja, N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a carta dele. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
+Cada lugar tem **uma** carta e cada suspeito tem **duas**, uma por pergunta (v1.1), ou seja, 2N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a resposta a uma pergunta, escolhida pela equipe: **"Viu alguém?"** (a resposta fala de suspeitos) ou **"Onde você esteve hoje?"** (fala de lugares). Cada resposta custa 1 ação; dá para voltar ao mesmo suspeito numa ação seguinte e fazer a outra pergunta. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
 
 ### 4.2.1 Fichas (nova dinâmica, Etapa 7)
 
@@ -95,7 +95,12 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). 
 | indício "tem" (`only-*` com característica) | O culpado (ou o esconderijo) tem a característica. | "Tinha terra no pano que cobria o bolo." |
 | indício "não tem" (`exclude-*` com característica) | O culpado (ou o esconderijo) não tem a característica. | "A caixa do bolo está bem sequinha." |
 | `lead` (pista-guia) | Não descarta nada; aponta onde há uma pista do caminho mais curto. | "Vi alguém mexendo em algo no Coreto. Vale a pena olhar lá." |
+| `culprit-visited` (ligação, v1.1) | Sozinha, nada. Quem levou o bolo passou por este lugar hoje. | "Um bilhete aqui diz: quem levou o bolo passou pela Feira." |
+| `visitors` (fato, v1.1) | Sozinho, nada. Quem passou por este lugar hoje (a lista completa). | "Um cartaz aqui mostra quem passou pela Feira hoje: só a Bia, o Tião e o Dr. Caio." |
+| `hideout-on-route` (ligação, v1.1) | Sozinha, nada. O bolo está num lugar por onde esta pessoa passou hoje. | "Tenho certeza: o bolo está num lugar por onde a Bia passou hoje." |
+| `route` (fato, v1.1) | Sozinho, nada. Por onde esta pessoa passou hoje (a lista completa). | "Hoje passei pela Padaria, pela Escola e pelo Coreto. Não passei por nenhum outro lugar." |
 
+**Pistas que se combinam (v1.1, a partir do Investigador):** um mapa de visitas escondido (por onde cada suspeito passou hoje) alimenta pares de uma ligação e um fato. Juntas, as duas fecham um grupo: o culpado é um dos que passaram pelo lugar, ou o bolo está num dos lugares da rota. Uma ligação com o fato de outro par também pode descartar alguém: se quem levou o bolo passou pela Feira e a rota do Tião não tem a Feira, o Tião não foi. O caderno e o solucionador contam todas essas deduções.
 **Estilo dos indícios por nível:** Aprendiz com o achado e a frase que diz a característica; Investigador só com o achado, claro; Perito e Lenda só com o achado, mais sutil (`clueStyle` nos dados).
 
 ### 4.4 Regras de verdade e de justiça
@@ -106,7 +111,9 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). 
 4. **Sem denúncia por padrão:** uma carta nunca elimina a própria origem (o suspeito não se dá álibi, o lugar não diz "não está aqui"). Se pudesse, o culpado e o esconderijo seriam os únicos sem "autoálibi". Álibis vêm de outros suspeitos ou de outros lugares. **Decidido (17/12/2026), depois das partidas reais:** não haverá acusação extra; a última ação continua podendo ser uma acusação.
 5. Quem joga não deve conseguir deduzir a solução só pelo formato das cartas (tipo de efeito, tamanho do texto). O gerador embaralha as formas. **Decidido (17/12/2026):** mantida só no Aprendiz.
 6. **Indícios:** o grupo é exatamente quem tem a característica no elenco sorteado; "tem" nunca aponta uma só pessoa nem vale para todos; "não tem" sempre deixa pelo menos 2. A origem nunca se descarta (quem dá um "tem" tem a característica; quem dá um "não tem", não tem). **Decidido (17/12/2026):** as partidas reais correram bem, sem queixa de dificuldade; os valores dos níveis e do bot casual ficam como estão, e a faixa do bot casual continua como aviso na CI até haver números de partidas reais.
-7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma. **Decidido (17/12/2026):** mantidas as duas (sugestão única no online e confirmação antes de cada ação).
+7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma (nem para a outra pergunta do mesmo suspeito). **Decidido (17/12/2026):** mantidas as duas (sugestão única no online e confirmação antes de cada ação).
+8. **Pistas que se combinam (v1.1):** a ligação e o fato são verdadeiros pelo mapa de visitas, e o fato é a lista completa. Sozinhas não descartam nada; juntas formam um grupo de 2 ou mais, nunca o elenco todo. Toda ligação tem o seu fato no mistério, e cada carta entra em um par só. Nem o par nem uma dedução cruzada descartam a origem de qualquer das duas cartas (quem diz "Eu estava na Feira e vi quem levou o bolo passar por lá" passou pela Feira e não é o culpado; um lugar que guarda a ligação ou a rota de alguém está nessa rota). Nenhum outro dado do mapa aparece.
+9. **Coerência do mapa de visitas (a testar):** quem levou o bolo passou pelo esconderijo; "passei a tarde na Padaria" põe a Padaria na rota de quem diz; "ninguém entrou na Padaria" tira a Padaria de todas as rotas; uma pista-guia para um lugar só aponta um lugar por onde alguém passou. O solucionador não conta a dedução "o bolo está por onde o culpado passou": ela só ajuda quem perceber.
 
 ### 4.5 Caderno
 
@@ -125,10 +132,10 @@ Todos veem o mesmo caderno. Ele mostra suspeitos e lugares com as fichas e as pi
 
 Antes de entrar em jogo, o mistério passa por um solucionador. Ele prova duas coisas:
 
-1. **Unicidade:** com todas as N + M cartas, só o par (culpado, esconderijo) verdadeiro permanece possível.
+1. **Unicidade:** com todas as 2N + M cartas (e o que os pares dizem juntos), só o par (culpado, esconderijo) verdadeiro permanece possível.
 2. **Alcance com folga:** existe um conjunto de cartas, de custo mínimo `minCost`, que determina a solução, com `ações do nível − minCost ≥ folga mínima do nível`.
 
-Custo das cartas: **interrogar um suspeito = 1 ação**. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
+Custo das cartas: **cada pergunta a um suspeito = 1 ação**. Um par que se combina custa as duas cartas. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
 
 ### 4.7 Exemplo
 

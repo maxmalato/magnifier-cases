@@ -57,13 +57,21 @@ type ClueEffect =
   | { kind: 'only-places'; ids: PlaceId[] }       // grupo com 2 ou mais
   | { kind: 'none' }                              // ruído
   | { kind: 'lead'; target: CardSource }          // pista-guia (nova dinâmica): não descarta nada
+  // v1.1: pistas que se combinam (sozinhas não descartam nada; o par vem de derivedEffects)
+  | { kind: 'culprit-visited'; placeId: PlaceId }               // ligação
+  | { kind: 'hideout-on-route'; suspectId: SuspectId }          // ligação
+  | { kind: 'visitors'; placeId: PlaceId; ids: SuspectId[] }    // fato (lista completa)
+  | { kind: 'route'; suspectId: SuspectId; ids: PlaceId[] }     // fato (lista completa)
 
 // Indício por característica (nova dinâmica, Etapa 7): o efeito é o grupo do elenco com a
 // característica ('has' → only-*, 'lacks' → exclude-*). Texto: clue.trait.ID.POLARIDADE com
 // o sufixo do estilo do nível ('', '.clear' ou '.mystery').
 interface TraitClue { id: string; polarity: 'has' | 'lacks' }
 
-type CardSource = { type: 'place'; id: PlaceId } | { type: 'suspect'; id: SuspectId }
+type Question = 'who' | 'where'   // v1.1: "Viu alguém?" (suspeitos) e "Onde você esteve hoje?" (lugares)
+type CardSource =
+  | { type: 'place'; id: PlaceId }                                // id da carta: place:ID
+  | { type: 'suspect'; id: SuspectId; question: Question }       // id da carta: suspect:ID:PERGUNTA
 
 interface ClueCard {
   id: CardId
@@ -95,7 +103,9 @@ interface GameState {
 }
 ```
 
-Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId }`, `accuse { suspectId, placeId }`.
+Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId, question }`, `accuse { suspectId, placeId }`.
+
+Pistas que se combinam (v1.1): `combinedEffect(link, fact)` diz o que uma ligação e um fato dizem juntos (par feito: `only-*`; cruzado: `exclude-*` de quem não passou ou do lugar por onde a pessoa não passou). `derivedEffects(cards)` junta todos; `candidatesOf`, o caderno (`byCardIds` e `inGroupOf` com as duas cartas) e o solucionador usam os dois. `matchingPairs(cards)` dá os pares feitos um para o outro (aviso "Combina com a pista N").
 
 Eventos (UI, som e log): `moved`, `clue-found`, `testimony-given`, `candidates-changed`, `accused-wrong`, `clock-advanced`, `turn-started`, `bot-took-over`, `player-returned`, `won`, `timed-out`, `ended`, `revealed`.
 
@@ -153,6 +163,7 @@ Passos:
 2. Para cada carta (um lugar ou um suspeito), sortear o tipo de efeito conforme a mistura do nível (`noiseRate`, `includeRate`, tamanho do grupo de exclusão) e escolher um modelo de texto compatível.
 3. Preencher o efeito **verdadeiro** para a solução: `exclude-*` com itens que não são a solução, `only-*` com grupos que contêm a solução, tamanho ≥ 2.
 4. Aplicar as regras de justiça: sem carta que elimina a própria origem; sem pista de tamanho 1; sem padrão de formato que revele a solução.
+   - v1.1: cada suspeito tem uma carta por pergunta, e a resposta fala do domínio da pergunta. Depois das cartas, o gerador monta o mapa de visitas (secreto, nunca sai do gerador) coerente com elas (modelos com `visits` no tema) e troca algumas cartas por pares (`pairCount`); um par ou uma dedução cruzada que descarte a solução ou a própria origem faz a tentativa recomeçar.
 5. Rodar o solucionador (abaixo). Aceitar se a solução é única e `actionsTotal − minCost ≥ minSlack`. Caso contrário, tentar de novo com o próximo estado do PRNG, até `maxAttempts` (inicial: 500). Se esgotar, lançar erro tipado (`MysteryGenerationError`) que os testes e a simulação contam.
 
 Solucionador (`solve(cards, cast)`):
@@ -160,6 +171,7 @@ Solucionador (`solve(cards, cast)`):
 - Cada carta vira duas máscaras de bits (suspeitos e lugares) do que ela **mantém**. `none` mantém tudo.
 - Unicidade: o AND de todas as máscaras deixa 1 suspeito e 1 lugar, que são os da solução.
 - Custo mínimo: percorrer subconjuntos de cartas com custo ≤ `actionsTotal`, por busca em profundidade com poda por custo, e guardar o menor custo cujo AND deixa só a solução. Com N + M ≤ 20 a enumeração completa (2^20) também cabe, em milissegundos. Medir os dois e escolher o mais simples que atenda a 50 ms por mistério.
+- v1.1: cada par com efeito vira uma opção de duas cartas na busca (custo das que ainda não foram escolhidas); o que está descartado sai de todas as cartas escolhidas e de todos os pares completos entre elas, então a busca continua exata quando uma carta forma pares com várias outras.
 - Saída: `{ unique, minCost, keyCardIds, slack }`. Os `keyCardIds` alimentam a revelação e a dica.
 
 Verificação: um teste compara o solucionador com a enumeração bruta em mistérios pequenos.
@@ -182,6 +194,10 @@ interface DifficultyParams {
   minSlack: number
   suggestEnabled: boolean
   maxAttempts: number                                // tentativas do gerador (inicial: 500)
+  // nova dinâmica (Etapa 7): leadRate, traitRate, traitLacksRate, clueStyle, notebookMode,
+  // maxWrongAccusations (docs/new-dynamics.md)
+  pairCount: { min: number; max: number }            // v1.1: pares que se combinam por mistério
+  routeSize: { min: number; max: number }            // v1.1: lugares de cada rota no mapa de visitas
 }
 
 interface ThemePack {
@@ -197,6 +213,7 @@ interface ClueTemplate {
   sourceType: 'place' | 'suspect' | 'both'
   textKey: string            // chave i18n, com marcadores {suspects}, {places}
   weight: number
+  visits?: 'source-was-there' | 'nobody-there'   // v1.1: o que o texto diz sobre o mapa de visitas
 }
 ```
 
