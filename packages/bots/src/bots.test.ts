@@ -10,11 +10,14 @@ import {
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import {
+  beliefOf,
   botDecision,
   botMove,
   BotParamsSchema,
   botParams,
   botSkills,
+  completesPair,
+  expectedAfter,
   guessingIsSafe,
   suggest,
 } from './index.ts'
@@ -109,6 +112,63 @@ describe('bots', () => {
     const view = { ...viewFor(start('apprentice', 2)), phase: 'won' as const }
     expect(botDecision(view, 'seat-1', { skill: 'ideal', seed: 0 })).toBeNull()
     expect(() => botMove(view, 'seat-1', { skill: 'ideal', seed: 0 })).toThrow()
+  })
+})
+
+describe('v1.1: perguntas e pistas que se combinam', () => {
+  const base = viewFor(start('legend', 5))
+  const [s1, s2, s3] = base.cast.suspects as [string, string, string]
+  const [p1, p2] = base.cast.places as [string, string]
+  const opened = (id: string, effect: PublicView['opened'][number]['effect']) => ({
+    id,
+    source: { type: 'place' as const, id: p2 },
+    effect,
+    textKey: 't',
+    slots: {},
+    openedAtAction: 1,
+    openedBySeat: 'seat-1',
+  })
+
+  it('cada pergunta mexe só no seu domínio', () => {
+    const counts = { suspects: 6, places: 6 }
+    const who = expectedAfter(base, { type: 'suspect', id: s1, question: 'who' }, counts, true)
+    const where = expectedAfter(base, { type: 'suspect', id: s1, question: 'where' }, counts, true)
+    expect(who.places).toBe(6)
+    expect(who.suspects).toBeLessThan(6)
+    expect(where.suspects).toBe(6)
+    expect(where.places).toBeLessThan(6)
+  })
+
+  it('liga a ligação e o fato; o casual que não liga fica com o elenco todo', () => {
+    const view: PublicView = {
+      ...base,
+      opened: [
+        opened('a', { kind: 'culprit-visited', placeId: p1 }),
+        opened('b', { kind: 'visitors', placeId: p1, ids: [s1, s2, s3] }),
+      ],
+    }
+    expect(beliefOf(view).suspects).toEqual([s1, s2, s3])
+    expect(beliefOf(view, false, false, true).suspects).toEqual(base.cast.suspects)
+  })
+
+  it('procura a outra metade de um par começado', () => {
+    const link: PublicView = {
+      ...base,
+      opened: [opened('a', { kind: 'culprit-visited', placeId: p1 })],
+    }
+    expect(completesPair(link, { type: 'place', id: p1 })).toBe(true)
+    expect(completesPair(link, { type: 'place', id: p2 })).toBe(false)
+    const done: PublicView = {
+      ...link,
+      opened: [...link.opened, opened('b', { kind: 'visitors', placeId: p1, ids: [s1, s2] })],
+    }
+    expect(completesPair(done, { type: 'place', id: p1 })).toBe(false)
+    const route: PublicView = {
+      ...base,
+      opened: [opened('a', { kind: 'hideout-on-route', suspectId: s1 })],
+    }
+    expect(completesPair(route, { type: 'suspect', id: s1, question: 'where' })).toBe(true)
+    expect(completesPair(route, { type: 'suspect', id: s1, question: 'who' })).toBe(false)
   })
 })
 

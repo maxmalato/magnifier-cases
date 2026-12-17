@@ -56,6 +56,7 @@ export function suggest(view: PublicView, seat: SeatId): Decision | null {
 export { botParams, BotParamsSchema, type BotParams } from './params.ts'
 export {
   beliefOf,
+  completesPair,
   expectedAfter,
   expectedGain,
   guessingIsSafe,

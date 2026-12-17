@@ -18,6 +18,8 @@ export const BotParamsSchema = z.object({
     earlyAccuseMaxPairs: z.int().min(1),
     /** Chance de, numa jogada, não entender as pistas misteriosas (Perito e Lenda). */
     misreadMysteryRate: rate,
+    /** Chance de, numa jogada, não ligar as pistas que se combinam (v1.1). */
+    missPairRate: rate,
   }),
   /** Como o bot estima o valor de abrir uma carta (só com a visão pública e os dados do nível). */
   model: z.object({
@@ -25,6 +27,12 @@ export const BotParamsSchema = z.object({
     traitShare: rate,
     /** Peso extra para abrir uma carta apontada por uma pista-guia já aberta. */
     leadBonus: z.number().min(1),
+    /**
+     * Peso extra para abrir a carta que provavelmente completa um par já começado (v1.1): o
+     * lugar citado numa ligação "quem levou passou por P" ou a rota de quem aparece em "o bolo
+     * está por onde X passou".
+     */
+    pairBonus: z.number().min(1),
   }),
   random: z.object({
     /** O bot aleatório acusa quando restam até tantas duplas (ou na última ação). */
