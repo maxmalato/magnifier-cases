@@ -19,6 +19,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 6 – Acabamento | Concluída | `v0.9-polish` |
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
+| 9 – v1.1: pistas que se combinam e escolha da pergunta | Proposta em revisão (`docs/v1.1-proposal.md`) | `v1.1` |
 
 ## Etapa 0 – Fundação
 
@@ -153,6 +154,16 @@ Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o don
 - "Como jogar": partida guiada com mistério fixo, botão ao lado do Som em todas as telas (pedido do dono em 27/11/2026).
 
 **Falta (com o dono do projeto):** configurar a publicação na conta da Cloudflare, partidas com pessoas e ajustes nos dados, teste com leitor de tela, novo teste em aparelhos com HTTPS, revisão jurídica (LGPD e ECA Digital) e consulta ao INPI.
+
+## Etapa 9 – v1.1: pistas que se combinam e escolha da pergunta
+
+Proposta em `docs/v1.1-proposal.md`.
+
+- Pistas que se combinam: um mapa de visitas escondido alimenta pares "ligação + fato" (quem passou pela Feira; por onde a Bia passou), que só descartam juntos.
+- Escolha da pergunta no interrogatório: "Viu alguém?" (suspeitos) ou "Onde você esteve?" (lugares); cada suspeito com duas cartas.
+- Nova calibração, interface, "Como jogar" e testes.
+
+**Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
 ## Depois da v1
 
