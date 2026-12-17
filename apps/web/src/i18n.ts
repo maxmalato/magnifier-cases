@@ -158,8 +158,12 @@ const ptBR = {
     'Cada ação gasta {duration} do relógio. A festa começa às {deadline}. A barra mostra as ações que restam.',
   'tutorial.interrogateFirst':
     'Vamos começar! Toquem em Interrogar alguém, escolham {suspect} e a pergunta “{question}”',
+  'tutorial.questions':
+    'Ao interrogar, vocês escolhem a pergunta. “Viu alguém?” fala de quem levou o bolo. “Onde você esteve hoje?” fala de onde ele está. Cada pergunta gasta {duration}.',
   'tutorial.interrogate':
     'Voltem ao jogo. Toquem em Interrogar alguém, escolham {suspect} e a pergunta “{question}”',
+  'tutorial.interrogateAgain':
+    'Voltem ao jogo. Dá para interrogar {suspect} de novo. A pergunta já feita fica com “Já perguntado”. Agora escolham “{question}”',
   'tutorial.readFirstClue': 'Leiam a pista juntos. Ela fala de uma característica. Toquem em OK.',
   'tutorial.readClue': 'Mais uma pista! Leiam juntos e toquem em OK.',
   'tutorial.crossFirst':
@@ -457,8 +461,12 @@ const en: Record<MessageKey, string> = {
     'Each action uses {duration} of the clock. The party starts at {deadline}. The bar shows the actions left.',
   'tutorial.interrogateFirst':
     "Let's start! Tap Question someone, choose {suspect} and the question “{question}”",
+  'tutorial.questions':
+    'When you question someone, you choose the question. “Did you see anyone?” is about who took the cake. “Where were you today?” is about where it is. Each question uses {duration}.',
   'tutorial.interrogate':
     'Go back to the game. Tap Question someone, choose {suspect} and the question “{question}”',
+  'tutorial.interrogateAgain':
+    'Go back to the game. You can question {suspect} again. The question you already asked shows “Already asked”. Now choose “{question}”',
   'tutorial.readFirstClue': 'Read the clue together. It talks about a trait. Tap OK.',
   'tutorial.readClue': 'One more clue! Read it together and tap OK.',
   'tutorial.crossFirst':

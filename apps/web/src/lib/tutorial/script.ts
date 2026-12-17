@@ -20,8 +20,10 @@ export const TUTORIAL_SEAT = 'seat-1'
 export type StepKey =
   | 'intro'
   | 'clock'
+  | 'questions'
   | 'interrogateFirst'
   | 'interrogate'
+  | 'interrogateAgain'
   | 'readFirstClue'
   | 'readClue'
   | 'crossFirst'
@@ -86,6 +88,8 @@ export function buildScript(state: GameState): Step[] {
   const steps: Step[] = [
     { key: 'intro', kind: 'info', guide: [] },
     { key: 'clock', kind: 'info', guide: [] },
+    // v1.1: as duas perguntas do interrogatório
+    { key: 'questions', kind: 'info', guide: [] },
   ]
   // o que cada pista descarta, na ordem em que o roteiro abre as cartas
   const opened: ClueCard[] = []
@@ -109,9 +113,11 @@ export function buildScript(state: GameState): Step[] {
   suspects.forEach((card, i) => {
     const suspect = card.source.id
     const question = card.source.type === 'suspect' ? card.source.question : 'who'
+    // voltar a quem já respondeu, agora com a outra pergunta
+    const again = suspects.slice(0, i).some((c) => c.source.id === suspect)
     steps.push(
       {
-        key: i === 0 ? 'interrogateFirst' : 'interrogate',
+        key: i === 0 ? 'interrogateFirst' : again ? 'interrogateAgain' : 'interrogate',
         kind: 'act',
         action: {
           type: 'interrogate',
