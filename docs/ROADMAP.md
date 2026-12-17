@@ -19,7 +19,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 6 – Acabamento | Concluída | `v0.9-polish` |
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
-| 9 – v1.1: pistas que se combinam e escolha da pergunta | Proposta em revisão (`docs/v1.1-proposal.md`) | `v1.1` |
+| 9 – v1.1: pistas que se combinam e escolha da pergunta | Em andamento (proposta aprovada em 17/12/2026; passo 1: textos em revisão) | `v1.1` |
 
 ## Etapa 0 – Fundação
 
@@ -157,7 +157,7 @@ Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o don
 
 ## Etapa 9 – v1.1: pistas que se combinam e escolha da pergunta
 
-Proposta em `docs/v1.1-proposal.md`.
+Proposta em `docs/v1.1-proposal.md`, aprovada pelo dono em 17/12/2026 (cinco pontos com as recomendações).
 
 - Pistas que se combinam: um mapa de visitas escondido alimenta pares "ligação + fato" (quem passou pela Feira; por onde a Bia passou), que só descartam juntos.
 - Escolha da pergunta no interrogatório: "Viu alguém?" (suspeitos) ou "Onde você esteve?" (lugares); cada suspeito com duas cartas.
