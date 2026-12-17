@@ -80,6 +80,8 @@ export const DifficultyParamsSchema = z
     pairCount: range(0),
     /** Quantos lugares cada suspeito visitou hoje no mapa de visitas (escondido). */
     routeSize: range(1),
+    /** O caderno mostra "Combina com a pista N" quando as duas pistas de um par estão abertas. */
+    pairHints: z.boolean(),
     /** Tentativas do gerador antes de desistir (MysteryGenerationError). */
     maxAttempts: z.int().min(1),
   })

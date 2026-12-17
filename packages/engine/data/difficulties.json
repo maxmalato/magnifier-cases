@@ -34,7 +34,8 @@
     "routeSize": {
       "min": 2,
       "max": 3
-    }
+    },
+    "pairHints": true
   },
   {
     "id": "investigator",
@@ -71,7 +72,8 @@
     "routeSize": {
       "min": 2,
       "max": 3
-    }
+    },
+    "pairHints": true
   },
   {
     "id": "expert",
@@ -108,7 +110,8 @@
     "routeSize": {
       "min": 2,
       "max": 3
-    }
+    },
+    "pairHints": false
   },
   {
     "id": "legend",
@@ -145,6 +148,7 @@
     "routeSize": {
       "min": 2,
       "max": 3
-    }
+    },
+    "pairHints": false
   }
 ]
