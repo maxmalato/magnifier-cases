@@ -34,7 +34,7 @@ Detalhes e medições em [`docs/quality-checklist.md`](docs/quality-checklist.md
 
 ## Situação
 
-Versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado. Em andamento: Etapa 8, calibração com partidas reais. Veja `docs/ROADMAP.md`.
+Versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado e a Etapa 8 (partidas reais) foi concluída. Próximas versões no `docs/ROADMAP.md`.
 
 ## Como rodar
 

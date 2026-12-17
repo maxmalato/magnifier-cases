@@ -18,7 +18,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 5 – Mesa e PWA | Concluída | `v0.6-table-pwa` |
 | 6 – Acabamento | Concluída | `v0.9-polish` |
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
-| 8 – Calibração com partidas reais | Em andamento (a `v1.0` saiu com a Etapa 7) | `v1.x` |
+| 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 
 ## Etapa 0 – Fundação
 
@@ -132,7 +132,9 @@ Pedido do dono depois das primeiras partidas (07/12/2026): vencer era só ler li
 
 ## Etapa 8 – Calibração com partidas reais
 
-Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o dono decidiu lançar a `v1.0` junto com a Etapa 7, porque já está jogando com outras pessoas; esta etapa segue com as partidas reais, a calibração nos dados (versões `v1.x`), o teste com leitor de tela, o novo teste em aparelhos com HTTPS, a revisão jurídica e a consulta ao INPI.
+Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o dono decidiu lançar a `v1.0` junto com a Etapa 7, porque já está jogando com outras pessoas.
+
+**Concluída (17/12/2026):** as partidas reais correram bem, sem problemas nem queixas. Os pontos "a testar" foram decididos com as recomendações, sem mudança de código nem de dados (regras, seção 11). O teste com leitor de tela e a revisão jurídica ficaram fora do projeto por decisão do dono, com os riscos registrados nas regras. A consulta ao INPI continua com o dono.
 
 
 - Partidas com pessoas (família e amigos) em cada nível e tamanho de equipe. Ajuste do bot casual e dos valores **nos dados**.
