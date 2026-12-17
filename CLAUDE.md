@@ -102,7 +102,7 @@ No ambiente sem download de navegador, rode o E2E com `PLAYWRIGHT_CHROMIUM_EXECU
 - Princípio do menor privilégio em permissões, tokens e acessos.
 - Jogo para todas as idades: sem conta, sem chat, nenhum texto digitado além do apelido (até 20 caracteres, nunca em log), sem compras, sem anúncios, sem rastreadores, sem analytics (LGPD). Nada de dado pessoal em logs.
 - Exemplos e testes com dados fictícios (nomes sugeridos: Ana, Bruno, Carla, Diego, Elisa, Fábio; apelidos como "Raposa Curiosa").
-- LGPD (dados de crianças) e ECA Digital: o dono do projeto revisa com um advogado antes da publicação. Não afirme conformidade jurídica; registre dúvidas.
+- LGPD (dados de crianças) e ECA Digital: o dono do projeto decidiu, em 17/12/2026, não fazer a revisão jurídica (registro de decisões nas regras). Não afirme conformidade jurídica; registre dúvidas e riscos.
 
 ## Qualidade e acessibilidade
 
