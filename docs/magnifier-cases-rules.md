@@ -187,7 +187,7 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 | Aprendiz (`apprentice`) | 5 × 5 | 11 (10) | 12:30 (13:00) | 1 ação (30 min) | 0% | 1 a 2 | 0% | ≥ 3 |
 | Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 5% (10%) | 1 a 3 | 15% | ≥ 2 |
 | Perito (`expert`) | 8 × 8 | 13 (12) | 11:30 (12:00) | 2 ações (1 h) | 10% (20%) | 2 a 4 | 25% | ≥ 1 |
-| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 10% (30%) | 2 a 5 | 35% | ≥ 0 |
+| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 15% (10%; 30% antes da Etapa 2) | 2 a 5 | 35% | ≥ 0 |
 
 - "Ruído" é a taxa de cartas sem efeito. "Exclusão em grupo" é o tamanho do grupo nas cartas `exclude-*`. "Parcial" é a taxa de cartas `only-*`.
 - Dica de jogada (`suggest`): ligada só no Aprendiz, desligada nos outros níveis (decisão de 25/11/2026; o valor fica nos dados, em `suggestEnabled`).
@@ -304,6 +304,8 @@ Na v1, o código **não** implementa papéis. O ponto de extensão está descrit
 ## 15. Registro de decisões
 
 Decisão nova entra no topo, com data e motivo.
+
+- **17/12/2026 — Calibração da v1.1 (Etapa 9, passo 3).** Critério: ficar perto da v1.0 nos bots ideal e casual, porque as partidas reais da v1.0 correram bem; as metas do bot ideal e da diferença ideal − aleatório continuam valendo. Única mudança nos dados: ruído da Lenda de 10% para 15% (ideal 61,0%, casual 48,9%; na v1.0, 59,2% e 50,4%). Tirar uma ação da Lenda a deixaria mais difícil que a v1.0 (casual 45,6%) e mudaria o horário de início. Bots: escolhem a pergunta, ligam os pares e procuram a outra metade de um par começado; o casual às vezes não liga as pistas (`missPairRate` 25%, inicial). Relatório: `docs/simulation/2026-12-17-v1-1.md`.
 
 - **17/12/2026 — Proposta da v1.1 aprovada (Etapa 9).** O dono aprovou `docs/v1.1-proposal.md` com as cinco recomendações: duas perguntas por suspeito ("Viu alguém?" e "Onde você esteve hoje?"), perguntar de novo pagando mais 1 ação, pistas que se combinam a partir do Investigador (nenhuma no Aprendiz), aviso "Combina com a pista N" só no Aprendiz e no Investigador, e a pista que liga culpado e esconderijo fica para depois. Motivo: mais decisão por ação e o momento de ligar pistas, sem pesar para quem está começando. As regras desta página mudam junto com o código da Etapa 9.
 

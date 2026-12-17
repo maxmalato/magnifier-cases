@@ -238,8 +238,8 @@ Máquina de estados por assento humano, do `kit`: `connected` → `away` → `bo
 `packages/bots`, funções puras sobre `PublicView`:
 
 - `botMove(view, seat, skill)`: `skill` é `'ideal' | 'casual' | 'random'`. Determinística para o mesmo estado e semente de decisão.
-- **Ideal:** mantém o conjunto de candidatos. Escolhe a carta com maior ganho esperado de eliminação por ação gasta (suspeito custa 1, lugar custa 2, ou 1 se a equipe já está lá), usando as médias da mistura do nível (`DifficultyParams`) como informação a priori, nunca o conteúdo de cartas fechadas. Acusa quando resta uma dupla, quando acusar todas as duplas cabe no relógio, ou na última ação. Política documentada em `packages/bots/src/policies.ts` (Etapa 2).
-- **Casual:** o ideal com defeitos configuráveis (`mistakeRate`, `ignorePartialRate`, `earlyAccuseRate`, `earlyAccuseMaxPairs`), em `packages/bots/data/bot-params.json`, calibrados com partidas reais.
+- **Ideal:** mantém o conjunto de candidatos. Escolhe a carta com maior ganho esperado de eliminação por ação gasta (suspeito custa 1, lugar custa 2, ou 1 se a equipe já está lá), usando as médias da mistura do nível (`DifficultyParams`) como informação a priori, nunca o conteúdo de cartas fechadas. Acusa quando resta uma dupla, quando acusar todas as duplas cabe no relógio, ou na última ação. Política documentada em `packages/bots/src/policies.ts` (Etapa 2). v1.1: cada pergunta a um suspeito é uma carta, e a estimativa só mexe no domínio da pergunta; os candidatos incluem o que os pares dizem juntos; a carta que provavelmente completa um par começado ganha peso (`pairBonus`).
+- **Casual:** o ideal com defeitos configuráveis (`mistakeRate`, `ignorePartialRate`, `earlyAccuseRate`, `earlyAccuseMaxPairs`, `misreadMysteryRate` e, na v1.1, `missPairRate`), em `packages/bots/data/bot-params.json`, calibrados com partidas reais.
 - **Aleatório:** linha de base. Abre cartas ao acaso e acusa quando restam poucos candidatos.
 - `suggest(view, seat)`: usa a política ideal, exibida como dica quando `suggestEnabled`.
 - O bot roda no servidor (online) ou no cliente (local), sempre a mesma função pura.

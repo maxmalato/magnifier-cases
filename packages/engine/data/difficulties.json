@@ -118,7 +118,7 @@
     "actionMinutes": 30,
     "deadline": "18:00",
     "wrongAccusationCost": 3,
-    "noiseRate": 0.1,
+    "noiseRate": 0.15,
     "excludeGroupSize": {
       "min": 2,
       "max": 5
