@@ -198,6 +198,7 @@ interface DifficultyParams {
   // maxWrongAccusations (docs/new-dynamics.md)
   pairCount: { min: number; max: number }            // v1.1: pares que se combinam por mistério
   routeSize: { min: number; max: number }            // v1.1: lugares de cada rota no mapa de visitas
+  pairHints: boolean                                 // v1.1: caderno mostra "Combina com a pista N"
 }
 
 interface ThemePack {
@@ -226,7 +227,7 @@ Os valores iniciais da tabela da seção 7 do documento de regras entram em `Dif
 ## 8. Protocolo e salas
 
 - Reaproveitar o protocolo do `kit`: código de sala de 6 caracteres, token de assento (a "senha" do assento) guardado como hash SHA-256, limite de 40 mensagens por 10 s, expiração de 12 h, assento de mesa.
-- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência), `mark` (caderno compartilhado da equipe: qualquer jogador risca ou desfaz, a mesa não; validada pelo jogo; apagada a cada partida nova), `end` (encerrar, só quem comanda) e eventos de desconexão.
+- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: opção do menu, lugar, suspeito com a pergunta opcional desde a v1.1 ou dupla; efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência), `mark` (caderno compartilhado da equipe: qualquer jogador risca ou desfaz, a mesa não; validada pelo jogo; apagada a cada partida nova), `end` (encerrar, só quem comanda) e eventos de desconexão.
 - O servidor guarda o estado completo (com a solução) e **só envia `PublicView`**. Nenhuma mensagem, log ou erro pode conter a solução, a semente, o `oracle` ou o conteúdo de cartas fechadas.
 - A semente é gerada no servidor (fonte de aleatoriedade do ambiente). No modo local, no aparelho.
 - Sem contas. Apelido digitado, até 20 caracteres e único na sala (como no Enchente na Vila); nunca em log, apagado com a sala. Nada de dado pessoal em logs.

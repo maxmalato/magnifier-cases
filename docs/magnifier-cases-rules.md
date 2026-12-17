@@ -126,6 +126,7 @@ Todos veem o mesmo caderno. Ele mostra suspeitos e lugares com as fichas e as pi
 | Perito e Lenda | A equipe. | Não. |
 
 - Fora do Aprendiz, a tela da pista não diz o que ela descarta ("O que ela mostra" fica só no Aprendiz) e o mapa, a lista de suspeitos e a acusação mostram as marcas da equipe, nunca a dedução do motor.
+- **Pistas que se combinam (v1.1):** cada resposta de interrogatório aparece com a pergunta feita ("Bia, onde você esteve hoje?"). No Aprendiz e no Investigador, quando as duas pistas de um par estão abertas, cada uma mostra "Combina com a pista N" (`pairHints` nos dados, **a testar**). No Perito e na Lenda, a equipe percebe sozinha.
 - No online e na mesa, o caderno da equipe é **compartilhado**: qualquer pessoa risca, todos veem, a TV mostra. Fica fora do estado do jogo, como as sugestões, e é apagado a cada partida nova. No modo de um aparelho, fica no próprio aparelho.
 
 ### 4.6 Provado resolvível (solucionador)
@@ -161,12 +162,12 @@ Custo: 1 + 1 + 2 + 1 + 2 = 7 ações, folga de 4 em 11 (valores da primeira cali
 | --- | --- | --- |
 | `move` | Vai a qualquer lugar diferente do atual. Não revela nada. | 1 |
 | `investigate` | Abre a carta do lugar atual. Exige que a equipe esteja no lugar e que ele ainda não tenha sido investigado. | 1 |
-| `interrogate` | Abre a carta de um suspeito ainda não interrogado, de qualquer lugar. | 1 |
+| `interrogate` | Abre a resposta de um suspeito a uma pergunta ainda não feita a ele, de qualquer lugar. A equipe escolhe o suspeito e depois a pergunta; a já feita aparece com "Já perguntado". | 1 |
 | `accuse` | Acusa um suspeito e um lugar (seção 6). | 0 se acertar; `wrongAccusationCost` se errar |
 
 - Toda ação que gasta tempo pede confirmação antes de valer. Não existe desfazer.
 - Tela de resultado: depois da ação, todos leem a carta. O botão "OK" apenas fecha a tela **neste aparelho**. O estado do jogo já mudou, e a pista continua no caderno. Não há "esperar todos".
-- Itens bloqueados mostram o motivo ("já investigada", "já interrogado", "já acusaram essa dupla").
+- Itens bloqueados mostram o motivo ("já investigada", "já falou" quando as duas perguntas foram feitas, "Já perguntado", "já acusaram essa dupla").
 
 ## 6. Acusação e fim
 
@@ -199,7 +200,7 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 - **Um aparelho:** todos em volta de um tablet ou notebook. O segredo só existe no próprio aparelho (a equipe coopera, então não há "passe o aparelho").
 - **Mesa:** uma tela grande mostra o mapa, a pista mais recente, as contagens ("4 de 6 lugares ainda possíveis") e a vez de cada jogador. Os celulares são o controle. Funciona como o modo online mais uma tela espelhada (assento de mesa). **A tela da mesa só é oferecida quando `Math.min(screen.width, screen.height) ≥ 600`** (tela física, não janela nem orientação). Em celular a opção não aparece, e abrir o endereço da mesa leva à tela do jogador com um aviso curto. É uma barreira de interface, não de segurança.
 - **Online:** sala com código de 6 caracteres, do `packages/kit`. O aparelho guarda o token do assento (a "senha" do assento), que permite voltar ao mesmo lugar. Cada pessoa vê o caderno, a pista mais recente e os botões. Só quem tem a vez age.
-- **Opinar:** fora da sua vez, o jogador marca uma sugestão (uma opção do menu de ações, um lugar, um suspeito ou uma dupla de acusação). Cada jogador tem **uma** sugestão ativa por vez, que some quando a ação é resolvida. As sugestões ficam fora do estado do jogo, com limite de frequência. **(a testar)**
+- **Opinar:** fora da sua vez, o jogador marca uma sugestão (uma opção do menu de ações, um lugar, um suspeito com a pergunta, desde a v1.1, ou uma dupla de acusação). Todos veem "Bruno sugere: perguntar à Bia “Onde você esteve hoje?”". Cada jogador tem **uma** sugestão ativa por vez, que some quando a ação é resolvida. As sugestões ficam fora do estado do jogo, com limite de frequência. **(a testar)**
 - **Como jogar (partida de treino):** o botão "Como jogar", ao lado do Som no topo das telas ("?" no celular, o nome por extenso a partir do tablet), abre uma partida guiada no Aprendiz, com um mistério sempre igual (semente fixa nos dados). Um painel embaixo diz o que fazer em cada passo, e o botão certo fica destacado: interrogar 3 suspeitos, abrir o caderno, ir a um lugar, investigar e acusar a única dupla que sobrou. Ações fora do roteiro não valem e não gastam tempo; o painel avisa. Sair do treino volta para onde a pessoa estava, sem perder a partida em andamento. Não aparece na tela da mesa (TV).
 - **Conversa:** por voz, fora do app. Não há chat; o único texto digitado é o apelido.
 - **Desconexão:**
