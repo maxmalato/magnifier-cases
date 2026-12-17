@@ -20,6 +20,12 @@ export function effectSummary(effect: ClueEffect, locale: Locale): string {
       return t(locale, 'result.none')
     case 'lead':
       return t(locale, 'result.lead')
+    // pistas que se combinam (v1.1): só descartam junto com a outra metade do par
+    case 'culprit-visited':
+    case 'hideout-on-route':
+    case 'visitors':
+    case 'route':
+      return t(locale, 'result.pairPart')
   }
 }
 

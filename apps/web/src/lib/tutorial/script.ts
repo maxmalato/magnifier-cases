@@ -109,7 +109,11 @@ export function buildScript(state: GameState): Step[] {
       {
         key: i === 0 ? 'interrogateFirst' : 'interrogate',
         kind: 'act',
-        action: { type: 'interrogate', suspectId: suspect },
+        action: {
+          type: 'interrogate',
+          suspectId: suspect,
+          question: card.source.type === 'suspect' ? card.source.question : 'who',
+        },
         guide: ['notebook-back', 'interrogate', `suspect:${suspect}`, 'confirm'],
         suspect,
       },

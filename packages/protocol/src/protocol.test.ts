@@ -59,7 +59,7 @@ describe('caderno compartilhado (parseMark)', () => {
     const s = at(level)
     return {
       ...s,
-      cards: s.cards.map((c) => (c.id === 'suspect:baker-ze' ? { ...c, opened: true } : c)),
+      cards: s.cards.map((c) => (c.id === 'suspect:baker-ze:who' ? { ...c, opened: true } : c)),
     }
   }
 

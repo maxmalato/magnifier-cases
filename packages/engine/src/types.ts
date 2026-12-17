@@ -9,6 +9,10 @@ export type SeatId = string
 /** Onde a equipe está: um lugar do elenco ou a Praça (início). */
 export type Location = PlaceId | 'square'
 
+/** As duas perguntas do interrogatório (v1.1): sobre suspeitos e sobre lugares. */
+export const questions = ['who', 'where'] as const
+export type Question = (typeof questions)[number]
+
 export type ClueEffect =
   | { readonly kind: 'exclude-suspects'; readonly ids: readonly SuspectId[] }
   | { readonly kind: 'exclude-places'; readonly ids: readonly PlaceId[] }
@@ -23,9 +27,22 @@ export type ClueEffect =
    * caminho mais curto do solucionador). Não tem modelo no tema: o texto depende do alvo.
    */
   | { readonly kind: 'lead'; readonly target: CardSource }
+  // ---- pistas que se combinam (v1.1, docs/v1.1-proposal.md): sozinhas não descartam nada ----
+  /** Ligação: quem levou o bolo passou por este lugar hoje. */
+  | { readonly kind: 'culprit-visited'; readonly placeId: PlaceId }
+  /** Ligação: o bolo está num lugar por onde este suspeito passou hoje. */
+  | { readonly kind: 'hideout-on-route'; readonly suspectId: SuspectId }
+  /** Fato do mapa de visitas: quem passou por este lugar hoje (a lista completa). */
+  | { readonly kind: 'visitors'; readonly placeId: PlaceId; readonly ids: readonly SuspectId[] }
+  /** Fato do mapa de visitas: por onde este suspeito passou hoje (a lista completa). */
+  | { readonly kind: 'route'; readonly suspectId: SuspectId; readonly ids: readonly PlaceId[] }
+
+/** Efeitos das pistas que se combinam (ligações e fatos). */
+export type LinkEffect = Extract<ClueEffect, { kind: 'culprit-visited' | 'hideout-on-route' }>
+export type FactEffect = Extract<ClueEffect, { kind: 'visitors' | 'route' }>
 
 // Garante que os tipos de efeito do schema (os que têm modelo no tema) e da união são os mesmos.
-type TemplatedKind = Exclude<ClueEffect['kind'], 'lead'>
+type TemplatedKind = Exclude<ClueEffect['kind'], 'lead' | LinkEffect['kind'] | FactEffect['kind']>
 type _SameKinds = TemplatedKind extends ClueEffectKind
   ? ClueEffectKind extends TemplatedKind
     ? true
@@ -33,9 +50,10 @@ type _SameKinds = TemplatedKind extends ClueEffectKind
   : never
 export const _sameKinds: _SameKinds = true
 
+/** Origem da carta: um lugar (investigar) ou a resposta de um suspeito a uma pergunta. */
 export type CardSource =
   | { readonly type: 'place'; readonly id: PlaceId }
-  | { readonly type: 'suspect'; readonly id: SuspectId }
+  | { readonly type: 'suspect'; readonly id: SuspectId; readonly question: Question }
 
 /**
  * Indício por característica (nova dinâmica): o efeito é o conjunto do elenco que tem a
@@ -122,7 +140,7 @@ export interface GameState {
 export type Action =
   | { readonly type: 'move'; readonly placeId: PlaceId }
   | { readonly type: 'investigate' }
-  | { readonly type: 'interrogate'; readonly suspectId: SuspectId }
+  | { readonly type: 'interrogate'; readonly suspectId: SuspectId; readonly question: Question }
   | { readonly type: 'accuse'; readonly suspectId: SuspectId; readonly placeId: PlaceId }
 
 /** Quem age (o servidor confere antes; o motor confere de novo). */
@@ -223,7 +241,10 @@ export interface NotebookEntry {
   readonly status: 'open' | 'eliminated'
   /** Pistas abertas que descartaram o item. */
   readonly byCardIds: readonly CardId[]
-  /** Pistas only-* abertas cujo grupo contém o item ("um dos 2"). */
+  /**
+   * Pistas only-* abertas cujo grupo contém o item ("um dos 2"). Nas pistas que se combinam,
+   * entram as duas cartas do par.
+   */
   readonly inGroupOf: readonly CardId[]
 }
 

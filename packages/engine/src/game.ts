@@ -2,22 +2,23 @@
 // entrada, nada lê relógio ou sorteia fora do PRNG. A única saída do estado é `viewFor`.
 import { z } from 'zod'
 import { generateMystery } from './generator.ts'
-import { candidates, candidatesOf, clockAt } from './rules.ts'
+import { candidates, candidatesOf, clockAt, derivedEffects } from './rules.ts'
 import type { DifficultyParams, ThemePack } from './schema.ts'
-import type {
-  Action,
-  CandidateLists,
-  ClueCard,
-  Ctx,
-  GameEvent,
-  GameState,
-  HintData,
-  NotebookEntry,
-  OpenedCard,
-  PublicView,
-  Reveal,
-  SeatId,
-  TransitionResult,
+import {
+  questions,
+  type Action,
+  type CandidateLists,
+  type ClueCard,
+  type Ctx,
+  type GameEvent,
+  type GameState,
+  type HintData,
+  type NotebookEntry,
+  type OpenedCard,
+  type PublicView,
+  type Reveal,
+  type SeatId,
+  type TransitionResult,
 } from './types.ts'
 
 export interface NewGameInput {
@@ -58,7 +59,7 @@ const id = z.string().min(1).max(64)
 const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('move'), placeId: id }).strict(),
   z.object({ type: z.literal('investigate') }).strict(),
-  z.object({ type: z.literal('interrogate'), suspectId: id }).strict(),
+  z.object({ type: z.literal('interrogate'), suspectId: id, question: z.enum(questions) }).strict(),
   z.object({ type: z.literal('accuse'), suspectId: id, placeId: id }).strict(),
 ])
 
@@ -155,8 +156,12 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
       break
     }
     case 'interrogate': {
+      // cada pergunta a um suspeito é uma carta (v1.1)
       const card = state.cards.find(
-        (c) => c.source.type === 'suspect' && c.source.id === action.suspectId,
+        (c) =>
+          c.source.type === 'suspect' &&
+          c.source.id === action.suspectId &&
+          c.source.question === action.question,
       )
       if (!card || !state.cast.suspects.includes(action.suspectId)) return refuse('unknown-suspect')
       if (card.opened) return refuse('already-interrogated')
@@ -296,16 +301,19 @@ function notebookOf(
 ): NotebookEntry[] {
   const exclude = domain === 'suspects' ? 'exclude-suspects' : 'exclude-places'
   const only = domain === 'suspects' ? 'only-suspects' : 'only-places'
+  // efeitos das cartas e dos pares (uma ligação e um fato juntos contam pelas duas cartas)
+  const effects = [
+    ...cards.map((c) => ({ effect: c.effect, cardIds: [c.id] })),
+    ...derivedEffects(cards),
+  ]
   return ids.map((itemId) => {
     const byCardIds: string[] = []
     const inGroupOf: string[] = []
-    for (const card of cards) {
-      const e = card.effect
-      if (e.kind === exclude && e.ids.includes(itemId)) byCardIds.push(card.id)
-      if (e.kind === only) {
-        if (e.ids.includes(itemId)) inGroupOf.push(card.id)
-        else byCardIds.push(card.id)
-      }
+    const push = (list: string[], cardIds: readonly string[]) =>
+      cardIds.forEach((cardId) => list.includes(cardId) || list.push(cardId))
+    for (const { effect: e, cardIds } of effects) {
+      if (e.kind === exclude && e.ids.includes(itemId)) push(byCardIds, cardIds)
+      if (e.kind === only) push(e.ids.includes(itemId) ? inGroupOf : byCardIds, cardIds)
     }
     return {
       id: itemId,
@@ -363,12 +371,21 @@ export function legalActions(view: PublicView): Action[] {
   for (const placeId of view.cast.places) {
     if (placeId !== view.teamAt) actions.push({ type: 'move', placeId })
   }
-  const closed = (type: 'place' | 'suspect', itemId: string) =>
-    view.unopened.some((u) => u.source.type === type && u.source.id === itemId)
-  if (view.teamAt !== 'square' && closed('place', view.teamAt))
+  if (
+    view.teamAt !== 'square' &&
+    view.unopened.some((u) => u.source.type === 'place' && u.source.id === view.teamAt)
+  )
     actions.push({ type: 'investigate' })
   for (const suspectId of view.cast.suspects) {
-    if (closed('suspect', suspectId)) actions.push({ type: 'interrogate', suspectId })
+    for (const question of questions) {
+      const closed = view.unopened.some(
+        (u) =>
+          u.source.type === 'suspect' &&
+          u.source.id === suspectId &&
+          u.source.question === question,
+      )
+      if (closed) actions.push({ type: 'interrogate', suspectId, question })
+    }
   }
   if (view.actionsLeft >= 1) {
     // nos níveis em que a equipe risca, qualquer dupla vale (o motor não bloqueia)

@@ -25,7 +25,8 @@ import { botParams, type BotParams } from './params.ts'
 
 /** Ação que abre (ou vai abrir) a carta desta origem. */
 function actionToOpen(view: PublicView, source: CardSource): Action {
-  if (source.type === 'suspect') return { type: 'interrogate', suspectId: source.id }
+  if (source.type === 'suspect')
+    return { type: 'interrogate', suspectId: source.id, question: source.question }
   return view.teamAt === source.id ? { type: 'investigate' } : { type: 'move', placeId: source.id }
 }
 

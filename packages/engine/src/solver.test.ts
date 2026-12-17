@@ -13,15 +13,15 @@ describe('solucionador', () => {
     expect([...result.keyCardIds].sort()).toEqual([
       'place:bakery',
       'place:school',
-      'suspect:baker-ze',
-      'suspect:mail-tiao',
-      'suspect:miss-lucia',
+      'suspect:baker-ze:who',
+      'suspect:mail-tiao:where',
+      'suspect:miss-lucia:who',
     ])
   })
 
   it('sem unicidade quando falta descartar alguém', () => {
     const cards = exampleCards.map((c) =>
-      c.id === 'suspect:miss-lucia' ? { ...c, effect: { kind: 'none' } as const } : c,
+      c.id === 'suspect:miss-lucia:who' ? { ...c, effect: { kind: 'none' } as const } : c,
     )
     const result = solve(cards, exampleCast)
     expect(result.unique).toBe(false)
@@ -39,7 +39,27 @@ describe('solucionador', () => {
   const effectArb = (domain: 'suspects' | 'places'): fc.Arbitrary<ClueEffect> => {
     const ids = domain === 'suspects' ? cast.suspects : cast.places
     const sub = fc.subarray([...ids], { minLength: 1 })
+    // v1.1: ligações e fatos (só descartam em par)
+    const pairs: fc.Arbitrary<ClueEffect>[] =
+      domain === 'suspects'
+        ? [
+            fc
+              .constantFrom(...cast.places)
+              .map((placeId) => ({ kind: 'culprit-visited', placeId }) as ClueEffect),
+            fc
+              .tuple(fc.constantFrom(...cast.places), sub)
+              .map(([placeId, ids]) => ({ kind: 'visitors', placeId, ids }) as ClueEffect),
+          ]
+        : [
+            fc
+              .constantFrom(...cast.suspects)
+              .map((suspectId) => ({ kind: 'hideout-on-route', suspectId }) as ClueEffect),
+            fc
+              .tuple(fc.constantFrom(...cast.suspects), sub)
+              .map(([suspectId, ids]) => ({ kind: 'route', suspectId, ids }) as ClueEffect),
+          ]
     return fc.oneof(
+      ...pairs,
       fc.constant<ClueEffect>({ kind: 'none' }),
       sub.map(
         (s) =>

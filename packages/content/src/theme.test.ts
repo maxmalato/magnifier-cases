@@ -18,13 +18,9 @@ const traitClueKeys = [
     ]),
   ),
   'clue.lead-place',
-  'clue.lead-suspect',
 ]
 
-/**
- * Textos da v1.1 (docs/v1.1-proposal.md), com os marcadores de cada um. Os modelos entram no
- * tema junto com o motor (Etapa 9, passo 2).
- */
+/** Textos da v1.1 (docs/v1.1-proposal.md), com os marcadores de cada um (chaves do motor). */
 const v11ClueKeys: Readonly<Record<string, readonly string[]>> = {
   'clue.lead-suspect.who': ['suspects'],
   'clue.lead-suspect.where': ['suspects'],
@@ -107,9 +103,10 @@ describe('tema party-cake', () => {
       }
       // pistas-guia citam só o alvo
       expect(placeholders(clueTexts[locale]['clue.lead-place']?.other ?? '')).toEqual(['places'])
-      expect(placeholders(clueTexts[locale]['clue.lead-suspect']?.other ?? '')).toEqual([
-        'suspects',
-      ])
+      for (const q of ['who', 'where'])
+        expect(placeholders(clueTexts[locale][`clue.lead-suspect.${q}`]?.other ?? '')).toEqual([
+          'suspects',
+        ])
     }
   })
 

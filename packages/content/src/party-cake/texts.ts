@@ -275,7 +275,6 @@ const ptBR: Texts = {
   },
   // pistas-guia: apontam onde há uma pista que ajuda; não descartam nada
   'clue.lead-place': { other: 'Vi alguém mexendo em algo {places|in}. Vale a pena olhar lá.' },
-  'clue.lead-suspect': { other: 'Acho que {suspects} viu alguma coisa. Vale a pena perguntar.' },
   // ---- v1.1 (docs/v1.1-proposal.md) ----
   // pistas-guia com a pergunta: apontam a resposta de uma das duas perguntas do suspeito
   'clue.lead-suspect.who': {
@@ -568,7 +567,6 @@ const en: Texts = {
   },
   // leads: point to where a helpful clue is; they rule nothing out
   'clue.lead-place': { other: 'I saw someone moving something {places|in}. It is worth a look.' },
-  'clue.lead-suspect': { other: 'I think {suspects} saw something. It is worth asking.' },
   // ---- v1.1 (docs/v1.1-proposal.md) ----
   // leads with the question: point to the answer of one of the suspect's two questions
   'clue.lead-suspect.who': {

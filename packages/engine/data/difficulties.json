@@ -26,7 +26,15 @@
     "traitLacksRate": 0.3,
     "clueStyle": "explicit",
     "notebookMode": "auto",
-    "maxWrongAccusations": null
+    "maxWrongAccusations": null,
+    "pairCount": {
+      "min": 0,
+      "max": 0
+    },
+    "routeSize": {
+      "min": 2,
+      "max": 3
+    }
   },
   {
     "id": "investigator",
@@ -55,7 +63,15 @@
     "traitLacksRate": 0.4,
     "clueStyle": "clear",
     "notebookMode": "checked",
-    "maxWrongAccusations": null
+    "maxWrongAccusations": null,
+    "pairCount": {
+      "min": 1,
+      "max": 1
+    },
+    "routeSize": {
+      "min": 2,
+      "max": 3
+    }
   },
   {
     "id": "expert",
@@ -84,7 +100,15 @@
     "traitLacksRate": 0.5,
     "clueStyle": "mysterious",
     "notebookMode": "free",
-    "maxWrongAccusations": 2
+    "maxWrongAccusations": 2,
+    "pairCount": {
+      "min": 1,
+      "max": 2
+    },
+    "routeSize": {
+      "min": 2,
+      "max": 3
+    }
   },
   {
     "id": "legend",
@@ -113,6 +137,14 @@
     "traitLacksRate": 0.5,
     "clueStyle": "mysterious",
     "notebookMode": "free",
-    "maxWrongAccusations": 1
+    "maxWrongAccusations": 1,
+    "pairCount": {
+      "min": 2,
+      "max": 2
+    },
+    "routeSize": {
+      "min": 2,
+      "max": 3
+    }
   }
 ]

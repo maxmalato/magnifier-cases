@@ -3,7 +3,7 @@
   // para a partida deste aparelho e para a online; no online, fora da própria vez, as escolhas
   // viram sugestões (opinar).
   import { formatItem } from '@magnifier-cases/content'
-  import type { Action } from '@magnifier-cases/engine'
+  import { questions, type Action } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ConfirmDialog from '../ui/ConfirmDialog.svelte'
   import NoticeBar from '../ui/NoticeBar.svelte'
@@ -82,7 +82,15 @@
   }
 
   function pickSuspect(suspectId: string) {
-    if (game.canAct) asking = { type: 'interrogate', suspectId }
+    // provisório (Etapa 9, passo 4 traz a escolha da pergunta): a primeira ainda não feita
+    const question =
+      questions.find((q) =>
+        game.view.unopened.some(
+          (u) =>
+            u.source.type === 'suspect' && u.source.id === suspectId && u.source.question === q,
+        ),
+      ) ?? 'who'
+    if (game.canAct) asking = { type: 'interrogate', suspectId, question }
     else {
       game.online?.suggest({ kind: 'suspect', id: suspectId })
       page = 'turn'

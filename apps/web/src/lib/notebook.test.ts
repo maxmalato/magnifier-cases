@@ -10,7 +10,7 @@ const viewAt = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
     ...s,
     params: difficultyOf(level),
     cards: s.cards.map((c) =>
-      c.id === 'suspect:baker-ze'
+      c.id === 'suspect:baker-ze:who'
         ? { ...c, opened: true, openedAtAction: 1, openedBySeat: 'seat-1' }
         : c,
     ),

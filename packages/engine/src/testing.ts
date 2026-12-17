@@ -30,33 +30,60 @@ export const testTheme: ThemePack = parseThemePack({
     { id: `st-${n}`, domain: 'suspect' as const, nameKey: `st.${n}` },
     { id: `pt-${n}`, domain: 'place' as const, nameKey: `pt.${n}` },
   ]),
-  templates: clueEffectKinds.flatMap((kind) => [
+  templates: [
+    // "ninguém entrou": tira os lugares de todas as rotas do mapa de visitas (v1.1)
     {
-      id: `${kind}-suspect`,
-      effectKind: kind,
+      id: 'nobody-there',
+      effectKind: 'exclude-places',
       sourceType: 'suspect',
-      textKey: `t.${kind}.s`,
+      textKey: 't.nobody-there',
       weight: 1,
+      visits: 'nobody-there',
     },
-    {
-      id: `${kind}-place`,
-      effectKind: kind,
-      sourceType: 'place',
-      textKey: `t.${kind}.p`,
-      weight: 1,
-    },
-  ]),
+    ...clueEffectKinds.flatMap((kind) => [
+      {
+        id: `${kind}-suspect`,
+        effectKind: kind,
+        sourceType: 'suspect',
+        textKey: `t.${kind}.s`,
+        weight: 1,
+        // "passei a tarde lá": os lugares estão na rota de quem diz (v1.1)
+        ...(kind === 'exclude-places' ? { visits: 'source-was-there' as const } : {}),
+      },
+      {
+        id: `${kind}-place`,
+        effectKind: kind,
+        sourceType: 'place',
+        textKey: `t.${kind}.p`,
+        weight: 1,
+      },
+    ]),
+  ],
 })
 
 import { difficultyOf } from './data.ts'
 import type { LevelId } from './schema.ts'
-import type { Cast, ClueCard, ClueEffect, GameState, Solution } from './types.ts'
+import type { Cast, ClueCard, ClueEffect, GameState, Question, Solution } from './types.ts'
 
-/** Carta fechada a partir da origem e do efeito (para montar casos de teste à mão). */
-export function card(type: 'suspect' | 'place', sourceId: string, effect: ClueEffect): ClueCard {
+/** Pergunta natural para um efeito: lugares respondem a "Onde você esteve?". */
+const questionFor = (effect: ClueEffect): Question =>
+  ['exclude-places', 'only-places', 'hideout-on-route', 'route'].includes(effect.kind)
+    ? 'where'
+    : 'who'
+
+/**
+ * Carta fechada a partir da origem e do efeito (para montar casos de teste à mão). A carta de
+ * um suspeito responde à pergunta do domínio do efeito, salvo se `question` for dada.
+ */
+export function card(
+  type: 'suspect' | 'place',
+  sourceId: string,
+  effect: ClueEffect,
+  question: Question = questionFor(effect),
+): ClueCard {
   return {
-    id: `${type}:${sourceId}`,
-    source: type === 'suspect' ? { type, id: sourceId } : { type, id: sourceId },
+    id: type === 'suspect' ? `suspect:${sourceId}:${question}` : `place:${sourceId}`,
+    source: type === 'suspect' ? { type, id: sourceId, question } : { type, id: sourceId },
     effect,
     textKey: `t.${effect.kind}`,
     slots: { source: [sourceId] },
@@ -102,9 +129,9 @@ export function makeState(
     oracle: {
       minCost: 7,
       keyCardIds: [
-        'suspect:baker-ze',
-        'suspect:miss-lucia',
-        'suspect:mail-tiao',
+        'suspect:baker-ze:who',
+        'suspect:miss-lucia:who',
+        'suspect:mail-tiao:where',
         'place:bakery',
         'place:school',
       ],

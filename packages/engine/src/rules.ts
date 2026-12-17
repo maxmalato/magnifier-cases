@@ -1,6 +1,15 @@
 // Regras como funções puras (spec, seção 5).
 import { minutesOf, type DifficultyParams } from './schema.ts'
-import type { Cast, CandidateLists, ClueCard, ClueEffect, GameState } from './types.ts'
+import type {
+  Cast,
+  CandidateLists,
+  CardId,
+  ClueCard,
+  ClueEffect,
+  FactEffect,
+  GameState,
+  LinkEffect,
+} from './types.ts'
 
 /**
  * Custo de uma carta para o solucionador e as métricas: interrogar = 1 ação; investigar um
@@ -21,18 +30,88 @@ export function applyEffect(lists: CandidateLists, effect: ClueEffect): Candidat
       return { ...lists, suspects: lists.suspects.filter((id) => effect.ids.includes(id)) }
     case 'only-places':
       return { ...lists, places: lists.places.filter((id) => effect.ids.includes(id)) }
+    // ligações e fatos sozinhos não descartam nada (o efeito do par vem de derivedEffects)
     case 'none':
     case 'lead':
+    case 'culprit-visited':
+    case 'hideout-on-route':
+    case 'visitors':
+    case 'route':
       return lists
   }
 }
 
-/** Candidatos a partir do elenco e dos efeitos de cartas (abertas, na partida). */
+export const isLink = (effect: ClueEffect): effect is LinkEffect =>
+  effect.kind === 'culprit-visited' || effect.kind === 'hideout-on-route'
+export const isFact = (effect: ClueEffect): effect is FactEffect =>
+  effect.kind === 'visitors' || effect.kind === 'route'
+
+/**
+ * O que uma ligação e um fato dizem juntos (v1.1). Cada fato é a lista completa do mapa de
+ * visitas, então:
+ * - "quem levou passou por P" + "quem passou por P" → o culpado é um deles (only-suspects);
+ * - "quem levou passou por P" + "X passou só por …" sem P → X não é o culpado;
+ * - "o bolo está por onde X passou" + "X passou só por …" → o bolo está num deles (only-places);
+ * - "o bolo está por onde X passou" + "quem passou por P" sem X → o bolo não está em P.
+ * Null quando os dois não dizem nada juntos.
+ */
+export function combinedEffect(link: LinkEffect, fact: FactEffect): ClueEffect | null {
+  if (link.kind === 'culprit-visited') {
+    if (fact.kind === 'visitors')
+      return fact.placeId === link.placeId ? { kind: 'only-suspects', ids: fact.ids } : null
+    return fact.ids.includes(link.placeId)
+      ? null
+      : { kind: 'exclude-suspects', ids: [fact.suspectId] }
+  }
+  if (fact.kind === 'route')
+    return fact.suspectId === link.suspectId ? { kind: 'only-places', ids: fact.ids } : null
+  return fact.ids.includes(link.suspectId) ? null : { kind: 'exclude-places', ids: [fact.placeId] }
+}
+
+/** Efeito de um par de cartas abertas juntas, com as duas cartas que o formam. */
+export interface DerivedEffect {
+  readonly effect: ClueEffect
+  readonly cardIds: readonly [CardId, CardId]
+}
+
+/** Todos os efeitos que as ligações e os fatos destas cartas formam juntos. */
+export function derivedEffects(
+  cards: readonly { readonly id?: CardId; readonly effect: ClueEffect }[],
+): DerivedEffect[] {
+  const out: DerivedEffect[] = []
+  for (const link of cards) {
+    if (!isLink(link.effect)) continue
+    for (const fact of cards) {
+      if (!isFact(fact.effect)) continue
+      const effect = combinedEffect(link.effect, fact.effect)
+      if (effect) out.push({ effect, cardIds: [link.id ?? '', fact.id ?? ''] })
+    }
+  }
+  return out
+}
+
+/**
+ * Pares feitos um para o outro (a ligação e o fato do mesmo lugar ou da mesma pessoa), para o
+ * aviso "Combina com a pista N". As deduções cruzadas não entram.
+ */
+export function matchingPairs(
+  cards: readonly { readonly id: CardId; readonly effect: ClueEffect }[],
+): (readonly [CardId, CardId])[] {
+  return derivedEffects(cards)
+    .filter((d) => d.effect.kind.startsWith('only'))
+    .map((d) => d.cardIds)
+}
+
+/**
+ * Candidatos a partir do elenco e dos efeitos de cartas (abertas, na partida), incluindo o que
+ * as pistas que se combinam dizem juntas.
+ */
 export function candidatesOf(
   cast: Cast,
   cards: readonly { readonly effect: ClueEffect }[],
 ): CandidateLists {
-  return cards.reduce<CandidateLists>((lists, card) => applyEffect(lists, card.effect), {
+  const effects = [...cards.map((c) => c.effect), ...derivedEffects(cards).map((d) => d.effect)]
+  return effects.reduce<CandidateLists>((lists, effect) => applyEffect(lists, effect), {
     suspects: cast.suspects,
     places: cast.places,
   })

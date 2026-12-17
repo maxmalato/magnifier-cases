@@ -75,6 +75,11 @@ export const DifficultyParamsSchema = z
     notebookMode: z.enum(['auto', 'checked', 'free']),
     /** Acusações erradas permitidas; a seguinte encerra a partida. null: sem limite. */
     maxWrongAccusations: z.int().min(0).nullable(),
+    // ---- v1.1 (Etapa 9, docs/v1.1-proposal.md) ----
+    /** Pares de pistas que se combinam por mistério (ligação + fato do mapa de visitas). */
+    pairCount: range(0),
+    /** Quantos lugares cada suspeito visitou hoje no mapa de visitas (escondido). */
+    routeSize: range(1),
     /** Tentativas do gerador antes de desistir (MysteryGenerationError). */
     maxAttempts: z.int().min(1),
   })
@@ -125,6 +130,12 @@ export const ClueTemplateSchema = z.object({
   /** Chave i18n do texto, com marcadores {suspects}, {places} e {source}. */
   textKey: z.string().min(1),
   weight: z.number().positive(),
+  /**
+   * O que o texto diz sobre o mapa de visitas (v1.1, regras de coerência): `source-was-there`
+   * ("Passei a tarde na Padaria": os lugares estão na rota de quem diz); `nobody-there` ("Hoje
+   * ninguém entrou na Padaria": ninguém tem esses lugares na rota).
+   */
+  visits: z.enum(['source-was-there', 'nobody-there']).optional(),
 })
 export type ClueTemplate = z.infer<typeof ClueTemplateSchema>
 

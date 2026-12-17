@@ -4,6 +4,7 @@
 import {
   candidatesOf,
   cardCost,
+  cardIdOf,
   type CandidateLists,
   type CardSource,
   type PublicView,
@@ -37,10 +38,7 @@ export function wrongAccusationsLeft(view: PublicView): number {
 /** A carta desta origem foi apontada por uma pista-guia já aberta? */
 export function pointedByLead(view: PublicView, source: CardSource): boolean {
   return view.opened.some(
-    (c) =>
-      c.effect.kind === 'lead' &&
-      c.effect.target.type === source.type &&
-      c.effect.target.id === source.id,
+    (c) => c.effect.kind === 'lead' && cardIdOf(c.effect.target) === cardIdOf(source),
   )
 }
 
@@ -167,7 +165,9 @@ export function expectedAfter(
       pHas * remainingAfter(view, 'only', n, c, srcIn, srcCand, traitGroup)
     )
   }
-  const pt = p.placeTargetRate
+  // a resposta de um suspeito fala do domínio da pergunta (v1.1); a carta de um lugar, de
+  // qualquer um, pela taxa do nível
+  const pt = source.type === 'suspect' ? (source.question === 'where' ? 1 : 0) : p.placeTargetRate
   return {
     suspects: pt * counts.suspects + (1 - pt) * domain('suspect'),
     places: (1 - pt) * counts.places + pt * domain('place'),

@@ -57,6 +57,16 @@ const places: readonly (readonly [string, 'm' | 'f', readonly PlaceTrait[]])[] =
   ['fair', 'f', ['food-smell', 'noisy']],
 ]
 
+/**
+ * O que o modelo diz sobre o mapa de visitas da v1.1 (regras de coerência aprovadas em
+ * 17/12/2026): "passei a tarde lá" põe o lugar na rota de quem diz; "ninguém entrou" tira o
+ * lugar de todas as rotas.
+ */
+const visits: Readonly<Record<string, 'source-was-there' | 'nobody-there'>> = {
+  'spent-afternoon-at': 'source-was-there',
+  'nobody-went-in': 'nobody-there',
+}
+
 /** Modelos de pista: [id, efeito, origem]. O texto de cada um está em texts.ts. */
 const templates: readonly (readonly [string, ClueEffectKind, 'suspect' | 'place'])[] = [
   ['with-me-afternoon', 'exclude-suspects', 'suspect'],
@@ -101,5 +111,6 @@ export const partyCake: ThemePack = parseThemePack({
     sourceType,
     textKey: `clue.${id}`,
     weight: 1,
+    ...(visits[id] ? { visits: visits[id] } : {}),
   })),
 })
