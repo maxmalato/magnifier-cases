@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effectSummary } from './text.ts'
+import { askedTitle, askParams, effectSummary, suggestionText } from './text.ts'
 
 describe('resumo do efeito da pista', () => {
   it('descarta, grupo e ruído nos dois idiomas', () => {
@@ -13,5 +13,31 @@ describe('resumo do efeito da pista', () => {
     expect(effectSummary({ kind: 'exclude-suspects', ids: ['baker-ze', 'vet-caio'] }, 'en')).toBe(
       'Rules out: Mr. Zé and Dr. Caio.',
     )
+  })
+})
+
+describe('perguntas do interrogatório (v1.1)', () => {
+  it('título da resposta nos dois idiomas', () => {
+    expect(askedTitle('miss-lucia', 'where', 'pt-BR')).toBe('Dona Lúcia, onde você esteve hoje?')
+    expect(askedTitle('miss-lucia', 'who', 'en')).toBe('Miss Lúcia, did you see anyone?')
+  })
+
+  it('a quem perguntar: "à" em português, sem preposição em inglês', () => {
+    expect(askParams('cat-cleo', 'who', 'pt-BR')).toEqual({
+      name: 'a Cleo',
+      nameTo: 'à Cleo',
+      question: 'Viu alguém?',
+    })
+    expect(askParams('cat-cleo', 'where', 'en').nameTo).toBe('Cleo')
+  })
+
+  it('sugestão do online com e sem a pergunta', () => {
+    expect(suggestionText({ kind: 'suspect', id: 'cat-cleo', question: 'where' }, 'pt-BR')).toBe(
+      'perguntar à Cleo “Onde você esteve hoje?”',
+    )
+    expect(suggestionText({ kind: 'suspect', id: 'cat-cleo', question: 'where' }, 'en')).toBe(
+      'ask Cleo “Where were you today?”',
+    )
+    expect(suggestionText({ kind: 'suspect', id: 'cat-cleo' }, 'pt-BR')).toBe('interrogar a Cleo')
   })
 })

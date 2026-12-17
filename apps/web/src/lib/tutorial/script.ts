@@ -12,6 +12,7 @@ import {
   type ClueCard,
   type DifficultyParams,
   type GameState,
+  type Question,
 } from '@magnifier-cases/engine'
 
 export const TUTORIAL_SEAT = 'seat-1'
@@ -44,6 +45,8 @@ export interface Step {
   readonly marks?: readonly string[]
   readonly guide: readonly string[]
   readonly suspect?: string
+  /** Pergunta a fazer ao suspeito (v1.1). */
+  readonly question?: Question
   readonly place?: string
 }
 
@@ -105,6 +108,7 @@ export function buildScript(state: GameState): Step[] {
   const suspects = keyCards.filter((c) => c.source.type === 'suspect').sort(bySuspectEffect)
   suspects.forEach((card, i) => {
     const suspect = card.source.id
+    const question = card.source.type === 'suspect' ? card.source.question : 'who'
     steps.push(
       {
         key: i === 0 ? 'interrogateFirst' : 'interrogate',
@@ -112,9 +116,16 @@ export function buildScript(state: GameState): Step[] {
         action: {
           type: 'interrogate',
           suspectId: suspect,
-          question: card.source.type === 'suspect' ? card.source.question : 'who',
+          question,
         },
-        guide: ['notebook-back', 'interrogate', `suspect:${suspect}`, 'confirm'],
+        guide: [
+          'notebook-back',
+          'interrogate',
+          `suspect:${suspect}`,
+          `question:${question}`,
+          'confirm',
+        ],
+        question,
         suspect,
       },
       { key: i === 0 ? 'readFirstClue' : 'readClue', kind: 'ok', guide: ['ok'] },

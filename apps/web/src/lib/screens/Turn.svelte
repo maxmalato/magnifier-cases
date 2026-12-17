@@ -9,6 +9,7 @@
   import Icon from '../ui/Icon.svelte'
   import PlaceGrid from '../ui/PlaceGrid.svelte'
   import { crossedIds } from '../notebook.ts'
+  import { askParams } from '../text.ts'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
 
   let {
@@ -71,7 +72,7 @@
     const loc = ui.locale
     hintText =
       a.type === 'interrogate'
-        ? t('hint.interrogate', { name: formatItem(a.suspectId, loc) })
+        ? t('hint.interrogate', askParams(a.suspectId, a.question, loc))
         : a.type === 'investigate'
           ? t('hint.investigate', { place: formatItem(here, loc) })
           : a.type === 'move'

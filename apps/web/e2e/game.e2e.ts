@@ -151,6 +151,7 @@ test.describe('partida em um aparelho', () => {
     await expect(page.getByRole('button', { name: /Este lugar já foi investigado/ })).toBeDisabled()
     await page.getByRole('button', { name: 'Interrogar alguém' }).click()
     await page.locator('.item:not([disabled])').first().click()
+    await page.locator('.item:not([disabled])').first().click()
     await page.getByRole('button', { name: 'Confirmar' }).click()
     await expect(page.getByText('Interrogatório')).toBeVisible()
     await page.getByRole('button', { name: 'OK' }).click()
@@ -161,10 +162,49 @@ test.describe('partida em um aparelho', () => {
     await expect(page.locator('ol.clues')).toHaveAttribute('reversed', '')
   })
 
+  test('interrogatório (v1.1): a equipe escolhe a pergunta e cada uma vale uma vez', async ({
+    page,
+  }) => {
+    await startGame(page, 'apprentice', TWO_PEOPLE)
+    const where = page.getByRole('button', { name: /^Onde você esteve hoje\?/ })
+    const who = page.getByRole('button', { name: /^Viu alguém\?/ })
+    // Ana pergunta ao primeiro suspeito onde ele esteve
+    await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+    await page.locator('.item').first().click()
+    await expect(
+      page.getByRole('heading', { name: /^O que vocês querem perguntar / }),
+    ).toBeVisible()
+    await expect(page.getByText('A resposta pode falar de onde está o bolo.')).toBeVisible()
+    await where.click()
+    await expect(page.getByRole('dialog')).toContainText('“Onde você esteve hoje?”')
+    await page.getByRole('button', { name: 'Confirmar' }).click()
+    await expect(page.getByText(/, onde você esteve hoje\?$/)).toBeVisible()
+    await page.getByRole('button', { name: 'OK' }).click()
+    // Bruno: a mesma pessoa ainda tem a outra pergunta; a feita fica com "Já perguntado"
+    await expect(page.getByRole('heading', { name: 'Vez de Bruno' })).toBeVisible()
+    await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+    await page.locator('.item').first().click()
+    await expect(where).toBeDisabled()
+    await expect(where).toContainText('Já perguntado')
+    await who.click()
+    await page.getByRole('button', { name: 'Confirmar' }).click()
+    await expect(page.getByText(/, viu alguém\?$/)).toBeVisible()
+    await page.getByRole('button', { name: 'OK' }).click()
+    // com as duas perguntas feitas, a pessoa "já falou"
+    await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+    await expect(page.locator('.item').first()).toBeDisabled()
+    await expect(page.locator('.item').first()).toContainText('já falou')
+    // o caderno mostra a pergunta de cada resposta
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await expect(page.locator('.clues .asked')).toHaveCount(2)
+  })
+
   test('o bot joga sozinho a vez dele', async ({ page }) => {
     const players: Player[] = [{ kind: 'human', name: 'Ana' }, { kind: 'bot' }]
     await startGame(page, 'apprentice', players)
     await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+    await page.locator('.item:not([disabled])').first().click()
     await page.locator('.item:not([disabled])').first().click()
     await page.getByRole('button', { name: 'Confirmar' }).click()
     await page.getByRole('button', { name: 'OK' }).click()

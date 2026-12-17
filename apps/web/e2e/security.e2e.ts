@@ -36,6 +36,7 @@ test('o jogo roda sob a CSP: um aparelho, sala online, QR code, sons e service w
   await startGame(page, 'apprentice', [{ kind: 'human', name: 'Ana' }, { kind: 'bot' }])
   await page.getByRole('button', { name: 'Interrogar alguém' }).click()
   await page.locator('.item:not([disabled])').first().click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('button', { name: 'Confirmar' }).click()
   await expect(page.getByText('O que ela mostra')).toBeVisible()
 

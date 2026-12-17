@@ -3,18 +3,20 @@
   // para a partida deste aparelho e para a online; no online, fora da própria vez, as escolhas
   // viram sugestões (opinar).
   import { formatItem } from '@magnifier-cases/content'
-  import { questions, type Action } from '@magnifier-cases/engine'
+  import type { Action, Question } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ConfirmDialog from '../ui/ConfirmDialog.svelte'
   import NoticeBar from '../ui/NoticeBar.svelte'
   import Accuse from './Accuse.svelte'
   import ChoosePlace from './ChoosePlace.svelte'
+  import ChooseQuestion from './ChooseQuestion.svelte'
   import ChooseSuspect from './ChooseSuspect.svelte'
   import ClueResult from './ClueResult.svelte'
   import Notebook from './Notebook.svelte'
   import Reveal from './Reveal.svelte'
   import Turn from './Turn.svelte'
   import WrongResult from './WrongResult.svelte'
+  import { askParams } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
 
   let {
@@ -31,7 +33,9 @@
     homeLabel?: string | undefined
   } = $props()
 
-  let page = $state<'turn' | 'suspect' | 'place' | 'notebook' | 'accuse'>('turn')
+  let page = $state<'turn' | 'suspect' | 'question' | 'place' | 'notebook' | 'accuse'>('turn')
+  /** Suspeito escolhido, à espera da pergunta (v1.1). */
+  let askingWhom = $state<string | null>(null)
   let asking = $state<Action | null>(null)
   /** Pedindo confirmação para encerrar a partida. */
   let ending = $state(false)
@@ -63,7 +67,7 @@
     const loc = ui.locale
     switch (action.type) {
       case 'interrogate':
-        return t('confirm.interrogate', { name: formatItem(action.suspectId, loc) })
+        return t('confirm.interrogate', askParams(action.suspectId, action.question, loc))
       case 'investigate':
         return t('confirm.investigate', { place: formatItem(game.view.teamAt, loc) })
       case 'move':
@@ -82,17 +86,16 @@
   }
 
   function pickSuspect(suspectId: string) {
-    // provisório (Etapa 9, passo 4 traz a escolha da pergunta): a primeira ainda não feita
-    const question =
-      questions.find((q) =>
-        game.view.unopened.some(
-          (u) =>
-            u.source.type === 'suspect' && u.source.id === suspectId && u.source.question === q,
-        ),
-      ) ?? 'who'
+    askingWhom = suspectId
+    page = 'question'
+  }
+
+  function pickQuestion(question: Question) {
+    const suspectId = askingWhom
+    if (!suspectId) return
     if (game.canAct) asking = { type: 'interrogate', suspectId, question }
     else {
-      game.online?.suggest({ kind: 'suspect', id: suspectId })
+      game.online?.suggest({ kind: 'suspect', id: suspectId, question })
       page = 'turn'
     }
   }
@@ -130,6 +133,13 @@
   <Notebook {game} onback={() => (page = 'turn')} />
 {:else if page === 'suspect'}
   <ChooseSuspect {game} onpick={pickSuspect} onback={() => (page = 'turn')} />
+{:else if page === 'question' && askingWhom}
+  <ChooseQuestion
+    {game}
+    suspectId={askingWhom}
+    onpick={pickQuestion}
+    onback={() => (page = 'suspect')}
+  />
 {:else if page === 'place'}
   <ChoosePlace {game} onpick={pickPlace} onback={() => (page = 'turn')} />
 {:else if page === 'accuse'}

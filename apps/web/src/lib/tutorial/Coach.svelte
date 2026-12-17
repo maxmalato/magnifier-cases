@@ -2,6 +2,7 @@
   // Painel do treinador: fica fixo embaixo da tela durante a partida de treino e diz o que fazer
   // em cada passo. O botão certo fica destacado na tela; o resto não vale no treino.
   import { formatItem, formatList } from '@magnifier-cases/content'
+  import { questionText } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
   import type { MessageKey } from '../../i18n.ts'
   import type { TutorialGame } from './tutorial-game.svelte.ts'
@@ -48,6 +49,7 @@
   const text = $derived(
     t(`tutorial.${step.key}` as MessageKey, {
       suspect: step.suspect ? formatItem(step.suspect, ui.locale) : '',
+      question: step.question ? questionText(step.question, ui.locale) : '',
       place: step.place ? formatItem(step.place, ui.locale) : '',
       duration: duration(game.params.actionMinutes),
       deadline: game.params.deadline,

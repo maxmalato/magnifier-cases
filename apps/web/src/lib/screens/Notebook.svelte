@@ -5,7 +5,14 @@
   // nunca depende só de cor: riscado + tarja.
   import { formatItem, nameOf, renderClue } from '@magnifier-cases/content'
   import type { GameController } from '../game/controller.ts'
-  import { isManual, notebookRows, type Domain, type NotebookRow } from '../notebook.ts'
+  import {
+    isManual,
+    notebookRows,
+    pairMatches,
+    type Domain,
+    type NotebookRow,
+  } from '../notebook.ts'
+  import { askedTitle } from '../text.ts'
   import Header from '../ui/Header.svelte'
   import TraitChips from '../ui/TraitChips.svelte'
   import { t, ui } from '../locale.svelte.ts'
@@ -13,6 +20,8 @@
   let { game, onback }: { game: GameController; onback: () => void } = $props()
   const view = $derived(game.view)
   const manual = $derived(isManual(view))
+  /** v1.1: número das pistas que combinam com cada pista aberta (só nos níveis com a ajuda). */
+  const matches = $derived(pairMatches(view))
   /** Aviso do Investigador: item que as pistas ainda não descartam. */
   let warning = $state<string | null>(null)
 
@@ -95,7 +104,17 @@
       <!-- da mais nova para a mais antiga (decisão de 16/12/2026); a numeração continua a da pista -->
       <ol class="clues" reversed>
         {#each [...view.opened].reverse() as card (card.id)}
-          <li>{renderClue(card, ui.locale)}</li>
+          <li>
+            {#if card.source.type === 'suspect'}
+              <span class="asked">
+                {askedTitle(card.source.id, card.source.question, ui.locale)}
+              </span>
+            {/if}
+            <span>{renderClue(card, ui.locale)}</span>
+            {#each matches.get(card.id) ?? [] as n (n)}
+              <span class="match">{t('notebook.pairMatch', { n })}</span>
+            {/each}
+          </li>
         {/each}
       </ol>
     {/if}
@@ -171,6 +190,17 @@
     display: list-item;
     font-weight: 700;
     font-size: 1rem;
+  }
+  .clues li > span {
+    display: block;
+  }
+  .asked {
+    font-weight: 800;
+    color: var(--card-muted);
+  }
+  .match {
+    margin-top: 2px;
+    font-style: italic;
   }
   .empty {
     margin: 8px 0 0;

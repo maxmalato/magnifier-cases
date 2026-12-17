@@ -77,16 +77,18 @@ const ptBR = {
   'action.move': 'Ir a outro lugar',
   'action.moveSub': '{duration} · escolher no mapa',
 
-  'hint.interrogate': 'Dica: interroguem {name}.',
+  'hint.interrogate': 'Dica: perguntem {nameTo} “{question}”',
   'hint.investigate': 'Dica: investiguem {place}.',
   'hint.move': 'Dica: vão {place}.',
   'hint.accuse': 'Dica: acusem {suspect} {place}.',
 
   'choose.suspectTitle': 'Quem vocês querem interrogar?',
   'choose.alreadyAsked': 'já falou',
+  'choose.questionTitle': 'O que vocês querem perguntar {nameTo}?',
+  'choose.questionAsked': 'Já perguntado',
   'choose.placeTitle': 'Para onde a equipe vai?',
 
-  'confirm.interrogate': 'Interrogar {name}?',
+  'confirm.interrogate': 'Perguntar {nameTo} “{question}”',
   'confirm.investigate': 'Investigar {place}?',
   'confirm.move': 'Ir {place}?',
   'confirm.cost': 'Isso gasta {duration} do relógio.',
@@ -97,6 +99,7 @@ const ptBR = {
   'result.interrogated': '{name} interrogou um suspeito.',
   'result.clue': 'Pista {n} · {source}',
   'result.testimony': 'Interrogatório',
+  'result.askedTitle': '{name}, {question}',
   'result.shows': 'O que ela mostra',
   'result.exclude': 'Descarta: {list}.',
   'result.only': 'É um destes: {list}.',
@@ -121,6 +124,7 @@ const ptBR = {
   'notebook.oneOf': 'um dos {n}',
   'notebook.clues': 'Pistas até agora',
   'notebook.noClues': 'Nenhuma pista ainda.',
+  'notebook.pairMatch': 'Combina com a pista {n}.',
   'notebook.back': 'Voltar ao jogo',
 
   'accuse.subtitle': '{name}, combinem com a equipe e escolham os dois.',
@@ -152,8 +156,10 @@ const ptBR = {
     'Alguém levou o bolo da festa! Descubram quem foi e onde ele está. Toda pista é verdadeira.',
   'tutorial.clock':
     'Cada ação gasta {duration} do relógio. A festa começa às {deadline}. A barra mostra as ações que restam.',
-  'tutorial.interrogateFirst': 'Vamos começar! Toquem em Interrogar alguém e escolham {suspect}.',
-  'tutorial.interrogate': 'Voltem ao jogo. Toquem em Interrogar alguém e escolham {suspect}.',
+  'tutorial.interrogateFirst':
+    'Vamos começar! Toquem em Interrogar alguém, escolham {suspect} e a pergunta “{question}”',
+  'tutorial.interrogate':
+    'Voltem ao jogo. Toquem em Interrogar alguém, escolham {suspect} e a pergunta “{question}”',
   'tutorial.readFirstClue': 'Leiam a pista juntos. Ela fala de uma característica. Toquem em OK.',
   'tutorial.readClue': 'Mais uma pista! Leiam juntos e toquem em OK.',
   'tutorial.crossFirst':
@@ -239,10 +245,11 @@ const ptBR = {
 
   'suggest.hint': 'Vez de {name}. Toquem numa opção para dar uma sugestão.',
   'suggest.title': 'Sugestões da equipe',
-  'suggest.by': '{name}: {what}',
+  'suggest.by': '{name} sugere: {what}',
   'suggest.remove': 'Tirar minha sugestão',
   'suggest.pair': 'Sugerir esta dupla',
   'suggest.suspect': 'interrogar {name}',
+  'suggest.suspectQuestion': 'perguntar {nameTo} “{question}”',
   'suggest.place': 'ir {place}',
   'suggest.pairText': 'acusar {suspect} {place}',
   'suggest.mine': 'sua sugestão',
@@ -369,16 +376,18 @@ const en: Record<MessageKey, string> = {
   'action.move': 'Go somewhere else',
   'action.moveSub': '{duration} · pick on the map',
 
-  'hint.interrogate': 'Hint: question {name}.',
+  'hint.interrogate': 'Hint: ask {nameTo} “{question}”',
   'hint.investigate': 'Hint: search {place}.',
   'hint.move': 'Hint: go {place}.',
   'hint.accuse': 'Hint: accuse {suspect} {place}.',
 
   'choose.suspectTitle': 'Who do you want to question?',
   'choose.alreadyAsked': 'already talked',
+  'choose.questionTitle': 'What do you want to ask {nameTo}?',
+  'choose.questionAsked': 'Already asked',
   'choose.placeTitle': 'Where is the team going?',
 
-  'confirm.interrogate': 'Question {name}?',
+  'confirm.interrogate': 'Ask {nameTo} “{question}”',
   'confirm.investigate': 'Search {place}?',
   'confirm.move': 'Go {place}?',
   'confirm.cost': 'This uses {duration} of the clock.',
@@ -389,6 +398,7 @@ const en: Record<MessageKey, string> = {
   'result.interrogated': '{name} questioned a suspect.',
   'result.clue': 'Clue {n} · {source}',
   'result.testimony': 'Questioning',
+  'result.askedTitle': '{name}, {question}',
   'result.shows': 'What it shows',
   'result.exclude': 'Rules out: {list}.',
   'result.only': 'It is one of these: {list}.',
@@ -413,6 +423,7 @@ const en: Record<MessageKey, string> = {
   'notebook.oneOf': 'one of {n}',
   'notebook.clues': 'Clues so far',
   'notebook.noClues': 'No clues yet.',
+  'notebook.pairMatch': 'Goes with clue {n}.',
   'notebook.back': 'Back to the game',
 
   'accuse.subtitle': '{name}, talk with the team and choose both.',
@@ -444,8 +455,10 @@ const en: Record<MessageKey, string> = {
     'Someone took the party cake! Find out who did it and where it is. Every clue is true.',
   'tutorial.clock':
     'Each action uses {duration} of the clock. The party starts at {deadline}. The bar shows the actions left.',
-  'tutorial.interrogateFirst': "Let's start! Tap Question someone and choose {suspect}.",
-  'tutorial.interrogate': 'Go back to the game. Tap Question someone and choose {suspect}.',
+  'tutorial.interrogateFirst':
+    "Let's start! Tap Question someone, choose {suspect} and the question “{question}”",
+  'tutorial.interrogate':
+    'Go back to the game. Tap Question someone, choose {suspect} and the question “{question}”',
   'tutorial.readFirstClue': 'Read the clue together. It talks about a trait. Tap OK.',
   'tutorial.readClue': 'One more clue! Read it together and tap OK.',
   'tutorial.crossFirst':
@@ -530,10 +543,11 @@ const en: Record<MessageKey, string> = {
 
   'suggest.hint': "{name}'s turn. Tap an option to make a suggestion.",
   'suggest.title': 'Team suggestions',
-  'suggest.by': '{name}: {what}',
+  'suggest.by': '{name} suggests: {what}',
   'suggest.remove': 'Remove my suggestion',
   'suggest.pair': 'Suggest this pair',
   'suggest.suspect': 'question {name}',
+  'suggest.suspectQuestion': 'ask {nameTo} “{question}”',
   'suggest.place': 'go {place}',
   'suggest.pairText': 'accuse {suspect} {place}',
   'suggest.mine': 'your suggestion',

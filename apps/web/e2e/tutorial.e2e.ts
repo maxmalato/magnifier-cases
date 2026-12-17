@@ -14,11 +14,13 @@ async function noViolations(page: Page, where: string) {
   expect((await new AxeBuilder({ page }).analyze()).violations, where).toEqual([])
 }
 
-/** Um interrogatório do roteiro: opção destacada, suspeito destacado, confirmar e OK. */
+/** Um interrogatório do roteiro: opção, suspeito e pergunta destacados, confirmar e OK. */
 async function interrogate(page: Page) {
   const back = guided(page, '.btn').filter({ hasText: 'Voltar ao jogo' })
   if ((await back.count()) > 0) await back.click()
   await guided(page, '.option').click()
+  await guided(page, '.item').click()
+  // v1.1: a pergunta destacada
   await guided(page, '.item').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
   await coach(page).getByRole('button', { name: 'OK' }).click()
@@ -94,6 +96,7 @@ test('fora do roteiro, o treino avisa e não gasta tempo', async ({ page }) => {
   await guided(page, '.option').click()
   // escolhe um suspeito que não está destacado
   await page.locator('.item:not(.guided):not([disabled])').first().click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
   await expect(coach(page).getByText('No treino, sigam o botão destacado.')).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: '12:30' })).toBeVisible()
@@ -106,6 +109,7 @@ test('abrir o treino no meio de uma partida e sair volta para ela', async ({ pag
     { kind: 'human', name: 'Bruno' },
   ])
   await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('button', { name: 'Confirmar' }).click()
   await page.getByRole('button', { name: 'OK' }).click()
@@ -130,6 +134,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await coach(page).getByRole('button', { name: 'Continuar' }).click()
     await guided(page, '.option').click()
     await noViolations(page, 'treino: escolher suspeito')
+    await guided(page, '.item').click()
+    await noViolations(page, 'treino: escolher pergunta')
+    await expectTargets(page, 'treino: escolher pergunta')
     await guided(page, '.item').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
     await noViolations(page, 'treino: pista')

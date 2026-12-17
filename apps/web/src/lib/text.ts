@@ -1,11 +1,44 @@
 // Textos montados a partir da visão pública (nomes vêm do conteúdo, frases da interface).
-import { formatItem, formatList, type Locale } from '@magnifier-cases/content'
-import type { ClueEffect, LevelId, Phase } from '@magnifier-cases/engine'
+import { formatItem, formatList, nameOf, themeText, type Locale } from '@magnifier-cases/content'
+import type { ClueEffect, LevelId, Phase, Question } from '@magnifier-cases/engine'
 import type { SuggestionTarget } from '@magnifier-cases/protocol'
 import { t, type MessageKey } from '../i18n.ts'
 
 /** Chave i18n do nome do nível. */
 export const levelKey = (id: LevelId): MessageKey => `level.${id}`
+
+/** A pergunta do interrogatório, dita pelo tema ("Onde você esteve hoje?"). */
+export const questionText = (question: Question, locale: Locale): string =>
+  themeText(`theme.question.${question}`, locale)
+
+/** A dica da pergunta ("A resposta pode falar de onde está o bolo."). */
+export const questionHint = (question: Question, locale: Locale): string =>
+  themeText(`theme.question.${question}Hint`, locale)
+
+/**
+ * Parâmetros para frases com suspeito e pergunta: {name} ("a Bia", "Bia" em inglês), {nameTo}
+ * ("à Bia"; em inglês, igual a {name}) e {question}.
+ */
+export function askParams(
+  suspectId: string,
+  question: Question,
+  locale: Locale,
+): { name: string; nameTo: string; question: string } {
+  return {
+    name: formatItem(suspectId, locale),
+    nameTo: formatItem(suspectId, locale, locale === 'pt-BR' ? 'to' : 'def'),
+    question: questionText(question, locale),
+  }
+}
+
+/** Título de uma resposta: "Bia, onde você esteve hoje?". */
+export function askedTitle(suspectId: string, question: Question, locale: Locale): string {
+  const text = questionText(question, locale)
+  return t(locale, 'result.askedTitle', {
+    name: nameOf(suspectId, locale),
+    question: text.charAt(0).toLocaleLowerCase(locale) + text.slice(1),
+  })
+}
 
 /** "O que ela mostra": o efeito da pista dito de forma simples. */
 export function effectSummary(effect: ClueEffect, locale: Locale): string {
@@ -50,7 +83,9 @@ export function suggestionText(target: SuggestionTarget, locale: Locale): string
       return t(locale, key[target.option], { place: '' }).trim()
     }
     case 'suspect':
-      return t(locale, 'suggest.suspect', { name: formatItem(target.id, locale) })
+      return target.question
+        ? t(locale, 'suggest.suspectQuestion', askParams(target.id, target.question, locale))
+        : t(locale, 'suggest.suspect', { name: formatItem(target.id, locale) })
     case 'place':
       return t(locale, 'suggest.place', { place: formatItem(target.id, locale, 'to') })
     case 'pair':

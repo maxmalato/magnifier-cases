@@ -15,7 +15,7 @@
   import { crossedIds, isManual, notebookRows, type NotebookRow } from '../notebook.ts'
   import SoundToggle from '../ui/SoundToggle.svelte'
   import { roomLink } from '../online/link.ts'
-  import { endTitleKey, suggestionText } from '../text.ts'
+  import { askedTitle, endTitleKey, suggestionText } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
   import { appName } from '@magnifier-cases/content'
 
@@ -188,6 +188,11 @@
                     name: nameOfSeat(latest.openedBySeat),
                   })}
                 </span>
+                {#if latest.source.type === 'suspect'}
+                  <p class="asked">
+                    {askedTitle(latest.source.id, latest.source.question, ui.locale)}
+                  </p>
+                {/if}
                 <p class="clue">{renderClue(latest, ui.locale)}</p>
               </div>
             {/key}
@@ -332,6 +337,12 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .latest .asked {
+    margin: 8px 0 0;
+    color: var(--card-muted);
+    font-weight: 800;
+    font-size: 1.25em;
   }
   .latest .clue {
     margin: 8px 0 0;

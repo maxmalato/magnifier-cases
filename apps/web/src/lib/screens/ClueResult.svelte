@@ -6,7 +6,7 @@
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Avatar from '../ui/Avatar.svelte'
   import Header from '../ui/Header.svelte'
-  import { effectSummary } from '../text.ts'
+  import { askedTitle, effectSummary } from '../text.ts'
   import { isManual } from '../notebook.ts'
   import { t, ui } from '../locale.svelte.ts'
 
@@ -59,6 +59,9 @@
         <div>
           <span class="label">{t('result.testimony')}</span>
           <h1>{titleOf(card.source.id, ui.locale)}</h1>
+          {#if card.source.type === 'suspect'}
+            <p class="asked">{askedTitle(card.source.id, card.source.question, ui.locale)}</p>
+          {/if}
         </div>
       </div>
     {/if}
@@ -142,6 +145,11 @@
   }
   .speaker h1 {
     font-size: 1.5rem;
+  }
+  .asked {
+    margin: 2px 0 0;
+    font-weight: 800;
+    color: var(--text-soft);
   }
   .clue {
     display: flex;

@@ -59,10 +59,11 @@ test('mesa e dois celulares jogam até o fim', async ({ browser }) => {
 
   // Bruno sugere; a mesa mostra a sugestão
   await bruno.getByRole('button', { name: /Ir a outro lugar/ }).click()
-  await expect(tv.getByText('Bruno: Ir a outro lugar')).toBeVisible()
+  await expect(tv.getByText('Bruno sugere: Ir a outro lugar')).toBeVisible()
 
   // Ana interroga; a mesa mostra a pista mais recente e o caderno compacto
   await ana.getByRole('button', { name: 'Interrogar alguém' }).click()
+  await ana.locator('.item:not([disabled])').first().click()
   await ana.locator('.item:not([disabled])').first().click()
   await ana.getByRole('button', { name: 'Confirmar' }).click()
   await expect(tv.getByText(/Pista 1 · .* · achada por Ana/i)).toBeVisible()

@@ -29,6 +29,7 @@ async function joinRoom(browser: Browser, code: string, name: string) {
 async function interrogate(page: Page) {
   await page.getByRole('button', { name: 'Interrogar alguém' }).click()
   await page.locator('.item:not([disabled])').first().click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('button', { name: 'Confirmar' }).click()
   await page.getByRole('button', { name: 'OK' }).click()
 }
@@ -47,10 +48,18 @@ test('criar, entrar, opinar e jogar até o fim', async ({ page: ana, browser }) 
     bruno.getByText('Vez de Ana. Toquem numa opção para dar uma sugestão.'),
   ).toBeVisible()
   await bruno.getByRole('button', { name: /Ir a outro lugar/ }).click()
-  await expect(ana.getByText('Bruno: Ir a outro lugar')).toBeVisible()
+  await expect(ana.getByText('Bruno sugere: Ir a outro lugar')).toBeVisible()
+  // v1.1: a sugestão de interrogatório leva a pergunta
+  await bruno.getByRole('button', { name: 'Interrogar alguém' }).click()
+  await bruno.locator('.item:not([disabled])').first().click()
+  await bruno.getByRole('button', { name: /^Onde você esteve hoje\?/ }).click()
+  await expect(
+    ana.getByText(/^Bruno sugere: perguntar .+ “Onde você esteve hoje\?”$/),
+  ).toBeVisible()
 
   // Ana joga; os dois veem a pista; a sugestão some e a vez passa
   await ana.getByRole('button', { name: 'Interrogar alguém' }).click()
+  await ana.locator('.item:not([disabled])').first().click()
   await ana.locator('.item:not([disabled])').first().click()
   await ana.getByRole('button', { name: 'Confirmar' }).click()
   await expect(ana.getByText('O que ela mostra')).toBeVisible()
@@ -58,7 +67,7 @@ test('criar, entrar, opinar e jogar até o fim', async ({ page: ana, browser }) 
   await ana.getByRole('button', { name: 'OK' }).click()
   await bruno.getByRole('button', { name: 'OK' }).click()
   await expect(bruno.getByRole('heading', { name: 'Vez de Bruno' })).toBeVisible()
-  await expect(ana.getByText('Bruno: Ir a outro lugar')).toHaveCount(0)
+  await expect(ana.getByText('Bruno sugere: Ir a outro lugar')).toHaveCount(0)
 
   // joga até o fim: quem tem a vez acusa uma dupla diferente até vencer ou o tempo acabar
   const end = /Mistério resolvido|Tempo esgotado/
@@ -127,6 +136,7 @@ test('opinar tem limite visível: a contagem cai e, no fim, os botões ficam blo
     if (i % 2 === 0) await bruno.getByRole('button', { name: option }).click()
     else {
       await bruno.getByRole('button', { name: option }).click()
+      await bruno.locator('.item:not([disabled])').first().click()
       await bruno.locator('.item:not([disabled])').first().click()
     }
     const left = limit - i - 1
