@@ -117,6 +117,8 @@ try {
       }),
     )
     await page.locator('.item:not([disabled])').first().click()
+    // v1.1: depois do suspeito, a pergunta
+    await page.locator('.item:not([disabled])').first().click()
     results.confirm.push(
       await timed(async () => {
         await page.getByRole('button', { name: 'Confirmar' }).click()
