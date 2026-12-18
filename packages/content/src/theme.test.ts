@@ -167,3 +167,44 @@ describe('tema party-cake', () => {
     }
   })
 })
+
+describe('textos da v1.3 (docs/v1.3-proposal.md)', () => {
+  const marks = (text: string | undefined) =>
+    [...(text ?? '').matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
+
+  it('cada característica tem uma evidência, nos dois idiomas', () => {
+    for (const locale of locales)
+      for (const trait of partyCake.traits)
+        expect(themeTexts[locale][`evidence.${trait.id}`], `${trait.id} ${locale}`).toBeTruthy()
+  })
+
+  it('cada suspeito tem um motivo, que só cita o próprio culpado', () => {
+    for (const locale of locales)
+      for (const suspect of partyCake.suspects)
+        expect(
+          marks(themeTexts[locale][`motive.${suspect.id}`]),
+          `${suspect.id} ${locale}`,
+        ).toEqual(['culprit'])
+  })
+
+  it('o esconderijo tem uma frase por característica de lugar, e as frases têm os marcadores certos', () => {
+    const expected: Record<string, string[]> = {
+      'story.route': ['culprit', 'places'],
+      'story.hideout': ['culprit', 'hideout'],
+      'story.found': ['evidence'],
+      'story.missed': ['source'],
+      'story.end.won': ['time'],
+      'story.end.timeout': ['culprit'],
+      'story.end.exhausted': ['culprit'],
+      'story.end.ended': [],
+      ...Object.fromEntries(
+        partyCake.traits
+          .filter((t) => t.domain === 'place')
+          .map((t) => [`story.hideout.${t.id}`, ['culprit', 'hideout']]),
+      ),
+    }
+    for (const locale of locales)
+      for (const [key, slots] of Object.entries(expected))
+        expect(marks(themeTexts[locale][key]), `${key} ${locale}`).toEqual(slots)
+  })
+})

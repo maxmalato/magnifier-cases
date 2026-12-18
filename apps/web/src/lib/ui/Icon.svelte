@@ -42,6 +42,10 @@
       'M9.5 6.5a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M9.5 17.5a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M4.0 12a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M15.0 12a2.5 2.5 0 1 0 5.0 0a2.5 2.5 0 1 0 -5.0 0M10.5 12a1.5 1.5 0 1 0 3.0 0a1.5 1.5 0 1 0 -3.0 0',
     'symbol-balloon':
       'M12 3c3 0 5.5 2.7 5.5 6.2S15 16 12 16s-5.5-3.3-5.5-6.8S9 3 12 3zM11 16h2l-1 1.5zM12 17.5c0 1.5-1.5 2-1 3.5',
+    // v1.3: maleta de evidências, selo "Caso provado" e desafio do dia
+    case: 'M4 8h16v11H4zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h7M13 13h7M11 12h2v3h-2z',
+    seal: 'M12 3a6 6 0 1 0 0 12a6 6 0 0 0 0-12zM9.5 9l1.8 1.8 3.2-3.3M8.5 14.2L7 21l5-2.5 5 2.5-1.5-6.8',
+    calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M10 14h4v3h-4z',
   } as const
 
   let { name, size = 24 }: { name: keyof typeof paths; size?: number } = $props()
