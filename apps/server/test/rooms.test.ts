@@ -266,6 +266,8 @@ describe('vazamento', () => {
       expect(text).not.toMatch(/tokenHash/)
       // enigmas (v1.2): a resposta nunca sai, nem com o enigma aberto na tela
       expect(text).not.toMatch(/"answer"/)
+      // história e prova (v1.3): só na revelação, depois do fim
+      expect(text).not.toMatch(/"story"|"culpritRoute"|"hideoutTrait"|"proved"|"proof"/)
     }
     // as cartas fechadas aparecem só pela origem e, nos lugares com enigma, pelo tipo dele
     // (decisão de 18/12/2026); nunca com texto, efeito ou o desenho do enigma

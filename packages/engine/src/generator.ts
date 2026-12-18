@@ -16,6 +16,7 @@ import { eliminationMask, solve } from './solver.ts'
 import {
   questions,
   type Cast,
+  type CardId,
   type CardSource,
   type ClueCard,
   type ClueEffect,
@@ -24,6 +25,7 @@ import {
   type Oracle,
   type PlaceId,
   type Solution,
+  type StoryOracle,
   type SuspectId,
   type TraitClue,
 } from './types.ts'
@@ -601,15 +603,42 @@ export function generateMysteryWithStats(
       continue
     // sem pista-chave não há para onde apontar (não acontece com a folga dos níveis)
     if (result.keyCardIds.length === 0) continue
+    const final = resolveLeads(rng, theme, cast, cards, result.keyCardIds, visits)
     const oracle: Oracle = {
       minCost: result.minCost,
       keyCardIds: result.keyCardIds,
       slack: params.actionsTotal - result.minCost,
+      story: storyOracle(theme, solution, final, result.keyCardIds, visits),
     }
-    const final = resolveLeads(rng, theme, cast, cards, result.keyCardIds, visits)
     return { mystery: { cast, solution, cards: final, oracle }, attempts: attempt }
   }
   throw new MysteryGenerationError(params.id, params.maxAttempts)
+}
+
+/**
+ * Fatos da história (v1.3), sem gastar o sorteio (as sementes antigas geram o mesmo mistério):
+ * a rota do culpado e uma característica do esconderijo. Prefere a característica de uma pista
+ * que bastava ("Achei grama…"), para a história bater com as pistas; senão, a primeira da ficha.
+ */
+function storyOracle(
+  theme: ThemePack,
+  solution: Solution,
+  cards: readonly ClueCard[],
+  keyCardIds: readonly CardId[],
+  visits: Visits,
+): StoryOracle {
+  const hideoutTraits = theme.places.find((p) => p.id === solution.hideoutId)?.traits ?? []
+  const fromKey = cards.find(
+    (c) =>
+      keyCardIds.includes(c.id) &&
+      c.trait?.polarity === 'has' &&
+      c.effect.kind === 'only-places' &&
+      hideoutTraits.includes(c.trait.id),
+  )?.trait?.id
+  return {
+    culpritRoute: routeOf(visits, solution.culpritId),
+    hideoutTrait: fromKey ?? hideoutTraits[0] ?? null,
+  }
 }
 
 /** Gera um mistério provado resolvível com a folga do nível. Mesma semente, mesmo mistério. */
