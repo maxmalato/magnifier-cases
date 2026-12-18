@@ -20,6 +20,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
+| 10 – v1.2: enigmas | Proposta em revisão pelo dono (18/12/2026) | `v1.2` |
 
 ## Etapa 0 – Fundação
 
@@ -170,6 +171,16 @@ Andamento:
 - **Passo 3 (bots e calibração):** feito. Os bots escolhem a pergunta, ligam os pares e procuram a outra metade de um par começado; o casual às vezes não liga as pistas. Critério: ficar perto da v1.0. Só o ruído da Lenda mudou (10% → 15%). Taxa de vitória com 10.000 mistérios (ideal / casual): Aprendiz 99,3% / 97,5%, Investigador 91,4% / 86,7%, Perito 87,5% / 81,1%, Lenda 61,0% / 48,9%. Relatório: `docs/simulation/2026-12-17-v1-1.md`.
 - **Passo 4 (interface):** feito. Tela da pergunta depois do suspeito (as duas perguntas com a dica de cada uma; a feita fica com "Já perguntado"); confirmação, dica de jogada e "Como jogar" com a pergunta; sugestão do online com a pergunta ("Bruno sugere: perguntar à Bia “Onde você esteve hoje?”"; o protocolo aceita `question` na sugestão de suspeito); a pista, o caderno e a mesa mostram a pergunta ("Bia, onde você esteve hoje?"); "Combina com a pista N" no caderno do Aprendiz e do Investigador (`pairHints` nos dados). E2E e axe-core cobrem a tela nova nos temas claro e escuro.
 - **Passo 5 (Como jogar e fechamento):** feito. O treino ganhou dois passos (18 no total): um explica as duas perguntas antes do primeiro interrogatório, e outro volta à Dona Lúcia para a outra pergunta, mostrando "Já perguntado". E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (`docs/quality-checklist.md`). Simulação reduzida da CI dentro das metas do bot ideal (o casual segue só como aviso).
+
+**Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+## Etapa 10 – v1.2: enigmas
+
+Proposta em `docs/v1.2-proposal.md`, em revisão pelo dono desde 18/12/2026.
+
+- Bilhete rasgado (montar os pedaços pela borda e pelas palavras) e cadeado de símbolos (completar sequências), gerados pela semente, só em lugares.
+- Errar não gasta tempo; "Pular enigma" gasta 1 ação (inicial) e mostra a pista. Quem recebeu resolve; os outros sugerem.
+- Solucionador com o pior caso (pular), nova calibração, interface, "Como jogar" e testes.
 
 **Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
