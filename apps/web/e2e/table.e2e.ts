@@ -132,3 +132,56 @@ test('em celular a mesa não aparece e o endereço da mesa mostra um aviso', asy
   await expect(wide.getByRole('button', { name: 'Abrir a mesa (tela grande)' })).toHaveCount(0)
   await Promise.all([context.close(), landscape.close()])
 })
+
+test('enigma (v1.2): a mesa mostra o enigma e o outro celular sugere a resposta', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000)
+  const tvContext = await browser.newContext(TV)
+  const tv = await tvContext.newPage()
+  await tv.goto('/')
+  await tv.getByRole('button', { name: 'Abrir a mesa (tela grande)' }).click()
+  const code = (await tv.locator('.code').innerText()).replace('·', '')
+  const { page: ana, context: anaContext } = await phone(browser, code, 'Ana')
+  const { page: bruno, context: brunoContext } = await phone(browser, code, 'Bruno')
+  await expect(tv.locator('.players .chip', { hasText: 'Bruno' })).toBeVisible()
+  await ana.getByRole('button', { name: 'Começar a partida' }).click()
+
+  // o enigma aparece no mapa desde o começo; Ana leva a equipe até ele
+  await expect(tv.getByText('Caixa ou bilhete no mapa', { exact: false })).toBeVisible()
+  await ana.getByRole('button', { name: /: (caixa trancada|bilhete rasgado)$/ }).click()
+  await ana.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(bruno.getByRole('heading', { name: 'Vez de Bruno' })).toBeVisible()
+  await bruno.getByRole('button', { name: /^Investigar / }).click()
+  await expect(bruno.getByRole('dialog')).toContainText(/Lá tem (uma caixa|um bilhete)/)
+  await bruno.getByRole('button', { name: 'Confirmar' }).click()
+
+  await expect(tv.getByText('Bruno está resolvendo um enigma no celular.')).toBeVisible()
+  await expect(ana.getByText('Bruno está resolvendo um enigma. Toquem para sugerir.')).toBeVisible()
+  await noViolations(tv, 'enigma na mesa')
+  await noViolations(ana, 'enigma no celular de quem sugere')
+  await expectTargets(ana, 'enigma no celular de quem sugere')
+
+  // Ana monta uma resposta qualquer e sugere; Bruno e a mesa veem a sugestão
+  const isNote = (await ana.getByRole('heading', { name: 'Um bilhete rasgado!' }).count()) > 0
+  if (isNote) {
+    const pieces = ana.getByRole('button', { name: /^Pedaço [A-D]:/ })
+    const count = await pieces.count()
+    for (let i = 0; i < count; i++) await pieces.nth(i).click()
+  } else {
+    const wheels = ana.getByRole('group', { name: /^Roda \d$/ })
+    const count = await wheels.count()
+    for (let i = 0; i < count; i++) await wheels.nth(i).getByRole('button').first().click()
+  }
+  await ana.getByRole('button', { name: 'Sugerir esta resposta' }).click()
+  await expect(bruno.getByText(/^Ana sugere: /)).toBeVisible()
+  await expect(tv.getByText(/^Ana sugere: /)).toBeVisible()
+
+  // Bruno pula: a pista abre para todos e a vez passa
+  await bruno.getByRole('button', { name: /^Pular enigma/ }).click()
+  await bruno.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(bruno.getByText('Bruno pulou o enigma.')).toBeVisible()
+  await expect(ana.getByText('Bruno pulou o enigma.')).toBeVisible()
+  await expect(tv.getByText(/Pista 1 · .* · achada por Bruno/i)).toBeVisible()
+  await Promise.all([tvContext.close(), anaContext.close(), brunoContext.close()])
+})

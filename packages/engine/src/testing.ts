@@ -159,8 +159,8 @@ export function deepFreeze<T>(value: T): T {
 }
 
 /**
- * Dados do nível com enigmas ligados (v1.2): os dados ainda trazem 0 enigmas até a interface
- * existir; os testes ligam aqui. Sem `count`, usa a contagem inicial da proposta.
+ * Dados do nível com a contagem de enigmas pedida (v1.2). Sem `count`, usa a contagem inicial da
+ * proposta (a mesma de difficulties.json desde o passo 4).
  */
 export function withEnigmas(
   level: LevelId,

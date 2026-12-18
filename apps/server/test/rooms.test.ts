@@ -264,9 +264,15 @@ describe('vazamento', () => {
       expect(text).not.toMatch(/"solution"|"seed"|"oracle"|"culpritId"|"hideoutId"|"keyCardIds"/)
       expect(text).not.toContain(String(secret.seed))
       expect(text).not.toMatch(/tokenHash/)
+      // enigmas (v1.2): a resposta nunca sai, nem com o enigma aberto na tela
+      expect(text).not.toMatch(/"answer"/)
     }
-    // as cartas fechadas aparecem só pela origem (sem texto nem efeito)
+    // as cartas fechadas aparecem só pela origem e, nos lugares com enigma, pelo tipo dele
+    // (decisão de 18/12/2026); nunca com texto, efeito ou o desenho do enigma
     const last = await ana.room()
-    for (const closed of last.game?.unopened ?? []) expect(Object.keys(closed)).toEqual(['source'])
+    for (const closed of last.game?.unopened ?? []) {
+      expect(Object.keys(closed).filter((k) => k !== 'enigma')).toEqual(['source'])
+      if (closed.enigma) expect(['note', 'lock']).toContain(closed.enigma)
+    }
   })
 })

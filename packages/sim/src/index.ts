@@ -5,7 +5,6 @@
 export const FULL_RUN_SIZE = 10_000
 
 export { checkTargets, type CheckIssue } from './check.ts'
-export { enigmaTrial, enigmaTrialParams, EnigmaTrialSchema } from './enigma-trial.ts'
 export { playGame, type EndCause, type GameOutcome } from './play.ts'
 export { toJson, toMarkdown, type ReportMeta } from './report.ts'
 export {

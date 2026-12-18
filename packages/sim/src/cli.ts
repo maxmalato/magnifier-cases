@@ -6,14 +6,12 @@
 //   --out caminho   grava caminho.md e caminho.json (ex.: docs/simulation/2026-11-25-baseline)
 //   --label texto   título do relatório
 //   --check         sai com erro se algum nível ficar fora da meta (usado na CI)
-//   --enigmas       liga a contagem de enigmas do ensaio (data/enigma-trial.json, v1.2)
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { botSkills, type BotSkill } from '@magnifier-cases/bots'
 import { partyCake } from '@magnifier-cases/content'
 import { ENGINE_ID, levelIds, type LevelId } from '@magnifier-cases/engine'
 import { checkTargets } from './check.ts'
-import { enigmaTrialParams } from './enigma-trial.ts'
 import { FULL_RUN_SIZE } from './index.ts'
 import { toJson, toMarkdown } from './report.ts'
 import { simulate } from './runner.ts'
@@ -27,7 +25,6 @@ const { values } = parseArgs({
     out: { type: 'string' },
     label: { type: 'string' },
     check: { type: 'boolean', default: false },
-    enigmas: { type: 'boolean', default: false },
   },
 })
 
@@ -55,7 +52,6 @@ const results = simulate({
   skills,
   runs,
   baseSeed,
-  ...(values.enigmas ? { paramsOf: enigmaTrialParams } : {}),
   now: () => performance.now(),
 })
 const issues = checkTargets(results)

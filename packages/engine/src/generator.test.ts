@@ -43,7 +43,8 @@ describe('gerador de mistérios', () => {
         expect(m.cards).toHaveLength(2 * p.suspectCount + p.placeCount)
         expect(new Set(m.cards.map((c) => c.id)).size).toBe(m.cards.length)
         for (const c of m.cards) expect(c.id).toBe(cardIdOf(c.source))
-        const result = solve(m.cards, m.cast)
+        // enigmas (v1.2): o solucionador conta o pior caso (pular)
+        const result = solve(m.cards, m.cast, Number.POSITIVE_INFINITY, p.enigmaSkipCost)
         expect(result.unique).toBe(true)
         expect(result.solution).toEqual(m.solution)
         expect(result.minCost).toBe(m.oracle.minCost)
@@ -314,10 +315,11 @@ describe('gerador de mistérios', () => {
 })
 
 describe('enigmas no gerador (v1.2)', () => {
-  it('sem enigmas nos dados, nenhuma carta tem enigma', () => {
+  it('os níveis ligam os enigmas na contagem aprovada (inicial); com 0, nenhuma carta tem', () => {
     for (const p of difficulties) {
-      expect(p.enigmaCount).toEqual({ min: 0, max: 0 })
-      expect(generateMystery(p, testTheme, 1).cards.some((c) => c.enigma)).toBe(false)
+      expect(p.enigmaCount).toEqual(withEnigmas(p.id).enigmaCount)
+      const off = { ...p, enigmaCount: { min: 0, max: 0 } }
+      expect(generateMystery(off, testTheme, 1).cards.some((c) => c.enigma)).toBe(false)
     }
   })
 
