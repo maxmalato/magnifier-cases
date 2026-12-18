@@ -18,8 +18,21 @@ const traitClueKeys = [
     ]),
   ),
   'clue.lead-place',
-  'clue.lead-suspect',
 ]
+
+/** Textos da v1.1 (docs/v1.1-proposal.md), com os marcadores de cada um (chaves do motor). */
+const v11ClueKeys: Readonly<Record<string, readonly string[]>> = {
+  'clue.lead-suspect.who': ['suspects'],
+  'clue.lead-suspect.where': ['suspects'],
+  'clue.link.culprit-visited.witness': ['places'],
+  'clue.link.culprit-visited.note': ['places'],
+  'clue.fact.visitors.guestbook': ['places', 'suspects'],
+  'clue.fact.visitors.poster': ['places', 'suspects'],
+  'clue.link.hideout-on-route.witness': ['suspects'],
+  'clue.link.hideout-on-route.note': ['suspects'],
+  'clue.fact.route.own': ['places'],
+  'clue.fact.route.note': ['places', 'suspects'],
+}
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
 
@@ -68,7 +81,11 @@ describe('tema party-cake', () => {
     // nenhum texto sobrando sem modelo
     for (const locale of locales)
       expect(Object.keys(clueTexts[locale]).sort()).toEqual(
-        [...partyCake.templates.map((t) => t.textKey), ...traitClueKeys].sort(),
+        [
+          ...partyCake.templates.map((t) => t.textKey),
+          ...traitClueKeys,
+          ...Object.keys(v11ClueKeys),
+        ].sort(),
       )
   })
 
@@ -86,9 +103,25 @@ describe('tema party-cake', () => {
       }
       // pistas-guia citam só o alvo
       expect(placeholders(clueTexts[locale]['clue.lead-place']?.other ?? '')).toEqual(['places'])
-      expect(placeholders(clueTexts[locale]['clue.lead-suspect']?.other ?? '')).toEqual([
-        'suspects',
-      ])
+      for (const q of ['who', 'where'])
+        expect(placeholders(clueTexts[locale][`clue.lead-suspect.${q}`]?.other ?? '')).toEqual([
+          'suspects',
+        ])
+    }
+  })
+
+  it('v1.1: pistas que se combinam e perguntas têm texto nos dois idiomas, com os marcadores certos', () => {
+    for (const locale of locales) {
+      for (const [key, slots] of Object.entries(v11ClueKeys)) {
+        const text = clueTexts[locale][key]
+        expect(text, `${key} ${locale}`).toBeDefined()
+        // uma frase só para qualquer tamanho de lista: a ligação cita um item, o fato uma lista
+        expect(text?.one, key).toBeUndefined()
+        expect(placeholders(text?.other ?? ''), `${key} ${locale}`).toEqual(slots)
+      }
+      for (const q of ['who', 'where'])
+        for (const key of [`theme.question.${q}`, `theme.question.${q}Hint`])
+          expect(themeTexts[locale][key], `${key} ${locale}`).toBeDefined()
     }
   })
 

@@ -14,11 +14,13 @@ async function noViolations(page: Page, where: string) {
   expect((await new AxeBuilder({ page }).analyze()).violations, where).toEqual([])
 }
 
-/** Um interrogatório do roteiro: opção destacada, suspeito destacado, confirmar e OK. */
+/** Um interrogatório do roteiro: opção, suspeito e pergunta destacados, confirmar e OK. */
 async function interrogate(page: Page) {
   const back = guided(page, '.btn').filter({ hasText: 'Voltar ao jogo' })
   if ((await back.count()) > 0) await back.click()
   await guided(page, '.option').click()
+  await guided(page, '.item').click()
+  // v1.1: a pergunta destacada
   await guided(page, '.item').click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
   await coach(page).getByRole('button', { name: 'OK' }).click()
@@ -35,7 +37,7 @@ async function crossOut(page: Page) {
 test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Como jogar' }).click()
-  await expect(coach(page).getByText('Passo 1 de 17')).toBeVisible()
+  await expect(coach(page).getByText('Passo 1 de 18')).toBeVisible()
   await expect(coach(page).getByText('Toda pista é verdadeira.', { exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Vez de Detetive' })).toBeVisible()
   // durante o treino, o botão "Como jogar" some e não há "Encerrar partida"
@@ -44,6 +46,11 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
   await coach(page).getByRole('button', { name: 'Continuar' }).click()
   await expect(
     coach(page).getByText('Cada ação gasta 30 min do relógio.', { exact: false }),
+  ).toBeVisible()
+  await coach(page).getByRole('button', { name: 'Continuar' }).click()
+  // v1.1: o painel explica as duas perguntas
+  await expect(
+    coach(page).getByText('Ao interrogar, vocês escolhem a pergunta.', { exact: false }),
   ).toBeVisible()
   await coach(page).getByRole('button', { name: 'Continuar' }).click()
 
@@ -56,7 +63,15 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
   await expect(page.getByText('Chapéu ou boné').first()).toBeVisible()
   await interrogate(page)
   await crossOut(page)
-  await interrogate(page)
+  // volta a quem já respondeu: a pergunta feita fica com "Já perguntado"
+  await expect(coach(page).getByText('de novo', { exact: false })).toBeVisible()
+  await guided(page, '.btn').filter({ hasText: 'Voltar ao jogo' }).click()
+  await guided(page, '.option').click()
+  await guided(page, '.item').click()
+  await expect(page.locator('.item[disabled]')).toContainText('Já perguntado')
+  await guided(page, '.item').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
+  await coach(page).getByRole('button', { name: 'OK' }).click()
   await crossOut(page)
 
   // ir ao lugar da pista e investigar
@@ -81,7 +96,7 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
     .click()
 
   await expect(page.locator('main').getByText('Mistério resolvido', { exact: true })).toBeVisible()
-  await expect(coach(page).getByText('Passo 17 de 17')).toBeVisible()
+  await expect(coach(page).getByText('Passo 18 de 18')).toBeVisible()
   await coach(page).getByRole('button', { name: 'Sair do treino' }).click()
   await expect(page.getByRole('button', { name: 'Jogar neste aparelho' })).toBeVisible()
 })
@@ -91,9 +106,11 @@ test('fora do roteiro, o treino avisa e não gasta tempo', async ({ page }) => {
   await page.getByRole('button', { name: 'Como jogar' }).click()
   await coach(page).getByRole('button', { name: 'Continuar' }).click()
   await coach(page).getByRole('button', { name: 'Continuar' }).click()
+  await coach(page).getByRole('button', { name: 'Continuar' }).click()
   await guided(page, '.option').click()
   // escolhe um suspeito que não está destacado
   await page.locator('.item:not(.guided):not([disabled])').first().click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
   await expect(coach(page).getByText('No treino, sigam o botão destacado.')).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: '12:30' })).toBeVisible()
@@ -106,6 +123,7 @@ test('abrir o treino no meio de uma partida e sair volta para ela', async ({ pag
     { kind: 'human', name: 'Bruno' },
   ])
   await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+  await page.locator('.item:not([disabled])').first().click()
   await page.locator('.item:not([disabled])').first().click()
   await page.getByRole('button', { name: 'Confirmar' }).click()
   await page.getByRole('button', { name: 'OK' }).click()
@@ -128,8 +146,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expectTargets(page, 'treino: começo')
     await coach(page).getByRole('button', { name: 'Continuar' }).click()
     await coach(page).getByRole('button', { name: 'Continuar' }).click()
+    await coach(page).getByRole('button', { name: 'Continuar' }).click()
     await guided(page, '.option').click()
     await noViolations(page, 'treino: escolher suspeito')
+    await guided(page, '.item').click()
+    await noViolations(page, 'treino: escolher pergunta')
+    await expectTargets(page, 'treino: escolher pergunta')
     await guided(page, '.item').click()
     await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
     await noViolations(page, 'treino: pista')

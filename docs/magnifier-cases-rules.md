@@ -75,7 +75,7 @@ Elenco completo (o jogo sorteia um subconjunto por nível):
 
 ### 4.2 Cartas de pista
 
-Cada lugar tem **uma** carta e cada suspeito tem **uma** carta, ou seja, N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a carta dele. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
+Cada lugar tem **uma** carta e cada suspeito tem **duas**, uma por pergunta (v1.1), ou seja, 2N + M cartas por mistério. **Investigar** um lugar abre a carta do lugar. **Interrogar** um suspeito abre a resposta a uma pergunta, escolhida pela equipe: **"Viu alguém?"** (a resposta fala de suspeitos) ou **"Onde você esteve hoje?"** (fala de lugares). Cada resposta custa 1 ação; dá para voltar ao mesmo suspeito numa ação seguinte e fazer a outra pergunta. Cada carta abre uma vez só. A equipe não sabe, antes de abrir, o que a carta diz.
 
 ### 4.2.1 Fichas (nova dinâmica, Etapa 7)
 
@@ -95,7 +95,12 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). 
 | indício "tem" (`only-*` com característica) | O culpado (ou o esconderijo) tem a característica. | "Tinha terra no pano que cobria o bolo." |
 | indício "não tem" (`exclude-*` com característica) | O culpado (ou o esconderijo) não tem a característica. | "A caixa do bolo está bem sequinha." |
 | `lead` (pista-guia) | Não descarta nada; aponta onde há uma pista do caminho mais curto. | "Vi alguém mexendo em algo no Coreto. Vale a pena olhar lá." |
+| `culprit-visited` (ligação, v1.1) | Sozinha, nada. Quem levou o bolo passou por este lugar hoje. | "Um bilhete aqui diz: quem levou o bolo passou pela Feira." |
+| `visitors` (fato, v1.1) | Sozinho, nada. Quem passou por este lugar hoje (a lista completa). | "Um cartaz aqui mostra quem passou pela Feira hoje: só a Bia, o Tião e o Dr. Caio." |
+| `hideout-on-route` (ligação, v1.1) | Sozinha, nada. O bolo está num lugar por onde esta pessoa passou hoje. | "Tenho certeza: o bolo está num lugar por onde a Bia passou hoje." |
+| `route` (fato, v1.1) | Sozinho, nada. Por onde esta pessoa passou hoje (a lista completa). | "Hoje passei pela Padaria, pela Escola e pelo Coreto. Não passei por nenhum outro lugar." |
 
+**Pistas que se combinam (v1.1, a partir do Investigador):** um mapa de visitas escondido (por onde cada suspeito passou hoje) alimenta pares de uma ligação e um fato. Juntas, as duas fecham um grupo: o culpado é um dos que passaram pelo lugar, ou o bolo está num dos lugares da rota. Uma ligação com o fato de outro par também pode descartar alguém: se quem levou o bolo passou pela Feira e a rota do Tião não tem a Feira, o Tião não foi. O caderno e o solucionador contam todas essas deduções.
 **Estilo dos indícios por nível:** Aprendiz com o achado e a frase que diz a característica; Investigador só com o achado, claro; Perito e Lenda só com o achado, mais sutil (`clueStyle` nos dados).
 
 ### 4.4 Regras de verdade e de justiça
@@ -106,7 +111,9 @@ Cada carta tem exatamente um efeito lógico sobre o par (culpado, esconderijo). 
 4. **Sem denúncia por padrão:** uma carta nunca elimina a própria origem (o suspeito não se dá álibi, o lugar não diz "não está aqui"). Se pudesse, o culpado e o esconderijo seriam os únicos sem "autoálibi". Álibis vêm de outros suspeitos ou de outros lugares. **Decidido (17/12/2026), depois das partidas reais:** não haverá acusação extra; a última ação continua podendo ser uma acusação.
 5. Quem joga não deve conseguir deduzir a solução só pelo formato das cartas (tipo de efeito, tamanho do texto). O gerador embaralha as formas. **Decidido (17/12/2026):** mantida só no Aprendiz.
 6. **Indícios:** o grupo é exatamente quem tem a característica no elenco sorteado; "tem" nunca aponta uma só pessoa nem vale para todos; "não tem" sempre deixa pelo menos 2. A origem nunca se descarta (quem dá um "tem" tem a característica; quem dá um "não tem", não tem). **Decidido (17/12/2026):** as partidas reais correram bem, sem queixa de dificuldade; os valores dos níveis e do bot casual ficam como estão, e a faixa do bot casual continua como aviso na CI até haver números de partidas reais.
-7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma. **Decidido (17/12/2026):** mantidas as duas (sugestão única no online e confirmação antes de cada ação).
+7. **Pista-guia:** sempre verdadeira: o lugar ou suspeito apontado tem mesmo uma pista do caminho mais curto do solucionador, e nunca aponta para si mesma (nem para a outra pergunta do mesmo suspeito). **Decidido (17/12/2026):** mantidas as duas (sugestão única no online e confirmação antes de cada ação).
+8. **Pistas que se combinam (v1.1):** a ligação e o fato são verdadeiros pelo mapa de visitas, e o fato é a lista completa. Sozinhas não descartam nada; juntas formam um grupo de 2 ou mais, nunca o elenco todo. Toda ligação tem o seu fato no mistério, e cada carta entra em um par só. Nem o par nem uma dedução cruzada descartam a origem de qualquer das duas cartas (quem diz "Eu estava na Feira e vi quem levou o bolo passar por lá" passou pela Feira e não é o culpado; um lugar que guarda a ligação ou a rota de alguém está nessa rota). Nenhum outro dado do mapa aparece.
+9. **Coerência do mapa de visitas (a testar):** quem levou o bolo passou pelo esconderijo; "passei a tarde na Padaria" põe a Padaria na rota de quem diz; "ninguém entrou na Padaria" tira a Padaria de todas as rotas; uma pista-guia para um lugar só aponta um lugar por onde alguém passou. O solucionador não conta a dedução "o bolo está por onde o culpado passou": ela só ajuda quem perceber.
 
 ### 4.5 Caderno
 
@@ -119,16 +126,17 @@ Todos veem o mesmo caderno. Ele mostra suspeitos e lugares com as fichas e as pi
 | Perito e Lenda | A equipe. | Não. |
 
 - Fora do Aprendiz, a tela da pista não diz o que ela descarta ("O que ela mostra" fica só no Aprendiz) e o mapa, a lista de suspeitos e a acusação mostram as marcas da equipe, nunca a dedução do motor.
+- **Pistas que se combinam (v1.1):** cada resposta de interrogatório aparece com a pergunta feita ("Bia, onde você esteve hoje?"). No Aprendiz e no Investigador, quando as duas pistas de um par estão abertas, cada uma mostra "Combina com a pista N" (`pairHints` nos dados, **a testar**). No Perito e na Lenda, a equipe percebe sozinha.
 - No online e na mesa, o caderno da equipe é **compartilhado**: qualquer pessoa risca, todos veem, a TV mostra. Fica fora do estado do jogo, como as sugestões, e é apagado a cada partida nova. No modo de um aparelho, fica no próprio aparelho.
 
 ### 4.6 Provado resolvível (solucionador)
 
 Antes de entrar em jogo, o mistério passa por um solucionador. Ele prova duas coisas:
 
-1. **Unicidade:** com todas as N + M cartas, só o par (culpado, esconderijo) verdadeiro permanece possível.
+1. **Unicidade:** com todas as 2N + M cartas (e o que os pares dizem juntos), só o par (culpado, esconderijo) verdadeiro permanece possível.
 2. **Alcance com folga:** existe um conjunto de cartas, de custo mínimo `minCost`, que determina a solução, com `ações do nível − minCost ≥ folga mínima do nível`.
 
-Custo das cartas: **interrogar um suspeito = 1 ação**. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
+Custo das cartas: **cada pergunta a um suspeito = 1 ação**. Um par que se combina custa as duas cartas. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
 
 ### 4.7 Exemplo
 
@@ -154,12 +162,12 @@ Custo: 1 + 1 + 2 + 1 + 2 = 7 ações, folga de 4 em 11 (valores da primeira cali
 | --- | --- | --- |
 | `move` | Vai a qualquer lugar diferente do atual. Não revela nada. | 1 |
 | `investigate` | Abre a carta do lugar atual. Exige que a equipe esteja no lugar e que ele ainda não tenha sido investigado. | 1 |
-| `interrogate` | Abre a carta de um suspeito ainda não interrogado, de qualquer lugar. | 1 |
+| `interrogate` | Abre a resposta de um suspeito a uma pergunta ainda não feita a ele, de qualquer lugar. A equipe escolhe o suspeito e depois a pergunta; a já feita aparece com "Já perguntado". | 1 |
 | `accuse` | Acusa um suspeito e um lugar (seção 6). | 0 se acertar; `wrongAccusationCost` se errar |
 
 - Toda ação que gasta tempo pede confirmação antes de valer. Não existe desfazer.
 - Tela de resultado: depois da ação, todos leem a carta. O botão "OK" apenas fecha a tela **neste aparelho**. O estado do jogo já mudou, e a pista continua no caderno. Não há "esperar todos".
-- Itens bloqueados mostram o motivo ("já investigada", "já interrogado", "já acusaram essa dupla").
+- Itens bloqueados mostram o motivo ("já investigada", "já falou" quando as duas perguntas foram feitas, "Já perguntado", "já acusaram essa dupla").
 
 ## 6. Acusação e fim
 
@@ -180,7 +188,7 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 | Aprendiz (`apprentice`) | 5 × 5 | 11 (10) | 12:30 (13:00) | 1 ação (30 min) | 0% | 1 a 2 | 0% | ≥ 3 |
 | Investigador (`investigator`) | 6 × 6 | 10 (8) | 13:00 (14:00) | 1 ação, 30 min (2 ações) | 5% (10%) | 1 a 3 | 15% | ≥ 2 |
 | Perito (`expert`) | 8 × 8 | 13 (12) | 11:30 (12:00) | 2 ações (1 h) | 10% (20%) | 2 a 4 | 25% | ≥ 1 |
-| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 10% (30%) | 2 a 5 | 35% | ≥ 0 |
+| Lenda (`legend`) | 10 × 10 | 11 (10) | 12:30 (13:00) | 3 ações (1 h 30) | 15% (10%; 30% antes da Etapa 2) | 2 a 5 | 35% | ≥ 0 |
 
 - "Ruído" é a taxa de cartas sem efeito. "Exclusão em grupo" é o tamanho do grupo nas cartas `exclude-*`. "Parcial" é a taxa de cartas `only-*`.
 - Dica de jogada (`suggest`): ligada só no Aprendiz, desligada nos outros níveis (decisão de 25/11/2026; o valor fica nos dados, em `suggestEnabled`).
@@ -192,8 +200,8 @@ Quatro níveis com nomes do mundo dos mistérios. Todos os valores são **(inici
 - **Um aparelho:** todos em volta de um tablet ou notebook. O segredo só existe no próprio aparelho (a equipe coopera, então não há "passe o aparelho").
 - **Mesa:** uma tela grande mostra o mapa, a pista mais recente, as contagens ("4 de 6 lugares ainda possíveis") e a vez de cada jogador. Os celulares são o controle. Funciona como o modo online mais uma tela espelhada (assento de mesa). **A tela da mesa só é oferecida quando `Math.min(screen.width, screen.height) ≥ 600`** (tela física, não janela nem orientação). Em celular a opção não aparece, e abrir o endereço da mesa leva à tela do jogador com um aviso curto. É uma barreira de interface, não de segurança.
 - **Online:** sala com código de 6 caracteres, do `packages/kit`. O aparelho guarda o token do assento (a "senha" do assento), que permite voltar ao mesmo lugar. Cada pessoa vê o caderno, a pista mais recente e os botões. Só quem tem a vez age.
-- **Opinar:** fora da sua vez, o jogador marca uma sugestão (uma opção do menu de ações, um lugar, um suspeito ou uma dupla de acusação). Cada jogador tem **uma** sugestão ativa por vez, que some quando a ação é resolvida. As sugestões ficam fora do estado do jogo, com limite de frequência. **(a testar)**
-- **Como jogar (partida de treino):** o botão "Como jogar", ao lado do Som no topo das telas ("?" no celular, o nome por extenso a partir do tablet), abre uma partida guiada no Aprendiz, com um mistério sempre igual (semente fixa nos dados). Um painel embaixo diz o que fazer em cada passo, e o botão certo fica destacado: interrogar 3 suspeitos, abrir o caderno, ir a um lugar, investigar e acusar a única dupla que sobrou. Ações fora do roteiro não valem e não gastam tempo; o painel avisa. Sair do treino volta para onde a pessoa estava, sem perder a partida em andamento. Não aparece na tela da mesa (TV).
+- **Opinar:** fora da sua vez, o jogador marca uma sugestão (uma opção do menu de ações, um lugar, um suspeito com a pergunta, desde a v1.1, ou uma dupla de acusação). Todos veem "Bruno sugere: perguntar à Bia “Onde você esteve hoje?”". Cada jogador tem **uma** sugestão ativa por vez, que some quando a ação é resolvida. As sugestões ficam fora do estado do jogo, com limite de frequência. **(a testar)**
+- **Como jogar (partida de treino):** o botão "Como jogar", ao lado do Som no topo das telas ("?" no celular, o nome por extenso a partir do tablet), abre uma partida guiada no Aprendiz, com um mistério sempre igual (semente fixa nos dados). Um painel embaixo diz o que fazer em cada passo, e o botão certo fica destacado: conhecer as duas perguntas do interrogatório, interrogar 2 suspeitos e voltar a um deles com a outra pergunta, riscar no caderno, ir a um lugar, investigar e acusar a única dupla que sobrou. Ações fora do roteiro não valem e não gastam tempo; o painel avisa. Sair do treino volta para onde a pessoa estava, sem perder a partida em andamento. Não aparece na tela da mesa (TV).
 - **Conversa:** por voz, fora do app. Não há chat; o único texto digitado é o apelido.
 - **Desconexão:**
   1. A equipe é avisada ("Raposa Curiosa desconectou, o bot assumiu").
@@ -297,6 +305,12 @@ Na v1, o código **não** implementa papéis. O ponto de extensão está descrit
 ## 15. Registro de decisões
 
 Decisão nova entra no topo, com data e motivo.
+
+- **17/12/2026 — Interface e "Como jogar" da v1.1 (Etapa 9, passos 4 e 5).** (1) Ao interrogar, a equipe escolhe o suspeito e depois a pergunta, numa tela própria com a dica de cada pergunta; a já feita fica desativada com "Já perguntado". (2) A ajuda "Combina com a pista N" ficou em dados por nível (`pairHints`: Aprendiz e Investigador), por ser regra **a testar**. (3) Todas as sugestões do online passam a dizer "Bruno sugere: …", para seguir o texto aprovado da sugestão com pergunta. (4) O "Como jogar" passou a 18 passos: explica as duas perguntas e volta a um suspeito para fazer a outra. Motivo: implementar a proposta aprovada sem valores fixos no código e ensinar a decisão nova no treino.
+
+- **17/12/2026 — Calibração da v1.1 (Etapa 9, passo 3).** Critério: ficar perto da v1.0 nos bots ideal e casual, porque as partidas reais da v1.0 correram bem; as metas do bot ideal e da diferença ideal − aleatório continuam valendo. Única mudança nos dados: ruído da Lenda de 10% para 15% (ideal 61,0%, casual 48,9%; na v1.0, 59,2% e 50,4%). Tirar uma ação da Lenda a deixaria mais difícil que a v1.0 (casual 45,6%) e mudaria o horário de início. Bots: escolhem a pergunta, ligam os pares e procuram a outra metade de um par começado; o casual às vezes não liga as pistas (`missPairRate` 25%, inicial). Relatório: `docs/simulation/2026-12-17-v1-1.md`.
+
+- **17/12/2026 — Proposta da v1.1 aprovada (Etapa 9).** O dono aprovou `docs/v1.1-proposal.md` com as cinco recomendações: duas perguntas por suspeito ("Viu alguém?" e "Onde você esteve hoje?"), perguntar de novo pagando mais 1 ação, pistas que se combinam a partir do Investigador (nenhuma no Aprendiz), aviso "Combina com a pista N" só no Aprendiz e no Investigador, e a pista que liga culpado e esconderijo fica para depois. Motivo: mais decisão por ação e o momento de ligar pistas, sem pesar para quem está começando. As regras desta página mudam junto com o código da Etapa 9.
 
 - **17/12/2026 — Etapa 8 concluída.** As partidas reais com outras pessoas correram bem, sem problemas nem queixas; os pontos "a testar" da seção 11 foram decididos com as recomendações (itens 4 a 8 e 10), sem mudança de código nem de dados. **Fora do projeto por decisão do dono:** o teste com leitor de tela real e a revisão jurídica (LGPD e ECA Digital). **Riscos registrados:** (1) enquanto crianças puderem abrir o jogo, a LGPD (art. 14) e o ECA Digital continuam valendo, e não há parecer de conformidade; o risco prático é baixo porque o jogo não tem conta, chat, rastreadores nem dado pessoal guardado (o apelido some com a sala, e há o aviso para não usar o nome completo); (2) a acessibilidade segue coberta pelos testes automáticos (axe-core, teclado, alvos de toque, reduzir movimento), sem confirmação com TalkBack ou VoiceOver. A consulta ao INPI sobre o nome continua com o dono (item 11).
 

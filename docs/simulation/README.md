@@ -26,6 +26,37 @@ Onde ficam os números:
 | `2026-11-25-baseline` | Valores iniciais das regras, antes de qualquer ajuste. |
 | `2026-11-25-calibration` | Primeira calibração (só ações e custo da acusação errada). |
 | `2026-12-14-new-dynamics` | Nova dinâmica (Etapa 7): indícios por característica, pistas-guia, caderno por nível e limite de acusações no Perito e na Lenda. |
+| `2026-12-17-v1-1` | v1.1 (Etapa 9): duas perguntas por suspeito e pistas que se combinam, com a Lenda recalibrada. |
+
+## Resumo da v1.1 (17/12/2026)
+
+Critério: as partidas reais da v1.0 correram bem, sem queixa de dificuldade (decisão de 17/12/2026). Então a v1.1 deve ficar perto da v1.0 nos bots ideal e casual, cumprindo as metas do bot ideal e da diferença ideal − aleatório. Os bots passaram a escolher a pergunta (a resposta só fala do domínio dela), ligam as pistas que se combinam e vão atrás da outra metade de um par começado (`pairBonus`); o casual às vezes não liga as pistas (`missPairRate`).
+
+10.000 mistérios por nível e por bot. Taxa de vitória (v1.0 → v1.1):
+
+| Nível | Ideal | Casual | Aleatório | Ideal − aleatório |
+| --- | --- | --- | --- | --- |
+| Aprendiz | 99,4% → 99,3% | 96,7% → 97,5% | 73,3% → 68,6% | 30,7 pontos |
+| Investigador | 93,9% → 91,4% | 87,8% → 86,7% | 50,0% → 42,5% | 48,9 pontos |
+| Perito | 84,9% → 87,5% | 79,5% → 81,1% | 54,6% → 47,2% | 40,3 pontos |
+| Lenda | 59,2% → 61,0% | 50,4% → 48,9% | 28,8% → 22,4% | 38,6 pontos |
+
+Mudança nos dados: só o ruído da Lenda, de 10% para 15%. Com o código da v1.1 e os dados da v1.0, a Lenda ficava mais fácil (ideal 66,3%, casual 52,7%); os outros níveis já ficavam a menos de 3 pontos da v1.0 no ideal e no casual.
+
+Alternativas medidas para a Lenda (10.000 mistérios cada, salvo indicação):
+
+| Variante | Ideal | Casual | Aleatório |
+| --- | --- | --- | --- |
+| Dados da v1.0 | 66,3% | 52,7% | 25,8% |
+| **Ruído 15% (escolhida)** | **61,0%** | **48,9%** | **22,4%** |
+| 10 ações (o relógio começaria às 13:00) | 57,6% | 45,6% | 20,7% |
+| 2 a 3 pares (2.000) | 65,1% | 51,0% | 25,6% |
+| Rotas de 3 a 4 lugares (2.000) | 66,0% | 53,2% | 25,4% |
+| Sem pares (2.000) | 72,0% | 59,3% | 32,2% |
+
+Outras medidas (2.000 mistérios): Perito sem pares → ideal 91,8%; Perito com 2 pares → 85,8%; Investigador com 1 a 2 pares → 89,5% (abaixo da meta de 90%). Os pares deixam o jogo mais difícil, como esperado.
+
+Gerador: nenhuma falha em 40.000 mistérios, de 1,4 a 1,9 tentativas por mistério, até 0,14 ms por mistério. Com duas cartas por suspeito, o custo mínimo médio caiu de cerca de 5,5 para cerca de 4,9 ações, mas o bot ideal precisa de mais cartas para achar o caminho (cada resposta fala de um domínio só).
 
 ## Resumo da Etapa 2 (25/11/2026)
 

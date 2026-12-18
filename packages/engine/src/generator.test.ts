@@ -2,17 +2,20 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { difficulties, difficultyOf } from './data.ts'
 import {
+  cardIdOf,
   fairnessProblems,
   leadTextKey,
+  pairTextKey,
   traitTextKey,
   generateMystery,
   generateMysteryWithStats,
   MysteryGenerationError,
 } from './generator.ts'
-import { candidatesOf } from './rules.ts'
+import { candidatesOf, isFact, isLink, matchingPairs } from './rules.ts'
 import { levelIds } from './schema.ts'
 import { solve } from './solver.ts'
 import { testTheme } from './testing.ts'
+import type { ClueCard } from './types.ts'
 
 const seedArb = fc.integer({ min: 0, max: 2 ** 32 - 1 })
 const levelArb = fc.constantFrom(...levelIds)
@@ -35,7 +38,10 @@ describe('gerador de mistérios', () => {
         const m = generateMystery(p, testTheme, seed)
         expect(m.cast.suspects).toHaveLength(p.suspectCount)
         expect(m.cast.places).toHaveLength(p.placeCount)
-        expect(m.cards).toHaveLength(p.suspectCount + p.placeCount)
+        // uma carta por pergunta a cada suspeito (v1.1) e uma por lugar
+        expect(m.cards).toHaveLength(2 * p.suspectCount + p.placeCount)
+        expect(new Set(m.cards.map((c) => c.id)).size).toBe(m.cards.length)
+        for (const c of m.cards) expect(c.id).toBe(cardIdOf(c.source))
         const result = solve(m.cards, m.cast)
         expect(result.unique).toBe(true)
         expect(result.solution).toEqual(m.solution)
@@ -83,6 +89,8 @@ describe('gerador de mistérios', () => {
         if (card.trait) expect(card.textKey).toBe(traitTextKey(card.trait, p.clueStyle))
         else if (card.effect.kind === 'lead')
           expect(card.textKey).toBe(leadTextKey(card.effect.target))
+        else if (isLink(card.effect) || isFact(card.effect))
+          expect(card.textKey).toBe(pairTextKey(card.effect, card.source))
         else expect(testTheme.templates.some((t) => t.textKey === card.textKey)).toBe(true)
       }
     }
@@ -93,6 +101,11 @@ describe('gerador de mistérios', () => {
     // Investigador: só o achado, claro; Aprendiz: com a frase final
     expect(traitTextKey({ id: 'x', polarity: 'lacks' }, 'clear')).toBe('clue.trait.x.lacks.clear')
     expect(traitTextKey({ id: 'x', polarity: 'has' }, 'explicit')).toBe('clue.trait.x.has')
+    // pistas-guia: a pergunta do suspeito apontado entra na chave
+    expect(leadTextKey({ type: 'suspect', id: 'x', question: 'where' })).toBe(
+      'clue.lead-suspect.where',
+    )
+    expect(leadTextKey({ type: 'place', id: 'x' })).toBe('clue.lead-place')
   })
 
   it('indício por característica: o grupo é exatamente quem tem a característica no elenco', () => {
@@ -132,11 +145,10 @@ describe('gerador de mistérios', () => {
           if (card.effect.kind !== 'lead') continue
           leads++
           const target = card.effect.target
-          const key = m.cards.find(
-            (c) => c.source.type === target.type && c.source.id === target.id,
-          )
+          const key = m.cards.find((c) => c.id === cardIdOf(target))
           expect(key && m.oracle.keyCardIds.includes(key.id)).toBe(true)
-          expect(key?.id).not.toBe(card.id)
+          // nem a própria origem, nem a outra pergunta do mesmo suspeito
+          expect(target.id).not.toBe(card.source.id)
           expect(card.slots[target.type === 'suspect' ? 'suspects' : 'places']).toEqual([target.id])
           expect(candidatesOf(m.cast, [card])).toEqual({
             suspects: m.cast.suspects,
@@ -169,6 +181,110 @@ describe('gerador de mistérios', () => {
       expect(m.lead, level).toBeGreaterThan(0)
     }
     expect(mix('legend').none).toBeGreaterThan(0)
+  })
+
+  it('v1.1: cada resposta fala do domínio da pergunta', () => {
+    const placeKinds = ['exclude-places', 'only-places', 'hideout-on-route', 'route']
+    const suspectKinds = ['exclude-suspects', 'only-suspects', 'culprit-visited']
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        for (const c of generateMystery(difficultyOf(level), testTheme, seed).cards) {
+          if (c.source.type !== 'suspect') continue
+          const allowed = c.source.question === 'who' ? suspectKinds : placeKinds
+          if (c.effect.kind !== 'none' && c.effect.kind !== 'lead')
+            expect(allowed, `${c.id} ${c.effect.kind}`).toContain(c.effect.kind)
+        }
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('v1.1: pares que se combinam só a partir do Investigador, sempre completos e justos', () => {
+    const pairsByLevel: Record<string, number> = {}
+    for (const level of levelIds) {
+      const p = difficultyOf(level)
+      pairsByLevel[level] = 0
+      for (let seed = 0; seed < 150; seed++) {
+        const m = generateMystery(p, testTheme, seed)
+        const links = m.cards.filter((c) => isLink(c.effect))
+        const facts = m.cards.filter((c) => isFact(c.effect))
+        const pairs = matchingPairs(m.cards)
+        pairsByLevel[level] += pairs.length
+        // toda ligação tem o seu fato (e vice-versa), e cada carta está em um par só
+        expect(pairs).toHaveLength(links.length)
+        expect(pairs).toHaveLength(facts.length)
+        expect(pairs.length).toBeLessThanOrEqual(p.pairCount.max)
+        expect(new Set(pairs.flat()).size).toBe(2 * pairs.length)
+        for (const [linkId, factId] of pairs) {
+          const link = m.cards.find((c) => c.id === linkId) as ClueCard
+          const fact = m.cards.find((c) => c.id === factId) as ClueCard
+          const all = { suspects: m.cast.suspects, places: m.cast.places }
+          // sozinhas não descartam nada
+          expect(candidatesOf(m.cast, [link])).toEqual(all)
+          expect(candidatesOf(m.cast, [fact])).toEqual(all)
+          // juntas: grupo de 2 ou mais, nunca o elenco todo, com a solução
+          const both = candidatesOf(m.cast, [link, fact])
+          const suspects = link.effect.kind === 'culprit-visited'
+          const group = suspects ? both.suspects : both.places
+          const items = suspects ? m.cast.suspects : m.cast.places
+          expect(group.length).toBeGreaterThanOrEqual(2)
+          expect(group.length).toBeLessThan(items.length)
+          expect(group).toContain(suspects ? m.solution.culpritId : m.solution.hideoutId)
+        }
+      }
+    }
+    expect(pairsByLevel.apprentice).toBe(0)
+    for (const level of ['investigator', 'expert', 'legend'])
+      expect(pairsByLevel[level]).toBeGreaterThan(100)
+  })
+
+  it('v1.1: o mapa de visitas que aparece nas pistas é coerente', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom('investigator', 'expert', 'legend' as const),
+        seedArb,
+        (level, seed) => {
+          const m = generateMystery(difficultyOf(level as 'expert'), testTheme, seed)
+          const visitors = new Map<string, readonly string[]>()
+          const routes = new Map<string, readonly string[]>()
+          for (const { effect: e } of m.cards) {
+            if (e.kind === 'visitors') visitors.set(e.placeId, e.ids)
+            if (e.kind === 'route') routes.set(e.suspectId, e.ids)
+          }
+          // as duas listas contam a mesma história
+          for (const [placeId, ids] of visitors)
+            for (const [suspectId, route] of routes)
+              expect(ids.includes(suspectId)).toBe(route.includes(placeId))
+          // quem levou o bolo passou pelo esconderijo
+          expect(routes.get(m.solution.culpritId)?.includes(m.solution.hideoutId) ?? true).toBe(
+            true,
+          )
+          const visited = (placeId: string) =>
+            (visitors.get(placeId)?.length ?? 0) > 0 ||
+            [...routes.values()].some((r) => r.includes(placeId))
+          for (const card of m.cards) {
+            const e = card.effect
+            const template = testTheme.templates.find((t) => t.textKey === card.textKey)
+            // "ninguém entrou": nenhuma pista mostra alguém passando por lá
+            if (template?.visits === 'nobody-there' && e.kind === 'exclude-places')
+              for (const id of e.ids) expect(visited(id)).toBe(false)
+            // "passei a tarde lá": está na rota de quem diz, quando a rota aparece
+            if (template?.visits === 'source-was-there' && e.kind === 'exclude-places')
+              for (const id of e.ids)
+                expect(routes.get(card.source.id)?.includes(id) ?? true).toBe(true)
+            // a testemunha passou pelo lugar e não é quem levou o bolo
+            if (e.kind === 'culprit-visited' && card.source.type === 'suspect') {
+              expect(card.source.id).not.toBe(m.solution.culpritId)
+              expect(visitors.get(e.placeId) ?? [card.source.id]).toContain(card.source.id)
+            }
+            // pista-guia para um lugar: alguém passou por lá, quando aparece
+            if (e.kind === 'lead' && e.target.type === 'place')
+              expect(visitors.get(e.target.id)?.length ?? 1).toBeGreaterThan(0)
+          }
+        },
+      ),
+      { numRuns: 300 },
+    )
   })
 
   it('erro tipado quando o nível é impossível (folga maior que as ações)', () => {

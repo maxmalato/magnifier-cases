@@ -5,6 +5,8 @@
 import {
   candidatesOf,
   LevelIdSchema,
+  questions,
+  type Question,
   type GameEvent,
   type GameState,
   type LevelId,
@@ -39,12 +41,13 @@ export const RoomParamsSchema = z.object({
 export const roomParams = RoomParamsSchema.parse(raw)
 
 /**
- * Sugestão (opinar, regras, seção 8): uma opção do menu de ações, um lugar, um suspeito ou uma
- * dupla de acusação. No fio vai como objeto; na sala fica como texto curto ("place:bakery").
+ * Sugestão (opinar, regras, seção 8): uma opção do menu de ações, um lugar, um suspeito (com a
+ * pergunta, v1.1) ou uma dupla de acusação. No fio vai como objeto; na sala fica como texto curto
+ * ("place:bakery", "suspect:lucia:where").
  */
 export type SuggestionTarget =
   | { readonly kind: 'option'; readonly option: 'investigate' | 'interrogate' | 'move' | 'accuse' }
-  | { readonly kind: 'suspect'; readonly id: string }
+  | { readonly kind: 'suspect'; readonly id: string; readonly question?: Question | undefined }
   | { readonly kind: 'place'; readonly id: string }
   | { readonly kind: 'pair'; readonly suspectId: string; readonly placeId: string }
 
@@ -54,7 +57,7 @@ const SuggestionSchema = z.discriminatedUnion('kind', [
     kind: z.literal('option'),
     option: z.enum(['investigate', 'interrogate', 'move', 'accuse']),
   }),
-  z.strictObject({ kind: z.literal('suspect'), id: Id }),
+  z.strictObject({ kind: z.literal('suspect'), id: Id, question: z.enum(questions).optional() }),
   z.strictObject({ kind: z.literal('place'), id: Id }),
   z.strictObject({ kind: z.literal('pair'), suspectId: Id, placeId: Id }),
 ])
@@ -65,7 +68,7 @@ export function encodeSuggestion(target: SuggestionTarget): string {
     case 'option':
       return `option:${target.option}`
     case 'suspect':
-      return `suspect:${target.id}`
+      return target.question ? `suspect:${target.id}:${target.question}` : `suspect:${target.id}`
     case 'place':
       return `place:${target.id}`
     case 'pair':
@@ -81,7 +84,12 @@ export function decodeSuggestion(text: string): SuggestionTarget | null {
     (a === 'investigate' || a === 'interrogate' || a === 'move' || a === 'accuse')
   )
     return { kind, option: a }
-  if ((kind === 'suspect' || kind === 'place') && a) return { kind, id: a }
+  if (kind === 'suspect' && a) {
+    if (b === undefined) return { kind, id: a }
+    const question = questions.find((q) => q === b)
+    return question ? { kind, id: a, question } : null
+  }
+  if (kind === 'place' && a) return { kind, id: a }
   if (kind === 'pair' && a && b) return { kind, suspectId: a, placeId: b }
   return null
 }

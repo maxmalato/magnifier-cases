@@ -24,6 +24,21 @@ describe('roteiro da partida de treino', () => {
     expect(script.at(-1)?.key).toBe('done')
   })
 
+  it('ensina as duas perguntas (v1.1): explica antes e volta a um suspeito com a outra', () => {
+    expect(script.map((s) => s.key).slice(0, 4)).toEqual([
+      'intro',
+      'clock',
+      'questions',
+      'interrogateFirst',
+    ])
+    const asks = script.filter((s) => s.action?.type === 'interrogate')
+    const again = asks.find((s) => s.key === 'interrogateAgain')
+    expect(again).toBeDefined()
+    const first = asks.find((s) => s.suspect === again?.suspect && s !== again)
+    expect(first?.question).toBeDefined()
+    expect(first?.question).not.toBe(again?.question)
+  })
+
   it('ensina a dinâmica nova: as 4 pistas são indícios, com "tem" e "não tem"', () => {
     const keys = state.oracle.keyCardIds.map((id) => state.cards.find((c) => c.id === id))
     expect(keys.every((c) => c?.trait)).toBe(true)
@@ -32,7 +47,7 @@ describe('roteiro da partida de treino', () => {
     const crosses = script.filter((s) => s.kind === 'cross')
     expect(crosses).toHaveLength(4)
     expect(crosses.every((s) => (s.marks?.length ?? 0) > 0)).toBe(true)
-    expect(script.length).toBe(17)
+    expect(script.length).toBe(18)
   })
 
   it('cada ação do roteiro é válida e, no fim, só sobra a dupla certa', () => {
@@ -65,6 +80,7 @@ describe('partida de treino', () => {
     g.act({ type: 'move', placeId: g.view.cast.places[0] as string })
     expect(g.warning).toBe(true)
     expect(g.view.actionsLeft).toBe(g.params.actionsTotal)
+    g.next()
     g.next()
     g.next()
     expect(g.step.key).toBe('interrogateFirst')

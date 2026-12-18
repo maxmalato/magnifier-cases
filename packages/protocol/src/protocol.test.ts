@@ -29,6 +29,8 @@ describe('protocolo', () => {
     const targets: SuggestionTarget[] = [
       { kind: 'option', option: 'investigate' },
       { kind: 'suspect', id: 'cat-cleo' },
+      { kind: 'suspect', id: 'cat-cleo', question: 'where' },
+      { kind: 'suspect', id: 'baker-ze', question: 'who' },
       { kind: 'place', id: 'school' },
       { kind: 'pair', suspectId: 'baker-ze', placeId: 'bakery' },
     ]
@@ -40,7 +42,9 @@ describe('protocolo', () => {
     expect(parseSuggestion(state, { kind: 'suspect', id: 'vet-caio' })).toBeNull()
     expect(parseSuggestion(state, { kind: 'option', option: 'fly' })).toBeNull()
     expect(parseSuggestion(state, 'place:bakery')).toBeNull()
+    expect(parseSuggestion(state, { kind: 'suspect', id: 'cat-cleo', question: 'why' })).toBeNull()
     expect(decodeSuggestion('nada')).toBeNull()
+    expect(decodeSuggestion('suspect:cat-cleo:why')).toBeNull()
   })
 
   it('limite de trocas da sugestão vem dos dados', () => {
@@ -59,7 +63,7 @@ describe('caderno compartilhado (parseMark)', () => {
     const s = at(level)
     return {
       ...s,
-      cards: s.cards.map((c) => (c.id === 'suspect:baker-ze' ? { ...c, opened: true } : c)),
+      cards: s.cards.map((c) => (c.id === 'suspect:baker-ze:who' ? { ...c, opened: true } : c)),
     }
   }
 

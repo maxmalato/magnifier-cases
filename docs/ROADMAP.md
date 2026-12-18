@@ -19,6 +19,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 6 – Acabamento | Concluída | `v0.9-polish` |
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
+| 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 
 ## Etapa 0 – Fundação
 
@@ -153,6 +154,24 @@ Era a Etapa 7 até 07/12/2026. A publicação já foi feita. Em 16/12/2026 o don
 - "Como jogar": partida guiada com mistério fixo, botão ao lado do Som em todas as telas (pedido do dono em 27/11/2026).
 
 **Falta (com o dono do projeto):** configurar a publicação na conta da Cloudflare, partidas com pessoas e ajustes nos dados, teste com leitor de tela, novo teste em aparelhos com HTTPS, revisão jurídica (LGPD e ECA Digital) e consulta ao INPI.
+
+## Etapa 9 – v1.1: pistas que se combinam e escolha da pergunta
+
+Proposta em `docs/v1.1-proposal.md`, aprovada pelo dono em 17/12/2026 (cinco pontos com as recomendações). Concluída em 18/12/2026, com a revisão do dono e o merge na `main`.
+
+- Pistas que se combinam: um mapa de visitas escondido alimenta pares "ligação + fato" (quem passou pela Feira; por onde a Bia passou), que só descartam juntos.
+- Escolha da pergunta no interrogatório: "Viu alguém?" (suspeitos) ou "Onde você esteve?" (lugares); cada suspeito com duas cartas.
+- Nova calibração, interface, "Como jogar" e testes.
+
+Andamento:
+
+- **Passo 1 (textos):** feito e aprovado em 17/12/2026.
+- **Passo 2 (motor e gerador):** feito. Cada suspeito tem uma carta por pergunta (`interrogate` leva `question`); mapa de visitas secreto e coerente com as outras pistas; pares que se combinam (`pairCount`, `routeSize` nos dados), com as deduções cruzadas no caderno e no solucionador; testes de propriedade (pares completos e justos, mapa coerente, solucionador igual à força bruta com pares). "Como jogar" com a semente 510 (volta à Dona Lúcia para a outra pergunta). Gerador abaixo de 0,2 ms por mistério.
+- **Passo 3 (bots e calibração):** feito. Os bots escolhem a pergunta, ligam os pares e procuram a outra metade de um par começado; o casual às vezes não liga as pistas. Critério: ficar perto da v1.0. Só o ruído da Lenda mudou (10% → 15%). Taxa de vitória com 10.000 mistérios (ideal / casual): Aprendiz 99,3% / 97,5%, Investigador 91,4% / 86,7%, Perito 87,5% / 81,1%, Lenda 61,0% / 48,9%. Relatório: `docs/simulation/2026-12-17-v1-1.md`.
+- **Passo 4 (interface):** feito. Tela da pergunta depois do suspeito (as duas perguntas com a dica de cada uma; a feita fica com "Já perguntado"); confirmação, dica de jogada e "Como jogar" com a pergunta; sugestão do online com a pergunta ("Bruno sugere: perguntar à Bia “Onde você esteve hoje?”"; o protocolo aceita `question` na sugestão de suspeito); a pista, o caderno e a mesa mostram a pergunta ("Bia, onde você esteve hoje?"); "Combina com a pista N" no caderno do Aprendiz e do Investigador (`pairHints` nos dados). E2E e axe-core cobrem a tela nova nos temas claro e escuro.
+- **Passo 5 (Como jogar e fechamento):** feito. O treino ganhou dois passos (18 no total): um explica as duas perguntas antes do primeiro interrogatório, e outro volta à Dona Lúcia para a outra pergunta, mostrando "Já perguntado". E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (`docs/quality-checklist.md`). Simulação reduzida da CI dentro das metas do bot ideal (o casual segue só como aviso).
+
+**Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
 ## Depois da v1
 

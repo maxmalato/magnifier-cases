@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { formatItem, formatList, nameOf, renderClue, themeText, titleOf } from './format.ts'
+import {
+  formatItem,
+  formatList,
+  forms,
+  nameOf,
+  renderClue,
+  renderText,
+  themeText,
+  titleOf,
+} from './format.ts'
 import { themeTexts } from './party-cake/ui.ts'
 import { locales } from './i18n.ts'
 import { partyCake } from './party-cake/theme.ts'
@@ -19,6 +28,8 @@ describe('formatadores de concordância', () => {
     expect(formatItem('miss-lucia', 'pt-BR')).toBe('a Dona Lúcia')
     expect(formatItem('baker-ze', 'pt-BR', 'of')).toBe('do Seu Zé')
     expect(formatItem('square', 'pt-BR', 'in')).toBe('na Praça')
+    expect(formatItem('bakery', 'pt-BR', 'by')).toBe('pela Padaria')
+    expect(formatItem('bandstand', 'pt-BR', 'by')).toBe('pelo Coreto')
   })
 
   it('artigos em inglês', () => {
@@ -26,6 +37,7 @@ describe('formatadores de concordância', () => {
     expect(formatItem('bakery', 'en', 'in')).toBe('at the Bakery')
     expect(formatItem('lucia-backyard', 'en', 'in')).toBe("at Lúcia's Backyard")
     expect(formatItem('baker-ze', 'en')).toBe('Mr. Zé')
+    expect(formatItem('bakery', 'en', 'by')).toBe('by the Bakery')
   })
 
   it('listas nos dois idiomas', () => {
@@ -35,6 +47,7 @@ describe('formatadores de concordância', () => {
     expect(formatList(three.slice(0, 2), 'pt-BR', 'in', 'nor')).toBe('na Padaria nem na Escola')
     expect(formatList(three, 'en')).toBe('the Bakery, the School and the Bandstand')
     expect(formatList(three.slice(0, 2), 'en', 'in', 'nor')).toBe('at the Bakery or at the School')
+    expect(formatList(three, 'pt-BR', 'by')).toBe('pela Padaria, pela Escola e pelo Coreto')
     expect(formatList(['bakery'], 'en')).toBe('the Bakery')
     expect(formatList([], 'en')).toBe('')
   })
@@ -44,8 +57,7 @@ describe('formatadores de concordância', () => {
       for (const id of [...allIds, 'square']) {
         expect(nameOf(id, locale).length).toBeGreaterThan(0)
         expect(titleOf(id, locale).startsWith(nameOf(id, locale))).toBe(true)
-        for (const form of ['def', 'of', 'in', 'to'] as const)
-          expect(formatItem(id, locale, form)).toContain(nameOf(id, locale))
+        for (const form of forms) expect(formatItem(id, locale, form)).toContain(nameOf(id, locale))
       }
     }
   })
@@ -56,6 +68,28 @@ describe('formatadores de concordância', () => {
 })
 
 describe('textos das pistas', () => {
+  it('v1.1: o exemplo da proposta vira texto nos dois idiomas', () => {
+    const route = { places: ['bakery', 'school', 'bandstand'], suspects: ['skater-bia'] }
+    const visitors = { places: ['fair'], suspects: ['skater-bia', 'mail-tiao', 'vet-caio'] }
+    const text = (key: string, slots: Record<string, string[]>, locale: 'pt-BR' | 'en') =>
+      renderClue({ textKey: key, slots }, locale)
+    expect(text('clue.link.culprit-visited.note', { places: ['fair'] }, 'pt-BR')).toBe(
+      'Um bilhete aqui diz: quem levou o bolo passou pela Feira.',
+    )
+    expect(text('clue.fact.visitors.poster', visitors, 'pt-BR')).toBe(
+      'Um cartaz aqui mostra quem passou pela Feira hoje: só a Bia, o Tião e o Dr. Caio.',
+    )
+    expect(text('clue.fact.route.own', route, 'pt-BR')).toBe(
+      'Hoje passei pela Padaria, pela Escola e pelo Coreto. Não passei por nenhum outro lugar.',
+    )
+    expect(text('clue.fact.route.note', route, 'en')).toBe(
+      'A note here says: today Bia went only by the Bakery, by the School and by the Bandstand.',
+    )
+    expect(renderText('{places|by|or}', { places: ['fair', 'bandstand'] }, 'pt-BR')).toBe(
+      'Pela Feira ou pelo Coreto',
+    )
+  })
+
   it('um e vários itens escolhem a frase certa', () => {
     const one = {
       textKey: 'clue.with-me-afternoon',

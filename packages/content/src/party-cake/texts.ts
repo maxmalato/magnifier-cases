@@ -275,7 +275,41 @@ const ptBR: Texts = {
   },
   // pistas-guia: apontam onde há uma pista que ajuda; não descartam nada
   'clue.lead-place': { other: 'Vi alguém mexendo em algo {places|in}. Vale a pena olhar lá.' },
-  'clue.lead-suspect': { other: 'Acho que {suspects} viu alguma coisa. Vale a pena perguntar.' },
+  // ---- v1.1 (docs/v1.1-proposal.md) ----
+  // pistas-guia com a pergunta: apontam a resposta de uma das duas perguntas do suspeito
+  'clue.lead-suspect.who': {
+    other: 'Acho que {suspects} viu alguma coisa. Vale a pena perguntar se viu alguém.',
+  },
+  'clue.lead-suspect.where': {
+    other: 'Acho que {suspects} sabe de algo. Vale a pena perguntar onde esteve hoje.',
+  },
+  // pistas que se combinam: sozinhas não descartam nada; a ligação e o fato juntos fecham um grupo
+  // par de suspeitos: quem levou o bolo passou pelo lugar P + quem passou por P hoje
+  'clue.link.culprit-visited.witness': {
+    other: 'Eu estava {places|in} e vi quem levou o bolo passar por lá.',
+  },
+  'clue.link.culprit-visited.note': {
+    other: 'Um bilhete aqui diz: quem levou o bolo passou {places|by}.',
+  },
+  'clue.fact.visitors.guestbook': {
+    other: 'Este é o caderno de visitas {places|of}. Hoje só passaram por aqui {suspects}.',
+  },
+  'clue.fact.visitors.poster': {
+    other: 'Um cartaz aqui mostra quem passou {places|by} hoje: só {suspects}.',
+  },
+  // par de lugares: o bolo está num lugar por onde X passou + por onde X passou hoje
+  'clue.link.hideout-on-route.witness': {
+    other: 'Tenho certeza: o bolo está num lugar por onde {suspects} passou hoje.',
+  },
+  'clue.link.hideout-on-route.note': {
+    other: 'Um bilhete aqui diz: o bolo está num lugar por onde {suspects} passou hoje.',
+  },
+  'clue.fact.route.own': {
+    other: 'Hoje passei {places|by}. Não passei por nenhum outro lugar.',
+  },
+  'clue.fact.route.note': {
+    other: 'Um bilhete aqui diz: hoje {suspects} passou só {places|by}.',
+  },
 }
 
 const en: Texts = {
@@ -533,7 +567,41 @@ const en: Texts = {
   },
   // leads: point to where a helpful clue is; they rule nothing out
   'clue.lead-place': { other: 'I saw someone moving something {places|in}. It is worth a look.' },
-  'clue.lead-suspect': { other: 'I think {suspects} saw something. It is worth asking.' },
+  // ---- v1.1 (docs/v1.1-proposal.md) ----
+  // leads with the question: point to the answer of one of the suspect's two questions
+  'clue.lead-suspect.who': {
+    other: 'I think {suspects} saw something. It is worth asking if they saw anyone.',
+  },
+  'clue.lead-suspect.where': {
+    other: 'I think {suspects} knows something. It is worth asking where they were today.',
+  },
+  // clues that combine: alone they rule nothing out; the link and the fact together close a group
+  // suspect pair: whoever took the cake went by place P + who went by P today
+  'clue.link.culprit-visited.witness': {
+    other: 'I was {places|in} and saw whoever took the cake go by.',
+  },
+  'clue.link.culprit-visited.note': {
+    other: 'A note here says: whoever took the cake went {places|by}.',
+  },
+  'clue.fact.visitors.guestbook': {
+    other: "This is the visitors' book {places|of}. Today only {suspects} came by here.",
+  },
+  'clue.fact.visitors.poster': {
+    other: 'A poster here shows who went {places|by} today: only {suspects}.',
+  },
+  // place pair: the cake is somewhere X went by + where X went today
+  'clue.link.hideout-on-route.witness': {
+    other: 'I am sure: the cake is somewhere {suspects} went by today.',
+  },
+  'clue.link.hideout-on-route.note': {
+    other: 'A note here says: the cake is somewhere {suspects} went by today.',
+  },
+  'clue.fact.route.own': {
+    other: 'Today I went {places|by}. I went nowhere else.',
+  },
+  'clue.fact.route.note': {
+    other: 'A note here says: today {suspects} went only {places|by}.',
+  },
 }
 
 export const clueTexts: Readonly<Record<Locale, Texts>> = { 'pt-BR': ptBR, en }

@@ -9,6 +9,11 @@ const ptBR: Texts = {
   'theme.intro':
     'Alguém levou o bolo de cenoura e escondeu no bairro. Descubram quem pegou e onde está antes da festa.',
   'theme.accuseQuestion': 'Quem pegou o bolo? E onde está?',
+  // v1.1: as duas perguntas do interrogatório
+  'theme.question.who': 'Viu alguém?',
+  'theme.question.whoHint': 'A resposta pode falar de quem levou o bolo.',
+  'theme.question.where': 'Onde você esteve hoje?',
+  'theme.question.whereHint': 'A resposta pode falar de onde está o bolo.',
   'theme.revealCulprit': 'Foi {culprit}!',
   'theme.revealHideout': 'O bolo estava {hideout|in}.',
   'theme.timeoutTitle': 'A festa começou e o bolo não apareceu!',
@@ -39,6 +44,11 @@ const en: Texts = {
   'theme.intro':
     'Someone took the carrot cake and hid it somewhere in the neighborhood. Find out who took it and where it is before the party.',
   'theme.accuseQuestion': 'Who took the cake? And where is it?',
+  // v1.1: the two interrogation questions
+  'theme.question.who': 'Did you see anyone?',
+  'theme.question.whoHint': 'The answer may be about who took the cake.',
+  'theme.question.where': 'Where were you today?',
+  'theme.question.whereHint': 'The answer may be about where the cake is.',
   'theme.revealCulprit': 'It was {culprit}!',
   'theme.revealHideout': 'The cake was {hideout|in}.',
   'theme.timeoutTitle': 'The party started and the cake never showed up!',

@@ -2,7 +2,7 @@
 // automático: mostra o que as pistas descartaram. Nos outros níveis quem risca é a equipe
 // (marcas do aparelho, ou compartilhadas no online e na mesa): a tela mostra as marcas, nunca a
 // dedução do motor, para não entregar a resposta.
-import type { NotebookEntry, PublicView } from '@magnifier-cases/engine'
+import { matchingPairs, type NotebookEntry, type PublicView } from '@magnifier-cases/engine'
 
 export type Domain = 'suspects' | 'places'
 
@@ -68,4 +68,19 @@ export function canCross(view: PublicView, id: string): boolean {
 export function wrongAccusationsLeft(view: PublicView): number | null {
   const max = view.params.maxWrongAccusations
   return max === null ? null : Math.max(0, max - view.wrongAccusations.length)
+}
+
+/**
+ * v1.1: pistas que se combinam. Para cada pista aberta, os números (ordem de abertura) das pistas
+ * que formam par com ela e já dizem algo juntas. Vazio nos níveis sem a ajuda (`pairHints`).
+ */
+export function pairMatches(view: PublicView): ReadonlyMap<string, readonly number[]> {
+  const result = new Map<string, number[]>()
+  if (!view.params.pairHints) return result
+  const numberOf = (id: string) => view.opened.findIndex((c) => c.id === id) + 1
+  for (const [a, b] of matchingPairs(view.opened)) {
+    result.set(a, [...(result.get(a) ?? []), numberOf(b)])
+    result.set(b, [...(result.get(b) ?? []), numberOf(a)])
+  }
+  return result
 }

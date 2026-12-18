@@ -1,6 +1,6 @@
 # Checklist de acessibilidade e desempenho
 
-Etapa 6 (acabamento), 27/11/2026. Cada item diz como é verificado. Os testes automáticos rodam no CI a cada envio; os itens manuais ficam com o dono do projeto, em aparelho real.
+Etapa 6 (acabamento), 27/11/2026; revisto na v1.1 (Etapa 9), 17/12/2026. Cada item diz como é verificado. Os testes automáticos rodam no CI a cada envio; os itens manuais ficam com o dono do projeto, em aparelho real.
 
 ## Acessibilidade
 
@@ -20,26 +20,29 @@ Etapa 6 (acabamento), 27/11/2026. Cada item diz como é verificado. Os testes au
 | Som com botão "Som" em todas as telas, lembrado no aparelho; nenhum som carrega informação que não esteja na tela | Cumprido | E2E `a11y` (liga, desliga e lembra depois de recarregar); revisão de código |
 | Partida de treino ("Como jogar"): axe-core nos dois temas, alvos de 44 px, painel em `aria-live`, destaque com contorno (não só cor) e rolagem até o próximo botão destacado | Cumprido | E2E `tutorial` |
 | Nova dinâmica: fichas com ícone **e** nome de cada característica, botão Riscar/Desfazer com nome do item e estado (`aria-pressed`), aviso do Investigador em `aria-live`, contador de erros na acusação; alvos de 44 px e axe-core nos dois temas | Cumprido | E2E `game`, `online`, `table`, `a11y` e `tutorial` |
+| v1.1: tela da pergunta (as duas perguntas com a dica, "Já perguntado" com texto e botão desativado), pergunta junto da resposta na pista, no caderno e na mesa, nota "Combina com a pista N" em texto; alvos de 44 px, teclado, 320 px e axe-core nos dois temas | Cumprido | E2E `game`, `online`, `a11y` e `tutorial` |
 | Leitor de tela real (TalkBack no Android, VoiceOver no iPhone ou Mac) | Fora do projeto por decisão do dono (17/12/2026) | Coberto só pelos testes automáticos desta tabela |
 
 ## Desempenho
 
 Medido em 27/11/2026 com `pnpm --filter @magnifier-cases/web perf` (Playwright e Chromium, celular Pixel 7 simulado, CPU 6 vezes mais lenta e rede 3G de 1,6 Mb/s com 150 ms de latência; mediana de 5 visitas). O tempo das telas inclui o clique do Playwright.
 
-| Item | Meta | Medido |
-| --- | --- | --- |
-| JavaScript do jogo (comprimido com gzip) | até 150 KB | 83 KB |
-| CSS (comprimido) | até 20 KB | 5 KB |
-| Primeira pintura na primeira visita (3G + CPU 6×) | até 2,5 s | 1,03 s |
-| Visita seguinte (service worker) | até 1 s | 0,19 s |
-| Montar o mistério no Perito (CPU 6×) | até 0,5 s | 0,09 s |
-| Começar a investigação (CPU 6×) | até 0,5 s | 0,11 s |
-| Abrir a escolha de suspeito (CPU 6×) | até 0,4 s | 0,09 s |
-| Confirmar e ver a pista (CPU 6×) | até 0,4 s | 0,20 s |
-| Jogada do bot (Node, cerca de 16 mil jogadas por política, 4 níveis, 4 assentos) | até 50 ms | casual: mediana 0,01 ms, p99 0,05 ms, máximo 2,3 ms; ideal: mediana 0,01 ms, máximo 4,4 ms |
-| Gerar um mistério (Node, 2.000 mistérios, 4 níveis) | até 50 ms | mediana 0,03 ms, p99 0,4 ms, máximo 2 ms |
+| Item | Meta | Medido (27/11/2026) | Medido na v1.1 (17/12/2026) |
+| --- | --- | --- | --- |
+| JavaScript do jogo (comprimido com gzip) | até 150 KB | 83 KB | 99 KB |
+| CSS (comprimido) | até 20 KB | 5 KB | 5 KB |
+| Primeira pintura na primeira visita (3G + CPU 6×) | até 2,5 s | 1,03 s | 1,22 s |
+| Visita seguinte (service worker) | até 1 s | 0,19 s | 0,27 s |
+| Montar o mistério no Perito (CPU 6×) | até 0,5 s | 0,09 s | 0,15 s |
+| Começar a investigação (CPU 6×) | até 0,5 s | 0,11 s | 0,16 s |
+| Abrir a escolha de suspeito (CPU 6×) | até 0,4 s | 0,09 s | 0,13 s |
+| Confirmar e ver a pista (CPU 6×) | até 0,4 s | 0,20 s | 0,21 s |
+| Jogada do bot (Node, cerca de 16 mil jogadas por política, 4 níveis, 4 assentos) | até 50 ms | casual: mediana 0,01 ms, p99 0,05 ms, máximo 2,3 ms; ideal: mediana 0,01 ms, máximo 4,4 ms | não medido de novo; a simulação de 10.000 mistérios por nível segue rápida (`docs/simulation/2026-12-17-v1-1.md`) |
+| Gerar um mistério (Node, 2.000 mistérios, 4 níveis) | até 50 ms | mediana 0,03 ms, p99 0,4 ms, máximo 2 ms | até 0,14 ms por mistério em média (relatório da v1.1) |
 
 Observações:
+
+- Na v1.1, o JavaScript cresceu com o conteúdo e as telas das Etapas 7 e 9 (fichas, textos dos pares, tela da pergunta); tudo continua dentro das metas. O script de medição passou a escolher a pergunta antes de confirmar (a escolha não entra no tempo).
 
 - No modo de um aparelho, o bot e o gerador rodam na mesma linha do navegador; mesmo o pior caso com CPU 6× fica longe de travar a tela.
 - No online e na mesa, o bot roda no servidor.

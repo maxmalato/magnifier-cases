@@ -82,13 +82,82 @@ describe('ações', () => {
     })
   })
 
+  it('interrogate: cada pergunta é uma carta; dá para voltar e fazer a outra (v1.1)', () => {
+    const base = makeState()
+    const both = makeState({
+      cards: [
+        ...base.cards,
+        {
+          id: 'suspect:baker-ze:where',
+          source: { type: 'suspect', id: 'baker-ze', question: 'where' },
+          effect: { kind: 'exclude-places', ids: ['market'] },
+          textKey: 't',
+          slots: {},
+          opened: false,
+        },
+      ],
+    })
+    const who = { type: 'interrogate', suspectId: 'baker-ze', question: 'who' } as const
+    const where = { type: 'interrogate', suspectId: 'baker-ze', question: 'where' } as const
+    expect(legalActions(viewFor(both))).toEqual(expect.arrayContaining([who, where]))
+    const r1 = ok(transition(both, who, A))
+    expect(r1.events[0]).toMatchObject({
+      type: 'testimony-given',
+      card: { source: { question: 'who' } },
+    })
+    expect(transition(r1.state, who, B)).toMatchObject({ reason: 'already-interrogated' })
+    expect(legalActions(viewFor(r1.state))).not.toContainEqual(who)
+    const r2 = ok(transition(r1.state, where, B))
+    expect(r2.state.actionsLeft).toBe(both.actionsLeft - 2)
+    expect(viewFor(r2.state).candidates.places).not.toContain('market')
+  })
+
+  it('pistas que se combinam: o caderno credita as duas cartas do par', () => {
+    const base = makeState()
+    const state = makeState({
+      cards: base.cards.map((c) =>
+        c.id === 'suspect:baker-ze:who'
+          ? { ...c, effect: { kind: 'culprit-visited', placeId: 'bakery' } as const }
+          : c.id === 'place:market'
+            ? {
+                ...c,
+                effect: {
+                  kind: 'visitors',
+                  placeId: 'bakery',
+                  ids: ['dog-biscuit', 'teacher-rita'],
+                } as const,
+              }
+            : c,
+      ),
+    })
+    const s1 = play(state, [{ type: 'interrogate', suspectId: 'baker-ze', question: 'who' }])
+    expect(viewFor(s1).candidates.suspects).toEqual(base.cast.suspects)
+    const s2 = play(s1, [{ type: 'move', placeId: 'market' }, { type: 'investigate' }])
+    const view = viewFor(s2)
+    expect(view.candidates.suspects).toEqual(['dog-biscuit', 'teacher-rita'])
+    expect(view.notebook.suspects.find((e) => e.id === 'mail-tiao')).toMatchObject({
+      status: 'eliminated',
+      byCardIds: ['suspect:baker-ze:who', 'place:market'],
+    })
+    expect(view.notebook.suspects.find((e) => e.id === 'teacher-rita')).toMatchObject({
+      status: 'open',
+      inGroupOf: ['suspect:baker-ze:who', 'place:market'],
+    })
+  })
+
   it('interrogate: de qualquer lugar, uma vez por suspeito', () => {
-    const r = ok(transition(makeState(), { type: 'interrogate', suspectId: 'baker-ze' }, A))
+    const r = ok(
+      transition(makeState(), { type: 'interrogate', suspectId: 'baker-ze', question: 'who' }, A),
+    )
     expect(r.events[0]).toMatchObject({ type: 'testimony-given' })
-    expect(transition(r.state, { type: 'interrogate', suspectId: 'baker-ze' }, B)).toMatchObject({
+    expect(
+      transition(r.state, { type: 'interrogate', suspectId: 'baker-ze', question: 'who' }, B),
+    ).toMatchObject({
       reason: 'already-interrogated',
     })
-    expect(transition(r.state, { type: 'interrogate', suspectId: 'cat-cleo' }, B)).toMatchObject({
+    expect(
+      transition(r.state, { type: 'interrogate', suspectId: 'cat-cleo', question: 'who' }, B),
+    ).toMatchObject({
       reason: 'unknown-suspect',
     })
   })
@@ -168,12 +237,12 @@ describe('acusação', () => {
 
   it('item descartado fica bloqueado', () => {
     // Seu Zé descarta Dona Lúcia e Profª Rita
-    const s = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+    const s = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze', question: 'who' }])
     expect(
       transition(s, { type: 'accuse', suspectId: 'miss-lucia', placeId: 'bakery' }, B),
     ).toMatchObject({ reason: 'suspect-eliminated' })
     // Tião descarta o Correio
-    const s2 = play(s, [{ type: 'interrogate', suspectId: 'mail-tiao' }])
+    const s2 = play(s, [{ type: 'interrogate', suspectId: 'mail-tiao', question: 'where' }])
     expect(
       transition(s2, { type: 'accuse', suspectId: 'dog-biscuit', placeId: 'post-office' }, A),
     ).toMatchObject({ reason: 'place-eliminated' })
@@ -181,7 +250,9 @@ describe('acusação', () => {
 
   it('a última ação sem acerto vira tempo esgotado', () => {
     const s = makeState({ actionsLeft: 1 })
-    const r = ok(transition(s, { type: 'interrogate', suspectId: 'teacher-rita' }, A))
+    const r = ok(
+      transition(s, { type: 'interrogate', suspectId: 'teacher-rita', question: 'who' }, A),
+    )
     expect(r.state.phase).toBe('timeout')
     expect(r.events.at(-1)).toMatchObject({ type: 'revealed' })
   })
@@ -199,12 +270,16 @@ describe('acusação na nova dinâmica (caderno da equipe e limite de erros)', (
 
   it('onde a equipe risca, dá para acusar um item já descartado (o motor não entrega a dedução)', () => {
     // Seu Zé descarta Dona Lúcia e Profª Rita
-    const auto = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+    const auto = play(makeState(), [
+      { type: 'interrogate', suspectId: 'baker-ze', question: 'who' },
+    ])
     expect(
       transition(auto, { type: 'accuse', suspectId: 'miss-lucia', placeId: 'bakery' }, B),
     ).toMatchObject({ reason: 'suspect-eliminated' })
     for (const level of ['investigator', 'expert', 'legend'] as const) {
-      const s = play(makeState({}, level), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+      const s = play(makeState({}, level), [
+        { type: 'interrogate', suspectId: 'baker-ze', question: 'who' },
+      ])
       const r = transition(s, { type: 'accuse', suspectId: 'miss-lucia', placeId: 'bakery' }, B)
       expect(r.ok, level).toBe(true)
       // a dupla aparece entre as ações possíveis
@@ -248,7 +323,9 @@ describe('acusação na nova dinâmica (caderno da equipe e limite de erros)', (
 
 describe('encerrar a partida', () => {
   it('termina na hora, sem gastar tempo, e revela a resposta', () => {
-    const state = play(makeState(), [{ type: 'interrogate', suspectId: 'baker-ze' }])
+    const state = play(makeState(), [
+      { type: 'interrogate', suspectId: 'baker-ze', question: 'who' },
+    ])
     const r = ok(endGame(state))
     expect(r.state.phase).toBe('ended')
     expect(r.state.actionsLeft).toBe(state.actionsLeft)
@@ -273,7 +350,7 @@ describe('encerrar a partida', () => {
     const timedOut = ok(
       transition(
         makeState({ actionsLeft: 1 }),
-        { type: 'interrogate', suspectId: 'teacher-rita' },
+        { type: 'interrogate', suspectId: 'teacher-rita', question: 'who' },
         A,
       ),
     ).state
@@ -284,11 +361,11 @@ describe('encerrar a partida', () => {
 describe('caso da seção 4.7', () => {
   it('o caminho do exemplo (7 ações) deixa um único par e a equipe vence', () => {
     const s = play(makeState(), [
-      { type: 'interrogate', suspectId: 'mail-tiao' },
-      { type: 'interrogate', suspectId: 'baker-ze' },
+      { type: 'interrogate', suspectId: 'mail-tiao', question: 'where' },
+      { type: 'interrogate', suspectId: 'baker-ze', question: 'who' },
       { type: 'move', placeId: 'bakery' },
       { type: 'investigate' },
-      { type: 'interrogate', suspectId: 'miss-lucia' },
+      { type: 'interrogate', suspectId: 'miss-lucia', question: 'who' },
       { type: 'move', placeId: 'school' },
       { type: 'investigate' },
     ])
@@ -311,27 +388,27 @@ describe('caderno', () => {
   it('descartado mostra a pista; grupo only-* marca "um dos N"', () => {
     const state = makeState({
       cards: makeState().cards.map((c) =>
-        c.id === 'suspect:dog-biscuit'
+        c.id === 'suspect:dog-biscuit:who'
           ? { ...c, effect: { kind: 'only-places', ids: ['school', 'lucia-backyard'] } as const }
           : c,
       ),
     })
     const s = play(state, [
-      { type: 'interrogate', suspectId: 'baker-ze' },
-      { type: 'interrogate', suspectId: 'dog-biscuit' },
+      { type: 'interrogate', suspectId: 'baker-ze', question: 'who' },
+      { type: 'interrogate', suspectId: 'dog-biscuit', question: 'who' },
     ])
     const view = viewFor(s)
     const lucia = view.notebook.suspects.find((e) => e.id === 'miss-lucia')
     expect(lucia).toEqual({
       id: 'miss-lucia',
       status: 'eliminated',
-      byCardIds: ['suspect:baker-ze'],
+      byCardIds: ['suspect:baker-ze:who'],
       inGroupOf: [],
     })
     const school = view.notebook.places.find((e) => e.id === 'school')
-    expect(school).toMatchObject({ status: 'open', inGroupOf: ['suspect:dog-biscuit'] })
+    expect(school).toMatchObject({ status: 'open', inGroupOf: ['suspect:dog-biscuit:who'] })
     const bakery = view.notebook.places.find((e) => e.id === 'bakery')
-    expect(bakery).toMatchObject({ status: 'eliminated', byCardIds: ['suspect:dog-biscuit'] })
+    expect(bakery).toMatchObject({ status: 'eliminated', byCardIds: ['suspect:dog-biscuit:who'] })
   })
 })
 
@@ -342,6 +419,14 @@ describe('parseAction', () => {
       placeId: 'bakery',
     })
     expect(parseAction({ type: 'investigate' })).toEqual({ type: 'investigate' })
+    // v1.1: o interrogatório leva a pergunta
+    expect(parseAction({ type: 'interrogate', suspectId: 'x', question: 'where' })).toEqual({
+      type: 'interrogate',
+      suspectId: 'x',
+      question: 'where',
+    })
+    expect(parseAction({ type: 'interrogate', suspectId: 'x' })).toBeNull()
+    expect(parseAction({ type: 'interrogate', suspectId: 'x', question: 'why' })).toBeNull()
     expect(parseAction({ type: 'investigate', extra: 1 })).toBeNull()
     expect(parseAction({ type: 'accuse', suspectId: 'x' })).toBeNull()
     expect(parseAction({ type: 'fly' })).toBeNull()

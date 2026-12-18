@@ -1,7 +1,13 @@
 import { difficultyOf, viewFor } from '@magnifier-cases/engine'
-import { makeState } from '@magnifier-cases/engine/testing'
+import { card, makeState } from '@magnifier-cases/engine/testing'
 import { describe, expect, it } from 'vitest'
-import { canCross, crossedIds, notebookRows, wrongAccusationsLeft } from './notebook.ts'
+import {
+  canCross,
+  crossedIds,
+  notebookRows,
+  pairMatches,
+  wrongAccusationsLeft,
+} from './notebook.ts'
 
 // Seu Zé (aberto) descarta Dona Lúcia e Profª Rita
 const viewAt = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
@@ -10,7 +16,7 @@ const viewAt = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
     ...s,
     params: difficultyOf(level),
     cards: s.cards.map((c) =>
-      c.id === 'suspect:baker-ze'
+      c.id === 'suspect:baker-ze:who'
         ? { ...c, opened: true, openedAtAction: 1, openedBySeat: 'seat-1' }
         : c,
     ),
@@ -56,5 +62,55 @@ describe('caderno por nível', () => {
     expect(wrongAccusationsLeft(viewAt('apprentice'))).toBeNull()
     expect(wrongAccusationsLeft(viewAt('expert'))).toBe(2)
     expect(wrongAccusationsLeft(viewAt('legend'))).toBe(1)
+  })
+})
+
+describe('pistas que se combinam (v1.1)', () => {
+  // pista 1: Seu Zé (aberta pelo viewAt); pista 2: ligação; pista 3: ruído; pista 4: o fato do par
+  const withPair = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
+    const base = viewAt(level)
+    const opened = (c: ReturnType<typeof card>, n: number) => ({
+      ...c,
+      opened: true as const,
+      openedAtAction: n,
+      openedBySeat: 'seat-1',
+    })
+    return {
+      ...base,
+      opened: [
+        ...base.opened,
+        opened(card('suspect', 'mail-tiao', { kind: 'culprit-visited', placeId: 'bakery' }), 2),
+        opened(card('place', 'market', { kind: 'none' }), 3),
+        opened(
+          card('place', 'bakery', {
+            kind: 'visitors',
+            placeId: 'bakery',
+            ids: ['dog-biscuit', 'baker-ze'],
+          }),
+          4,
+        ),
+      ],
+    }
+  }
+
+  it('Aprendiz e Investigador: as duas pistas do par apontam uma para a outra', () => {
+    for (const level of ['apprentice', 'investigator'] as const) {
+      const matches = pairMatches(withPair(level))
+      expect(matches.get('suspect:mail-tiao:who')).toEqual([4])
+      expect(matches.get('place:bakery')).toEqual([2])
+      expect(matches.has('place:market')).toBe(false)
+    }
+  })
+
+  it('Perito e Lenda: a equipe percebe sozinha', () => {
+    for (const level of ['expert', 'legend'] as const) {
+      expect(pairMatches(withPair(level)).size).toBe(0)
+    }
+  })
+
+  it('metade de um par sozinha não aponta nada', () => {
+    const view = withPair('investigator')
+    const half = { ...view, opened: view.opened.filter((c) => c.id !== 'place:bakery') }
+    expect(pairMatches(half).size).toBe(0)
   })
 })

@@ -8,8 +8,11 @@ import { clueTexts } from './party-cake/texts.ts'
 import { themeTexts } from './party-cake/ui.ts'
 import { partyCake } from './party-cake/theme.ts'
 
-/** Forma do nome: def ("a Padaria"), of ("da Padaria"), in ("na Padaria"), to ("à Padaria"). */
-export const forms = ['def', 'of', 'in', 'to'] as const
+/**
+ * Forma do nome: def ("a Padaria"), of ("da Padaria"), in ("na Padaria"), to ("à Padaria"),
+ * by ("pela Padaria", "by the Bakery").
+ */
+export const forms = ['def', 'of', 'in', 'to', 'by'] as const
 export type Form = (typeof forms)[number]
 /** Ligação da lista: and ("A, B e C"), or ("A, B ou C"), nor ("A, B nem C"). */
 export const joiners = ['and', 'or', 'nor'] as const
@@ -43,9 +46,10 @@ const PT_ARTICLES: Record<Form, Record<'m' | 'f', string>> = {
   of: { m: 'do ', f: 'da ' },
   in: { m: 'no ', f: 'na ' },
   to: { m: 'ao ', f: 'à ' },
+  by: { m: 'pelo ', f: 'pela ' },
 }
-const PT_BARE: Record<Form, string> = { def: '', of: 'de ', in: 'em ', to: 'a ' }
-const EN_BARE: Record<Form, string> = { def: '', of: 'of ', in: 'at ', to: 'to ' }
+const PT_BARE: Record<Form, string> = { def: '', of: 'de ', in: 'em ', to: 'a ', by: 'por ' }
+const EN_BARE: Record<Form, string> = { def: '', of: 'of ', in: 'at ', to: 'to ', by: 'by ' }
 
 /** Um item na forma pedida: formatItem('bakery', 'pt-BR', 'in') → "na Padaria". */
 export function formatItem(id: string, locale: Locale, form: Form = 'def'): string {

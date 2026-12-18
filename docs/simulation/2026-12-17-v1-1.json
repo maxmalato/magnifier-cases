@@ -1,0 +1,372 @@
+{
+  "meta": {
+    "label": "v1.1: perguntas e pistas que se combinam (Etapa 9)",
+    "runs": 10000,
+    "baseSeed": 1,
+    "engine": "magnifier-cases/engine"
+  },
+  "targets": {
+    "levels": {
+      "apprentice": {
+        "idealMin": 0.98,
+        "casual": {
+          "min": 0.8,
+          "max": 0.9
+        }
+      },
+      "investigator": {
+        "idealMin": 0.9,
+        "casual": {
+          "min": 0.6,
+          "max": 0.75
+        }
+      },
+      "expert": {
+        "idealMin": 0.75,
+        "casual": {
+          "min": 0.4,
+          "max": 0.55
+        }
+      },
+      "legend": {
+        "idealMin": 0.55,
+        "casual": {
+          "min": 0.2,
+          "max": 0.35
+        }
+      }
+    },
+    "minIdealRandomGap": 0.25,
+    "casualEnforced": false
+  },
+  "results": [
+    {
+      "level": "apprentice",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.9129,
+      "slack": {
+        "3": 30,
+        "4": 214,
+        "5": 1144,
+        "6": 3542,
+        "7": 5070
+      },
+      "avgMinCost": 4.6592,
+      "avgGenerationMs": 0.08254090859999959,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.9925,
+          "winRateCi95": {
+            "low": 0.9906096209104819,
+            "high": 0.994012126798918
+          },
+          "avgActionsUsed": 5.7676,
+          "avgSolvedAt": "15:22",
+          "endCauses": {
+            "won": 9925,
+            "timeout-actions": 0,
+            "timeout-accusation": 75,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 2.7331,
+          "avgCardsOpened": 3.0256
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.975,
+          "winRateCi95": {
+            "low": 0.9717526999365951,
+            "high": 0.9778824882095265
+          },
+          "avgActionsUsed": 5.948,
+          "avgSolvedAt": "15:25",
+          "endCauses": {
+            "won": 9750,
+            "timeout-actions": 0,
+            "timeout-accusation": 250,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 2.1425,
+          "avgCardsOpened": 3.4546
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.6857,
+          "winRateCi95": {
+            "low": 0.6765311216109293,
+            "high": 0.6947262561548282
+          },
+          "avgActionsUsed": 8.9225,
+          "avgSolvedAt": "16:29",
+          "endCauses": {
+            "won": 6857,
+            "timeout-actions": 0,
+            "timeout-accusation": 3143,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.5517,
+          "avgCardsOpened": 6.2373
+        }
+      ],
+      "idealRandomGap": 0.3068000000000001
+    },
+    {
+      "level": "investigator",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.5908,
+      "slack": {
+        "2": 204,
+        "3": 706,
+        "4": 1438,
+        "5": 3248,
+        "6": 4404
+      },
+      "avgMinCost": 4.9058,
+      "avgGenerationMs": 0.08374273939999885,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.9138,
+          "winRateCi95": {
+            "low": 0.9081389374687758,
+            "high": 0.9191432538046245
+          },
+          "avgActionsUsed": 6.4244,
+          "avgSolvedAt": "16:03",
+          "endCauses": {
+            "won": 9138,
+            "timeout-actions": 0,
+            "timeout-accusation": 862,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 1.917,
+          "avgCardsOpened": 4.476
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.8673,
+          "winRateCi95": {
+            "low": 0.8605094286857057,
+            "high": 0.8738084757481269
+          },
+          "avgActionsUsed": 6.6968,
+          "avgSolvedAt": "16:06",
+          "endCauses": {
+            "won": 8673,
+            "timeout-actions": 0,
+            "timeout-accusation": 1327,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 1.5399,
+          "avgCardsOpened": 4.7724
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.4252,
+          "winRateCi95": {
+            "low": 0.41554082553024096,
+            "high": 0.43491662273643283
+          },
+          "avgActionsUsed": 9.1196,
+          "avgSolvedAt": "16:58",
+          "endCauses": {
+            "won": 4252,
+            "timeout-actions": 0,
+            "timeout-accusation": 5748,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6821,
+          "avgCardsOpened": 6.2469
+        }
+      ],
+      "idealRandomGap": 0.4885999999999999
+    },
+    {
+      "level": "expert",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.4375,
+      "slack": {
+        "2": 2,
+        "3": 6,
+        "4": 34,
+        "5": 178,
+        "6": 558,
+        "7": 1395,
+        "8": 3259,
+        "9": 4568
+      },
+      "avgMinCost": 4.8655,
+      "avgGenerationMs": 0.11439073600001592,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.8747,
+          "winRateCi95": {
+            "low": 0.868067009108882,
+            "high": 0.8810452119402798
+          },
+          "avgActionsUsed": 8.7746,
+          "avgSolvedAt": "15:35",
+          "endCauses": {
+            "won": 8747,
+            "timeout-actions": 0,
+            "timeout-accusation": 1253,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6324,
+          "avgCardsOpened": 7.5705
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.8112,
+          "winRateCi95": {
+            "low": 0.8034105837505369,
+            "high": 0.8187504068833013
+          },
+          "avgActionsUsed": 9.2698,
+          "avgSolvedAt": "15:44",
+          "endCauses": {
+            "won": 8112,
+            "timeout-actions": 0,
+            "timeout-accusation": 1621,
+            "accusations-exhausted": 267
+          },
+          "avgWrongAccusations": 0.8269,
+          "avgCardsOpened": 7.2931
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.4721,
+          "winRateCi95": {
+            "low": 0.46232785572174706,
+            "high": 0.48189357217451223
+          },
+          "avgActionsUsed": 11.7149,
+          "avgSolvedAt": "16:38",
+          "endCauses": {
+            "won": 4721,
+            "timeout-actions": 0,
+            "timeout-accusation": 5279,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6398,
+          "avgCardsOpened": 8.1296
+        }
+      ],
+      "idealRandomGap": 0.4026
+    },
+    {
+      "level": "legend",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.38,
+      "slack": {
+        "0": 2,
+        "1": 12,
+        "2": 49,
+        "3": 176,
+        "4": 594,
+        "5": 1402,
+        "6": 3193,
+        "7": 4572
+      },
+      "avgMinCost": 4.8814,
+      "avgGenerationMs": 0.14020285159998674,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.6101,
+          "winRateCi95": {
+            "low": 0.6005000058589813,
+            "high": 0.6196154345934144
+          },
+          "avgActionsUsed": 9.4515,
+          "avgSolvedAt": "16:44",
+          "endCauses": {
+            "won": 6101,
+            "timeout-actions": 0,
+            "timeout-accusation": 3899,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.5231,
+          "avgCardsOpened": 8.6569
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.4888,
+          "winRateCi95": {
+            "low": 0.4790086402976857,
+            "high": 0.49859996158181624
+          },
+          "avgActionsUsed": 9.5681,
+          "avgSolvedAt": "16:39",
+          "endCauses": {
+            "won": 4888,
+            "timeout-actions": 0,
+            "timeout-accusation": 4416,
+            "accusations-exhausted": 696
+          },
+          "avgWrongAccusations": 0.7076,
+          "avgCardsOpened": 7.9033
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.2243,
+          "winRateCi95": {
+            "low": 0.21623119476809025,
+            "high": 0.23258054971215023
+          },
+          "avgActionsUsed": 10.6306,
+          "avgSolvedAt": "17:11",
+          "endCauses": {
+            "won": 2243,
+            "timeout-actions": 0,
+            "timeout-accusation": 7757,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.7926,
+          "avgCardsOpened": 7.246
+        }
+      ],
+      "idealRandomGap": 0.3858
+    }
+  ],
+  "issues": [
+    {
+      "level": "apprentice",
+      "severity": "warning",
+      "message": "bot casual 97.5% (meta: 80.0%–90.0%)"
+    },
+    {
+      "level": "investigator",
+      "severity": "warning",
+      "message": "bot casual 86.7% (meta: 60.0%–75.0%)"
+    },
+    {
+      "level": "expert",
+      "severity": "warning",
+      "message": "bot casual 81.1% (meta: 40.0%–55.0%)"
+    },
+    {
+      "level": "legend",
+      "severity": "warning",
+      "message": "bot casual 48.9% (meta: 20.0%–35.0%)"
+    }
+  ]
+}

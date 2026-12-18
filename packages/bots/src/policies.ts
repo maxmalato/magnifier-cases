@@ -14,6 +14,7 @@ import type { Action, CardSource, PublicView } from '@magnifier-cases/engine'
 import type { Rng } from '@magnifier-cases/engine'
 import {
   beliefOf,
+  completesPair,
   costToOpen,
   expectedGain,
   guessingIsSafe,
@@ -25,7 +26,8 @@ import { botParams, type BotParams } from './params.ts'
 
 /** Ação que abre (ou vai abrir) a carta desta origem. */
 function actionToOpen(view: PublicView, source: CardSource): Action {
-  if (source.type === 'suspect') return { type: 'interrogate', suspectId: source.id }
+  if (source.type === 'suspect')
+    return { type: 'interrogate', suspectId: source.id, question: source.question }
   return view.teamAt === source.id ? { type: 'investigate' } : { type: 'move', placeId: source.id }
 }
 
@@ -61,8 +63,9 @@ function idealDecision(
   ignorePartial: boolean,
   pick: (pairs: Pair[]) => Pair,
   ignoreMystery = false,
+  ignorePairs = false,
 ): Decision | null {
-  const belief = beliefOf(view, ignorePartial, ignoreMystery)
+  const belief = beliefOf(view, ignorePartial, ignoreMystery, ignorePairs)
   const pairs = openPairs(view, belief)
   // sem dupla possível na crença (não deveria acontecer): usa os candidatos do motor
   const options = pairs.length > 0 ? pairs : openPairs(view)
@@ -75,7 +78,10 @@ function idealDecision(
   for (const source of affordable(view)) {
     // carta apontada por uma pista-guia vale mais: ela é do caminho mais curto
     const bonus = pointedByLead(view, source) ? botParams.model.leadBonus : 1
-    const score = (bonus * expectedGain(view, source, belief)) / costToOpen(view, source)
+    // carta que completa um par começado: juntas, as duas fecham um grupo (quem não liga as
+    // pistas também não procura a outra metade)
+    const pair = !ignorePairs && completesPair(view, source) ? botParams.model.pairBonus : 1
+    const score = (bonus * pair * expectedGain(view, source, belief)) / costToOpen(view, source)
     if (score > 1e-9 && (best === null || score > best.score)) best = { source, score }
   }
   if (best) return { action: actionToOpen(view, best.source), reason: 'best-card' }
@@ -111,6 +117,7 @@ export function casualMove(
     rng.next() < params.ignorePartialRate,
     pick,
     rng.next() < params.misreadMysteryRate,
+    rng.next() < params.missPairRate,
   )
 }
 

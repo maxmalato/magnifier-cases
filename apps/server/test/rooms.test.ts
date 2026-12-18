@@ -171,7 +171,10 @@ describe('salas', () => {
     expect(room.suggestions).toEqual([{ seat: bruno.seat, target: 'option:move' }])
     bruno.send({ type: 'suggest', target: { kind: 'suspect', id: 'nobody' } })
     expect((await bruno.waitFor(isError)).code).toBe('invalidSuggestion')
-    ana.send({ type: 'action', action: { type: 'interrogate', suspectId: suspect } })
+    ana.send({
+      type: 'action',
+      action: { type: 'interrogate', suspectId: suspect, question: 'who' },
+    })
     await ana.room((r) => r.suggestions.length === 0 && r.game?.activeSeat === bruno.seat)
   })
 

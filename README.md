@@ -2,7 +2,7 @@
 
 [English version](README.en.md)
 
-Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser.
+Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser. Ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e algumas pistas só descartam quando ligadas a outra.
 
 Roda em celular, tablet, desktop e Smart TV com navegador, como PWA.
 
@@ -34,7 +34,7 @@ Detalhes e medições em [`docs/quality-checklist.md`](docs/quality-checklist.md
 
 ## Situação
 
-Versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado e a Etapa 8 (partidas reais) foi concluída. Próximas versões no `docs/ROADMAP.md`.
+Versão 1.1 (Etapa 9): ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e a partir do Investigador há pistas que só descartam quando ligadas a outra. Ela segue a versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado e a Etapa 8 (partidas reais) foi concluída. Próximas versões no `docs/ROADMAP.md`.
 
 ## Como rodar
 

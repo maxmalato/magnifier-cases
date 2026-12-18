@@ -4,6 +4,9 @@
 import {
   candidatesOf,
   cardCost,
+  cardIdOf,
+  isFact,
+  isLink,
   type CandidateLists,
   type CardSource,
   type PublicView,
@@ -12,20 +15,49 @@ import { botParams } from './params.ts'
 
 /**
  * Candidatos segundo o bot. `ignorePartial` esquece as pistas only-*; `ignoreMystery` não
- * entende os indícios misteriosos (Perito e Lenda). Os dois são defeitos do bot casual.
+ * entende os indícios misteriosos (Perito e Lenda); `ignorePairs` não liga as pistas que se
+ * combinam (v1.1). Os três são defeitos do bot casual.
  */
 export function beliefOf(
   view: PublicView,
   ignorePartial = false,
   ignoreMystery = false,
+  ignorePairs = false,
 ): CandidateLists {
   const mysterious = view.params.clueStyle === 'mysterious'
   const cards = view.opened.filter(
     (c) =>
       !(ignorePartial && c.effect.kind.startsWith('only')) &&
-      !(ignoreMystery && mysterious && c.trait),
+      !(ignoreMystery && mysterious && c.trait) &&
+      !(ignorePairs && (isLink(c.effect) || isFact(c.effect))),
   )
   return candidatesOf(view.cast, cards)
+}
+
+/**
+ * A carta desta origem provavelmente completa um par já começado (v1.1)? Toda ligação tem o
+ * seu fato no mistério: "quem levou passou por P" pede o caderno de visitas de P (no próprio
+ * lugar, quase sempre); "o bolo está por onde X passou" pede a rota de X (na resposta de X a
+ * "Onde você esteve hoje?", quase sempre). Só a visão pública: as cartas abertas.
+ */
+export function completesPair(view: PublicView, source: CardSource): boolean {
+  const effects = view.opened.map((c) => c.effect)
+  return effects.some((e) => {
+    if (e.kind === 'culprit-visited')
+      return (
+        source.type === 'place' &&
+        source.id === e.placeId &&
+        !effects.some((f) => f.kind === 'visitors' && f.placeId === e.placeId)
+      )
+    if (e.kind === 'hideout-on-route')
+      return (
+        source.type === 'suspect' &&
+        source.question === 'where' &&
+        source.id === e.suspectId &&
+        !effects.some((f) => f.kind === 'route' && f.suspectId === e.suspectId)
+      )
+    return false
+  })
 }
 
 /** Erros de acusação que ainda cabem no limite do nível (Infinity: sem limite). */
@@ -37,10 +69,7 @@ export function wrongAccusationsLeft(view: PublicView): number {
 /** A carta desta origem foi apontada por uma pista-guia já aberta? */
 export function pointedByLead(view: PublicView, source: CardSource): boolean {
   return view.opened.some(
-    (c) =>
-      c.effect.kind === 'lead' &&
-      c.effect.target.type === source.type &&
-      c.effect.target.id === source.id,
+    (c) => c.effect.kind === 'lead' && cardIdOf(c.effect.target) === cardIdOf(source),
   )
 }
 
@@ -167,7 +196,9 @@ export function expectedAfter(
       pHas * remainingAfter(view, 'only', n, c, srcIn, srcCand, traitGroup)
     )
   }
-  const pt = p.placeTargetRate
+  // a resposta de um suspeito fala do domínio da pergunta (v1.1); a carta de um lugar, de
+  // qualquer um, pela taxa do nível
+  const pt = source.type === 'suspect' ? (source.question === 'where' ? 1 : 0) : p.placeTargetRate
   return {
     suspects: pt * counts.suspects + (1 - pt) * domain('suspect'),
     places: (1 - pt) * counts.places + pt * domain('place'),

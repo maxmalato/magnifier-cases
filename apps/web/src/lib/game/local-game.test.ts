@@ -45,7 +45,7 @@ describe('partida local', () => {
   it('interrogar abre a tela da pista com número, mudanças e próxima vez', () => {
     const { g } = game()
     const suspectId = g.view.cast.suspects[0] as string
-    expect(g.tryAct({ type: 'interrogate', suspectId })).toBeNull()
+    expect(g.tryAct({ type: 'interrogate', suspectId, question: 'who' })).toBeNull()
     expect(g.overlay?.kind).toBe('clue')
     if (g.overlay?.kind === 'clue') {
       expect(g.overlay.number).toBe(1)
