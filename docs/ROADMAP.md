@@ -20,7 +20,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
-| 10 – v1.2: enigmas | Proposta em revisão pelo dono (18/12/2026) | `v1.2` |
+| 10 – v1.2: enigmas | Em andamento (proposta aprovada em 18/12/2026; passo 1 feito, em revisão) | `v1.2` |
 
 ## Etapa 0 – Fundação
 
@@ -176,11 +176,15 @@ Andamento:
 
 ## Etapa 10 – v1.2: enigmas
 
-Proposta em `docs/v1.2-proposal.md`, em revisão pelo dono desde 18/12/2026.
+Proposta em `docs/v1.2-proposal.md`, aprovada pelo dono em 18/12/2026 (seis pontos com as recomendações).
 
 - Bilhete rasgado (montar os pedaços pela borda e pelas palavras) e cadeado de símbolos (completar sequências), gerados pela semente, só em lugares.
 - Errar não gasta tempo; "Pular enigma" gasta 1 ação (inicial) e mostra a pista. Quem recebeu resolve; os outros sugerem.
 - Solucionador com o pior caso (pular), nova calibração, interface, "Como jogar" e testes.
+
+Andamento:
+
+- **Passo 1 (textos e desenhos):** feito, em revisão. Textos das telas de enigma e nomes dos 6 símbolos em PT e EN (`packages/content`), corte do texto da pista em pedaços (`splitNote`, com testes de propriedade), desenhos dos símbolos (`Icon.svelte`) e textos da interface listados na proposta (seção 8) para o passo 4.
 
 **Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
