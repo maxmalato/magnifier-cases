@@ -3,6 +3,7 @@ import { partyCake } from '@magnifier-cases/content'
 import { difficultyOf } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
 import { checkTargets } from './check.ts'
+import { enigmaTrialParams } from './enigma-trial.ts'
 import { FULL_RUN_SIZE } from './index.ts'
 import { playGame } from './play.ts'
 import { toMarkdown } from './report.ts'
@@ -67,6 +68,30 @@ describe('simulação', () => {
     expect(
       toMarkdown({ label: 'teste', runs: 20, baseSeed: 1, engine: 'x' }, fake, issues),
     ).toContain('## Metas')
+  })
+
+  it('com enigmas (ensaio da v1.2), as partidas terminam e contam os enigmas', () => {
+    for (const level of ['apprentice', 'legend'] as const) {
+      const params = enigmaTrialParams(level)
+      expect(params.enigmaCount.max).toBeGreaterThan(0)
+      for (const skill of botSkills)
+        for (let seed = 1; seed <= 15; seed++) {
+          const o = playGame(params, partyCake, seed, { skill, seed })
+          expect(o.enigmasSolved + o.enigmasSkipped).toBeLessThanOrEqual(params.enigmaCount.max)
+          if (skill === 'ideal') expect(o.enigmasSkipped).toBe(0)
+          if (skill === 'random') expect(o.enigmasSolved).toBe(0)
+        }
+    }
+    const results = simulate({
+      theme: partyCake,
+      levels: ['legend'],
+      skills: botSkills,
+      runs: 20,
+      baseSeed: 1,
+      paramsOf: enigmaTrialParams,
+    })
+    const md = toMarkdown({ label: 'teste', runs: 20, baseSeed: 1, engine: 'x' }, results, [])
+    expect(md).toContain('## Enigmas')
   })
 
   it('metas carregam dos dados', () => {

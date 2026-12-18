@@ -37,6 +37,10 @@ export interface BotResult {
   readonly endCauses: Record<EndCause, number>
   readonly avgWrongAccusations: number
   readonly avgCardsOpened: number
+  /** Enigmas por partida (v1.2): resolvidos, pulados e tentativas erradas. */
+  readonly avgEnigmasSolved: number
+  readonly avgEnigmasSkipped: number
+  readonly avgEnigmaWrongTries: number
 }
 
 export interface LevelResult {
@@ -75,6 +79,9 @@ function summarize(skill: BotSkill, outcomes: readonly GameOutcome[]): BotResult
     endCauses: causes,
     avgWrongAccusations: mean(outcomes.map((o) => o.wrongAccusations)),
     avgCardsOpened: mean(outcomes.map((o) => o.cardsOpened)),
+    avgEnigmasSolved: mean(outcomes.map((o) => o.enigmasSolved)),
+    avgEnigmasSkipped: mean(outcomes.map((o) => o.enigmasSkipped)),
+    avgEnigmaWrongTries: mean(outcomes.map((o) => o.enigmaWrongTries)),
   }
 }
 
