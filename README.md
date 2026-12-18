@@ -4,7 +4,7 @@
 
 Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser. Ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e algumas pistas só descartam quando ligadas a outra. Alguns lugares guardam a pista num bilhete rasgado ou numa caixa com cadeado de símbolos: a equipe monta ou abre para ler, ou pula gastando tempo.
 
-Roda em celular, tablet, desktop e Smart TV com navegador, como PWA.
+Roda em celular, tablet, desktop e Smart TV com navegador, como PWA. Quando sai uma versão nova, a tela inicial mostra o botão "Atualizar agora".
 
 ## Modos
 

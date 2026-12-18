@@ -21,6 +21,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
+| Correção v1.2.1: aviso de versão nova (PWA) | Pronta para a revisão do dono | `v1.2.1` |
 
 ## Etapa 0 – Fundação
 
@@ -191,6 +192,16 @@ Andamento:
 - **Passo 5 (Como jogar e fechamento):** aprovado pelo dono em 18/12/2026, com o texto do treino. O treino ganhou um passo (19 no total): o lugar da pista-chave traz um bilhete rasgado de 3 pedaços, e o painel ensina a tocar nos pedaços na ordem e em Conferir (os pedaços certos ficam destacados; a ordem errada vira aviso, sem contar erro). O bilhete fica nos dados (`tutorial.note`) e entra depois de gerar o mistério, para a semente 510 manter o mesmo caminho. E2E novos: bilhete só com o teclado e telas do enigma em 320 px. E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 107 KB, meta de 150 KB; `docs/quality-checklist.md`). Simulação reduzida da CI dentro das metas do bot ideal (o casual segue só como aviso). Texto novo, aprovado: o painel do treino no bilhete (`tutorial.enigma`), nos dois idiomas.
 
 **Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+## Correção v1.2.1 – aviso de versão nova (PWA)
+
+Pedido do dono em 18/12/2026: o app instalado continuava na v1.0 depois de duas publicações. O navegador só confere a versão nova quando o app abre do zero, e o app instalado no celular quase sempre volta do segundo plano; mesmo quando a versão nova chegava, a tela aberta seguia com o código antigo até a próxima abertura.
+
+- O service worker novo espera (`registerType: 'prompt'`, sem `skipWaiting`). A tela inicial mostra "Tem uma versão nova do jogo." e "Atualizar agora", que faz a versão nova assumir e recarrega a página. Só a tela inicial mostra o aviso: uma partida deste aparelho não fica salva.
+- Confere ao abrir e quando o app volta do segundo plano; sem conferência periódica (decisão do dono).
+- Registro próprio em `apps/web/src/lib/pwa` (sem `workbox-window`, sem dependência nova). Número da versão no rodapé da tela inicial, lido do campo `version` de `apps/web/package.json`.
+- Testes: unidade com um service worker de mentira e ponta a ponta com uma cópia do site num servidor próprio, trocando o `sw.js` como faria uma publicação (aviso, axe nos dois temas, 44 px e recarga com a versão nova).
+- Quem já tem o app instalado recebe esta versão do jeito antigo, uma última vez (fechar o app de verdade e abrir de novo, duas vezes).
 
 ## Depois da v1
 

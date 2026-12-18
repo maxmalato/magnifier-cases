@@ -4,7 +4,7 @@
 
 A cooperative deduction game for the browser, for 2 to 6 players (people or bots), 20 to 30 minutes, for all ages (8+). In the first case, the party cake has vanished: the team investigates places, questions suspects and accuses who took the cake and where it is hidden, before 6 PM. Every clue is true. Each suspect and each place has a card with traits (hat, glasses, grass, roof…): the clues talk about those traits, and the team matches them with the cards and crosses out in the notebook who it cannot be. When questioning, the team picks the question ("Did you see anyone?" or "Where were you today?"), and some clues only rule things out when linked to another one. Some places keep the clue on a torn note or in a box with a symbol lock: the team puts it together or opens it to read, or skips it and spends time.
 
-It runs on phones, tablets, desktops and Smart TVs with a browser, as a PWA.
+It runs on phones, tablets, desktops and Smart TVs with a browser, as a PWA. When a new version is out, the home screen shows an "Update now" button.
 
 ## Modes
 
