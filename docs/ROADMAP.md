@@ -21,7 +21,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
-| Correção v1.2.1: aviso de versão nova (PWA) | Pronta para a revisão do dono | `v1.2.1` |
+| Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
 
 ## Etapa 0 – Fundação
 
@@ -195,7 +195,7 @@ Andamento:
 
 ## Correção v1.2.1 – aviso de versão nova (PWA)
 
-Pedido do dono em 18/12/2026: o app instalado continuava na v1.0 depois de duas publicações. O navegador só confere a versão nova quando o app abre do zero, e o app instalado no celular quase sempre volta do segundo plano; mesmo quando a versão nova chegava, a tela aberta seguia com o código antigo até a próxima abertura.
+Concluída em 18/12/2026, com a revisão do dono e o merge na `main`. Pedido do dono em 18/12/2026: o app instalado continuava na v1.0 depois de duas publicações. O navegador só confere a versão nova quando o app abre do zero, e o app instalado no celular quase sempre volta do segundo plano; mesmo quando a versão nova chegava, a tela aberta seguia com o código antigo até a próxima abertura.
 
 - O service worker novo espera (`registerType: 'prompt'`, sem `skipWaiting`). A tela inicial mostra "Tem uma versão nova do jogo." e "Atualizar agora", que faz a versão nova assumir e recarrega a página. Só a tela inicial mostra o aviso: uma partida deste aparelho não fica salva.
 - Confere ao abrir e quando o app volta do segundo plano; sem conferência periódica (decisão do dono).
