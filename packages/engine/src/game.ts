@@ -1,6 +1,7 @@
 // Estado da partida, `transition` e `viewFor` (spec, seções 4 e 5). Tudo puro: nada muta a
 // entrada, nada lê relógio ou sorteia fora do PRNG. A única saída do estado é `viewFor`.
 import { z } from 'zod'
+import { answerFits, hintsOf, isRightAnswer } from './enigma.ts'
 import { generateMystery } from './generator.ts'
 import { candidates, candidatesOf, clockAt, derivedEffects } from './rules.ts'
 import type { DifficultyParams, ThemePack } from './schema.ts'
@@ -14,7 +15,10 @@ import {
   type GameState,
   type HintData,
   type NotebookEntry,
+  type EnigmaResult,
   type OpenedCard,
+  type PendingEnigma,
+  type PublicEnigma,
   type PublicView,
   type Reveal,
   type SeatId,
@@ -61,6 +65,11 @@ const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('investigate') }).strict(),
   z.object({ type: z.literal('interrogate'), suspectId: id, question: z.enum(questions) }).strict(),
   z.object({ type: z.literal('accuse'), suspectId: id, placeId: id }).strict(),
+  // a resposta do enigma: índices de pedaços ou de opções (o formato é conferido pelo motor)
+  z
+    .object({ type: z.literal('solve'), answer: z.array(z.int().min(0).max(31)).min(1).max(8) })
+    .strict(),
+  z.object({ type: z.literal('skip-enigma') }).strict(),
 ])
 
 /** Valida uma ação vinda do aparelho (formato). A regra é conferida por `transition`. */
@@ -79,6 +88,9 @@ function openedCard(card: ClueCard): OpenedCard {
     textKey: card.textKey,
     slots: card.slots,
     ...(card.trait ? { trait: card.trait } : {}),
+    ...(card.enigma && card.enigmaResult
+      ? { enigma: { kind: card.enigma.puzzle.kind, result: card.enigmaResult } }
+      : {}),
     openedAtAction: card.openedAtAction ?? 0,
     openedBySeat: card.openedBySeat ?? '',
   }
@@ -123,6 +135,72 @@ function openCard(state: GameState, cardId: string, seat: SeatId): readonly Clue
   )
 }
 
+/** Abre a carta do enigma pendente (resolvido ou pulado) e tira o enigma do estado. */
+function openEnigmaCard(state: GameState, pending: PendingEnigma, result: EnigmaResult): GameState {
+  const cards = state.cards.map((c) =>
+    c.id === pending.cardId
+      ? {
+          ...c,
+          opened: true,
+          openedAtAction: pending.atAction,
+          openedBySeat: pending.seat,
+          enigmaResult: result,
+        }
+      : c,
+  )
+  return { ...state, cards, pendingEnigma: undefined }
+}
+
+/** A vez passa ao próximo assento, em ordem fixa. */
+function passTurn(state: GameState, from: GameState, events: GameEvent[]): GameState {
+  const index = state.seats.indexOf(from.activeSeat)
+  const activeSeat = state.seats[(index + 1) % state.seats.length] as SeatId
+  events.push({ type: 'turn-started', seat: activeSeat, turn: state.turn })
+  return { ...state, activeSeat }
+}
+
+/** Evento de candidatos, se a lista mudou. */
+function candidatesEvent(before: GameState, after: GameState, events: GameEvent[]): void {
+  const a = candidates(before)
+  const b = candidates(after)
+  if (a.suspects.length !== b.suspects.length || a.places.length !== b.places.length)
+    events.push({ type: 'candidates-changed', candidates: b })
+}
+
+/**
+ * Resposta do enigma (v1.2): de graça. Errada, conta a tentativa (e dá uma ajuda a cada
+ * `enigmaHintAfter` erros); certa, abre a pista e a vez passa.
+ */
+function solveEnigma(
+  state: GameState,
+  pending: PendingEnigma,
+  answer: readonly number[],
+  seat: SeatId,
+): TransitionResult {
+  const card = state.cards.find((c) => c.id === pending.cardId)
+  const enigma = card?.enigma
+  if (!card || !enigma) return refuse('no-enigma')
+  if (!answerFits(enigma.puzzle, answer)) return refuse('invalid-answer')
+  const events: GameEvent[] = []
+  const kind = enigma.puzzle.kind
+  if (!isRightAnswer(enigma, answer)) {
+    const wrongTries = pending.wrongTries + 1
+    events.push({ type: 'enigma-wrong', seat, wrongTries })
+    const hintAfter = state.params.enigmaHintAfter
+    const hints = hintsOf(enigma, wrongTries, hintAfter)
+    if (hints > hintsOf(enigma, pending.wrongTries, hintAfter))
+      events.push({ type: 'enigma-hint', seat, hints })
+    return { ok: true, state: { ...state, pendingEnigma: { ...pending, wrongTries } }, events }
+  }
+  let next = { ...openEnigmaCard(state, pending, 'solved'), turn: state.turn + 1 }
+  const opened = next.cards.find((c) => c.id === card.id) as ClueCard
+  events.push({ type: 'enigma-solved', seat, kind })
+  events.push({ type: 'clue-found', seat, card: openedCard(opened) })
+  candidatesEvent(state, next, events)
+  next = passTurn(next, state, events)
+  return { ok: true, state: next, events }
+}
+
 /**
  * Aplica uma ação. Pura: devolve um estado novo e os eventos, ou o motivo da recusa (só um
  * código, nunca dados do mistério).
@@ -131,6 +209,12 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
   if (state.phase !== 'playing') return refuse('game-over')
   if (ctx.seat !== state.activeSeat) return refuse('not-your-turn')
   const seat = ctx.seat
+  // enigma pendente (v1.2): quem recebeu só resolve ou pula
+  const pending = state.pendingEnigma
+  if (pending && action.type !== 'solve' && action.type !== 'skip-enigma')
+    return refuse('enigma-pending')
+  if (action.type === 'solve')
+    return pending ? solveEnigma(state, pending, action.answer, seat) : refuse('no-enigma')
   const events: GameEvent[] = []
   let next: GameState
   let cost = 1
@@ -150,8 +234,30 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
       )
       if (!card) return refuse('unknown-place')
       if (card.opened) return refuse('already-investigated')
+      if (card.enigma) {
+        // a pista está atrás de um enigma: a carta só abre ao resolver ou pular
+        next = {
+          ...state,
+          pendingEnigma: { cardId: card.id, seat, atAction: state.turn + 1, wrongTries: 0 },
+        }
+        events.push({ type: 'enigma-found', seat, kind: card.enigma.puzzle.kind })
+        break
+      }
       next = { ...state, cards: openCard(state, card.id, seat) }
       const opened = next.cards.find((c) => c.id === card.id) as ClueCard
+      events.push({ type: 'clue-found', seat, card: openedCard(opened) })
+      break
+    }
+    case 'skip-enigma': {
+      if (!pending) return refuse('no-enigma')
+      // sem tempo para pular, a equipe ainda pode resolver (de graça)
+      if (state.actionsLeft < state.params.enigmaSkipCost) return refuse('no-time')
+      const kind = state.cards.find((c) => c.id === pending.cardId)?.enigma?.puzzle.kind
+      if (!kind) return refuse('no-enigma')
+      cost = state.params.enigmaSkipCost
+      next = openEnigmaCard(state, pending, 'skipped')
+      const opened = next.cards.find((c) => c.id === pending.cardId) as ClueCard
+      events.push({ type: 'enigma-skipped', seat, kind })
       events.push({ type: 'clue-found', seat, card: openedCard(opened) })
       break
     }
@@ -233,16 +339,9 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
     }
   }
 
-  const before = candidates(state)
   const actionsLeft = next.actionsLeft - cost
   next = { ...next, actionsLeft, turn: state.turn + 1 }
-  const after = candidates(next)
-  if (
-    after.suspects.length !== before.suspects.length ||
-    after.places.length !== before.places.length
-  ) {
-    events.push({ type: 'candidates-changed', candidates: after })
-  }
+  candidatesEvent(state, next, events)
   events.push({
     type: 'clock-advanced',
     actionsLeft: Math.max(0, actionsLeft),
@@ -250,18 +349,17 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
   })
 
   if (actionsLeft <= 0) {
-    // tempo esgotado (por ações ou por erro de acusação): revela a solução, sem punição
-    next = { ...next, phase: 'timeout' }
+    // tempo esgotado (por ações ou por erro de acusação): revela a solução, sem punição. Um
+    // enigma achado com a última ação fica fechado, como qualquer carta não aberta.
+    next = { ...next, phase: 'timeout', pendingEnigma: undefined }
     events.push({ type: 'timed-out' })
     events.push({ type: 'revealed', reveal: revealOf(next) })
     return { ok: true, state: next, events }
   }
 
-  // a vez passa ao próximo assento, em ordem fixa
-  const index = next.seats.indexOf(state.activeSeat)
-  const activeSeat = next.seats[(index + 1) % next.seats.length] as SeatId
-  next = { ...next, activeSeat }
-  events.push({ type: 'turn-started', seat: activeSeat, turn: next.turn })
+  // enigma achado: a vez fica com quem recebeu até resolver ou pular
+  if (next.pendingEnigma) return { ok: true, state: next, events }
+  next = passTurn(next, state, events)
   return { ok: true, state: next, events }
 }
 
@@ -272,7 +370,7 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
  */
 export function endGame(state: GameState): TransitionResult {
   if (state.phase !== 'playing') return refuse('game-over')
-  const next: GameState = { ...state, phase: 'ended' }
+  const next: GameState = { ...state, phase: 'ended', pendingEnigma: undefined }
   return {
     ok: true,
     state: next,
@@ -325,6 +423,29 @@ function notebookOf(
 }
 
 /**
+ * O enigma pendente como todos o veem: o desenho do enigma, sem a resposta pronta. No bilhete
+ * vai o texto da pista (exceção aprovada); no cadeado, nada da pista. O efeito nunca vai.
+ */
+function publicEnigmaOf(state: GameState): PublicEnigma | undefined {
+  const pending = state.pendingEnigma
+  const card = pending && state.cards.find((c) => c.id === pending.cardId)
+  const enigma = card?.enigma
+  if (!pending || !card || !enigma) return undefined
+  const hints = hintsOf(enigma, pending.wrongTries, state.params.enigmaHintAfter)
+  return {
+    source: card.source,
+    seat: pending.seat,
+    puzzle: enigma.puzzle,
+    wrongTries: pending.wrongTries,
+    hinted: enigma.answer.slice(0, hints),
+    canSkip: state.actionsLeft >= state.params.enigmaSkipCost,
+    ...(enigma.puzzle.kind === 'note'
+      ? { note: { textKey: card.textKey, slots: card.slots } }
+      : {}),
+  }
+}
+
+/**
  * O que um assento ou a mesa pode ver. NÃO é a identidade: sem a solução, a semente, o oráculo
  * e o conteúdo das cartas fechadas. A revelação só entra quando a partida acaba. Neste jogo
  * cooperativo todos veem o mesmo; o parâmetro `_viewer` fica para o kit.
@@ -358,7 +479,9 @@ export function viewFor(state: GameState, _viewer?: SeatId): PublicView {
     })),
     phase: state.phase,
   }
-  return state.phase === 'playing' ? view : { ...view, reveal: revealOf(state) }
+  if (state.phase !== 'playing') return { ...view, reveal: revealOf(state) }
+  const enigma = publicEnigmaOf(state)
+  return enigma ? { ...view, enigma } : view
 }
 
 /**
@@ -367,6 +490,9 @@ export function viewFor(state: GameState, _viewer?: SeatId): PublicView {
  */
 export function legalActions(view: PublicView): Action[] {
   if (view.phase !== 'playing') return []
+  // enigma pendente: só resolver ou pular. As respostas não são listadas (qualquer resposta com
+  // o formato do enigma é aceita; a certa sai da tela, ver solvePuzzle).
+  if (view.enigma) return view.enigma.canSkip ? [{ type: 'skip-enigma' }] : []
   const actions: Action[] = []
   for (const placeId of view.cast.places) {
     if (placeId !== view.teamAt) actions.push({ type: 'move', placeId })

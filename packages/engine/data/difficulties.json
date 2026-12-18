@@ -35,7 +35,20 @@
       "min": 2,
       "max": 3
     },
-    "pairHints": true
+    "pairHints": true,
+    "enigmaCount": {
+      "min": 0,
+      "max": 0
+    },
+    "enigmaKinds": {
+      "note": 1,
+      "lock": 1
+    },
+    "noteParts": 3,
+    "lockWheels": 3,
+    "lockPatterns": ["AB", "ABC"],
+    "enigmaSkipCost": 1,
+    "enigmaHintAfter": 3
   },
   {
     "id": "investigator",
@@ -73,7 +86,20 @@
       "min": 2,
       "max": 3
     },
-    "pairHints": true
+    "pairHints": true,
+    "enigmaCount": {
+      "min": 0,
+      "max": 0
+    },
+    "enigmaKinds": {
+      "note": 1,
+      "lock": 1
+    },
+    "noteParts": 3,
+    "lockWheels": 3,
+    "lockPatterns": ["AB", "ABC"],
+    "enigmaSkipCost": 1,
+    "enigmaHintAfter": 3
   },
   {
     "id": "expert",
@@ -111,7 +137,20 @@
       "min": 2,
       "max": 3
     },
-    "pairHints": false
+    "pairHints": false,
+    "enigmaCount": {
+      "min": 0,
+      "max": 0
+    },
+    "enigmaKinds": {
+      "note": 1,
+      "lock": 1
+    },
+    "noteParts": 4,
+    "lockWheels": 4,
+    "lockPatterns": ["AB", "ABC", "AAB", "ABB"],
+    "enigmaSkipCost": 1,
+    "enigmaHintAfter": 3
   },
   {
     "id": "legend",
@@ -149,6 +188,19 @@
       "min": 2,
       "max": 3
     },
-    "pairHints": false
+    "pairHints": false,
+    "enigmaCount": {
+      "min": 0,
+      "max": 0
+    },
+    "enigmaKinds": {
+      "note": 1,
+      "lock": 1
+    },
+    "noteParts": 4,
+    "lockWheels": 4,
+    "lockPatterns": ["AB", "ABC", "AAB", "ABB"],
+    "enigmaSkipCost": 1,
+    "enigmaHintAfter": 3
   }
 ]

@@ -1,6 +1,6 @@
 // Tipos do domínio (spec, seção 4). Campos marcados SECRETO nunca saem do motor ou do servidor:
 // a única saída é `viewFor` (PublicView).
-import type { ClueEffectKind, DifficultyParams, LevelId } from './schema.ts'
+import type { ClueEffectKind, DifficultyParams, EnigmaKind, LevelId, TearShape } from './schema.ts'
 
 export type SuspectId = string
 export type PlaceId = string
@@ -64,6 +64,54 @@ export interface TraitClue {
   readonly polarity: 'has' | 'lacks'
 }
 
+// ---- enigmas (v1.2, docs/v1.2-proposal.md) ----
+
+/** Borda de um pedaço do bilhete: reta (começo e fim) ou um formato de rasgo. */
+export type TearEdge = 'straight' | TearShape
+
+/** Pedaço do bilhete, na ordem em que aparece embaralhado (A, B, C…). */
+export interface NotePiece {
+  /** Que pedaço do texto ele mostra (0 = começo). A interface corta o texto com isso. */
+  readonly part: number
+  readonly top: TearEdge
+  readonly bottom: TearEdge
+}
+
+/** Roda do cadeado: a sequência para completar e as opções (ids dos símbolos do tema). */
+export interface LockWheel {
+  readonly sequence: readonly string[]
+  readonly options: readonly string[]
+}
+
+/**
+ * O enigma como todos o veem. A resposta sai da própria tela (bordas e sequências): é um
+ * desafio de lógica, não um segredo.
+ */
+export type EnigmaPuzzle =
+  | { readonly kind: 'note'; readonly pieces: readonly NotePiece[] }
+  | { readonly kind: 'lock'; readonly wheels: readonly LockWheel[] }
+
+export interface Enigma {
+  readonly puzzle: EnigmaPuzzle
+  /**
+   * SECRETO (só para conferir): no bilhete, os índices dos pedaços (na ordem embaralhada) na
+   * ordem de leitura; no cadeado, o índice da opção certa de cada roda.
+   */
+  readonly answer: readonly number[]
+}
+
+export type EnigmaResult = 'solved' | 'skipped'
+
+/** Enigma aberto por quem investigou, esperando resolver ou pular. */
+export interface PendingEnigma {
+  readonly cardId: CardId
+  /** Quem recebeu o enigma: só essa pessoa resolve ou pula (a vez fica com ela). */
+  readonly seat: SeatId
+  /** Número da ação de investigar (numera a pista quando ela abrir). */
+  readonly atAction: number
+  readonly wrongTries: number
+}
+
 /** Ids que preenchem o modelo de texto (ex.: { suspects: [...], source: [...] }). */
 export type Slots = Readonly<Record<string, readonly string[]>>
 
@@ -78,6 +126,10 @@ export interface ClueCard {
   readonly slots: Slots
   /** SECRETO enquanto a carta está fechada: a característica do indício, se for um. */
   readonly trait?: TraitClue
+  /** Só em lugares (v1.2): a pista fica atrás de um enigma. SECRETO até investigar. */
+  readonly enigma?: Enigma
+  /** Como o enigma foi vencido (depois de abrir). */
+  readonly enigmaResult?: EnigmaResult
   readonly opened: boolean
   readonly openedAtAction?: number
   readonly openedBySeat?: SeatId
@@ -135,6 +187,8 @@ export interface GameState {
   readonly turn: number
   readonly wrongAccusations: readonly WrongAccusation[]
   readonly phase: Phase
+  /** Enigma esperando resolver ou pular (v1.2). Ausente quando não há. */
+  readonly pendingEnigma?: PendingEnigma | undefined
 }
 
 export type Action =
@@ -142,6 +196,10 @@ export type Action =
   | { readonly type: 'investigate' }
   | { readonly type: 'interrogate'; readonly suspectId: SuspectId; readonly question: Question }
   | { readonly type: 'accuse'; readonly suspectId: SuspectId; readonly placeId: PlaceId }
+  /** Resposta do enigma pendente (de graça; errar não gasta tempo). */
+  | { readonly type: 'solve'; readonly answer: readonly number[] }
+  /** Pula o enigma pendente: gasta `enigmaSkipCost` ações e mostra a pista. */
+  | { readonly type: 'skip-enigma' }
 
 /** Quem age (o servidor confere antes; o motor confere de novo). */
 export interface Ctx {
@@ -156,6 +214,8 @@ export interface OpenedCard {
   readonly textKey: string
   readonly slots: Slots
   readonly trait?: TraitClue
+  /** A pista estava atrás de um enigma (v1.2): o tipo e como foi vencido. */
+  readonly enigma?: { readonly kind: EnigmaKind; readonly result: EnigmaResult }
   readonly openedAtAction: number
   readonly openedBySeat: SeatId
 }
@@ -216,6 +276,13 @@ export type GameEvent =
   /** Passou do limite de acusações erradas do nível. */
   | { readonly type: 'accusations-exhausted' }
   | { readonly type: 'revealed'; readonly reveal: Reveal }
+  // ---- enigmas (v1.2): o conteúdo do enigma vai na PublicView ----
+  | { readonly type: 'enigma-found'; readonly seat: SeatId; readonly kind: EnigmaKind }
+  | { readonly type: 'enigma-wrong'; readonly seat: SeatId; readonly wrongTries: number }
+  /** Uma ajuda: mais um pedaço no lugar ou mais uma roda certa (`hinted` na PublicView). */
+  | { readonly type: 'enigma-hint'; readonly seat: SeatId; readonly hints: number }
+  | { readonly type: 'enigma-solved'; readonly seat: SeatId; readonly kind: EnigmaKind }
+  | { readonly type: 'enigma-skipped'; readonly seat: SeatId; readonly kind: EnigmaKind }
 
 /** Motivos de recusa: só códigos, nunca dados do mistério. */
 export type RefusalReason =
@@ -231,6 +298,9 @@ export type RefusalReason =
   | 'suspect-eliminated'
   | 'place-eliminated'
   | 'already-accused'
+  | 'enigma-pending'
+  | 'no-enigma'
+  | 'invalid-answer'
 
 export type TransitionResult =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }
@@ -246,6 +316,27 @@ export interface NotebookEntry {
    * entram as duas cartas do par.
    */
   readonly inGroupOf: readonly CardId[]
+}
+
+/** Enigma pendente como todos o veem (v1.2). Nunca leva a resposta pronta. */
+export interface PublicEnigma {
+  readonly source: CardSource
+  /** Quem recebeu e resolve. */
+  readonly seat: SeatId
+  readonly puzzle: EnigmaPuzzle
+  readonly wrongTries: number
+  /**
+   * Ajudas já dadas: o começo da resposta (no bilhete, os primeiros pedaços na ordem de leitura;
+   * no cadeado, as primeiras rodas).
+   */
+  readonly hinted: readonly number[]
+  /** Dá tempo de pular (sobram pelo menos `enigmaSkipCost` ações). */
+  readonly canSkip: boolean
+  /**
+   * Só no bilhete (exceção aprovada em 18/12/2026): o texto da pista, que a interface corta em
+   * pedaços. O efeito só vale depois de montar ou pular. No cadeado, nada da pista sai.
+   */
+  readonly note?: { readonly textKey: string; readonly slots: Slots }
 }
 
 /** Decisão de 25/11/2026: todos os parâmetros do nível são públicos. */
@@ -272,6 +363,8 @@ export interface PublicView {
   }
   readonly wrongAccusations: readonly { readonly suspectId: SuspectId; readonly placeId: PlaceId }[]
   readonly phase: Phase
+  /** Só enquanto há um enigma esperando resolver ou pular. */
+  readonly enigma?: PublicEnigma
   /** Só quando a partida acabou. */
   readonly reveal?: Reveal
 }

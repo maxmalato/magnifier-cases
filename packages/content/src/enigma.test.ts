@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { enigmaSymbols, splitNote, symbolName } from './enigma.ts'
 import { locales } from './i18n.ts'
 import { clueTexts } from './party-cake/texts.ts'
+import { partyCake } from './party-cake/theme.ts'
 
 /** O maior número de pedaços previsto na proposta (Perito e Lenda). */
 const MAX_PARTS = 4
@@ -58,6 +59,10 @@ describe('bilhete rasgado: cortar o texto', () => {
 })
 
 describe('cadeado de símbolos', () => {
+  it('o tema entrega ao motor os mesmos símbolos, na mesma ordem', () => {
+    expect(partyCake.symbols).toEqual([...enigmaSymbols])
+  })
+
   it('6 símbolos, com nome nos dois idiomas, todos diferentes', () => {
     expect(enigmaSymbols).toHaveLength(6)
     for (const locale of locales) {

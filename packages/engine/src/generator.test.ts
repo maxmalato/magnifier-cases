@@ -14,7 +14,8 @@ import {
 import { candidatesOf, isFact, isLink, matchingPairs } from './rules.ts'
 import { levelIds } from './schema.ts'
 import { solve } from './solver.ts'
-import { testTheme } from './testing.ts'
+import { solvePuzzle } from './enigma.ts'
+import { testTheme, withEnigmas } from './testing.ts'
 import type { ClueCard } from './types.ts'
 
 const seedArb = fc.integer({ min: 0, max: 2 ** 32 - 1 })
@@ -309,5 +310,55 @@ describe('gerador de mistérios', () => {
       expect(average, p.id).toBeLessThan(50)
       expect(attempts).toBeGreaterThanOrEqual(runs)
     }
+  })
+})
+
+describe('enigmas no gerador (v1.2)', () => {
+  it('sem enigmas nos dados, nenhuma carta tem enigma', () => {
+    for (const p of difficulties) {
+      expect(p.enigmaCount).toEqual({ min: 0, max: 0 })
+      expect(generateMystery(p, testTheme, 1).cards.some((c) => c.enigma)).toBe(false)
+    }
+  })
+
+  it('enigmas só em lugares, na contagem do nível, com resposta única tirada da tela', () => {
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        const p = withEnigmas(level)
+        const m = generateMystery(p, testTheme, seed)
+        const withEnigma = m.cards.filter((c) => c.enigma)
+        expect(withEnigma.length).toBeGreaterThanOrEqual(p.enigmaCount.min)
+        expect(withEnigma.length).toBeLessThanOrEqual(p.enigmaCount.max)
+        for (const c of withEnigma) {
+          expect(c.source.type).toBe('place')
+          const enigma = c.enigma as NonNullable<ClueCard['enigma']>
+          expect(solvePuzzle(enigma.puzzle)).toEqual(enigma.answer)
+          if (enigma.puzzle.kind === 'note') expect(enigma.puzzle.pieces).toHaveLength(p.noteParts)
+          else expect(enigma.puzzle.wheels).toHaveLength(p.lockWheels)
+        }
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('o mistério é resolvível no pior caso (pulando todos os enigmas)', () => {
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        const p = withEnigmas(level)
+        const m = generateMystery(p, testTheme, seed)
+        const worst = solve(m.cards, m.cast, Number.POSITIVE_INFINITY, p.enigmaSkipCost)
+        expect(worst.minCost).toBe(m.oracle.minCost)
+        expect(m.oracle.slack).toBeGreaterThanOrEqual(p.minSlack)
+        // o custo de pular entra nas cartas-chave com enigma
+        const plain = solve(m.cards, m.cast).minCost ?? 0
+        expect(m.oracle.minCost).toBeGreaterThanOrEqual(plain)
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('mesma semente, mesmos enigmas', () => {
+    const p = withEnigmas('legend')
+    expect(generateMystery(p, testTheme, 99)).toEqual(generateMystery(p, testTheme, 99))
   })
 })

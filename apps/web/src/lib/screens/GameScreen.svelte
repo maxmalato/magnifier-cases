@@ -72,7 +72,10 @@
         return t('confirm.investigate', { place: formatItem(game.view.teamAt, loc) })
       case 'move':
         return t('confirm.move', { place: formatItem(action.placeId, loc, 'to') })
+      // enigmas (v1.2): a tela do enigma vem no passo 4
       case 'accuse':
+      case 'solve':
+      case 'skip-enigma':
         return ''
     }
   }

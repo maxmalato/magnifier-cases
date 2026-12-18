@@ -3,10 +3,9 @@
 // e dá nome aos símbolos.
 import type { Locale } from './i18n.ts'
 import { themeText } from './format.ts'
+import type { EnigmaSymbol } from './party-cake/symbols.ts'
 
-/** Símbolos do cadeado, na ordem em que o motor os conhece (desenhos em apps/web). */
-export const enigmaSymbols = ['cake', 'candle', 'star', 'moon', 'flower', 'balloon'] as const
-export type EnigmaSymbol = (typeof enigmaSymbols)[number]
+export { enigmaSymbols, type EnigmaSymbol } from './party-cake/symbols.ts'
 
 /** Nome do símbolo no idioma pedido ("Estrela", "Star"). */
 export const symbolName = (symbol: EnigmaSymbol, locale: Locale): string =>

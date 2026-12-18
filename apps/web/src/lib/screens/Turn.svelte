@@ -77,10 +77,12 @@
           ? t('hint.investigate', { place: formatItem(here, loc) })
           : a.type === 'move'
             ? t('hint.move', { place: formatItem(a.placeId, loc, 'to') })
-            : t('hint.accuse', {
-                suspect: formatItem(a.suspectId, loc),
-                place: formatItem(a.placeId, loc, 'in'),
-              })
+            : a.type === 'accuse'
+              ? t('hint.accuse', {
+                  suspect: formatItem(a.suspectId, loc),
+                  place: formatItem(a.placeId, loc, 'in'),
+                })
+              : null
   }
 </script>
 
