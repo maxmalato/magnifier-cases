@@ -139,3 +139,43 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   })
 }
+
+/** Aperta Tab até o foco chegar no alvo (no máximo `max` vezes). */
+async function tabTo(page: Page, target: ReturnType<Page['locator']>, max = 40) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  await expect(target).toBeFocused()
+}
+
+test('o bilhete se monta só com o teclado', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'teclado físico: desktop')
+  const { seed, place, enigma } = caseOf('note')
+  await openEnigma(page, 'note', seed, place)
+  for (const i of enigma.answer) {
+    const piece = page.getByRole('button', { name: new RegExp(`^Pedaço ${letter(i)}:`) })
+    await tabTo(page, piece)
+    expect(await piece.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+    await page.keyboard.press('Enter')
+  }
+  await tabTo(page, page.getByRole('button', { name: 'Conferir' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Bruno resolveu o enigma! Vocês montaram o bilhete!')).toBeVisible()
+})
+
+test.describe('tela estreita (320 px, zoom de 400%)', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('o bilhete e o cadeado cabem sem rolagem lateral', async ({ page }) => {
+    for (const kind of ['note', 'lock'] as const) {
+      const { seed, place } = caseOf(kind)
+      await openEnigma(page, kind, seed, place)
+      await settle(page)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        kind,
+      ).toBeLessThanOrEqual(320)
+    }
+  })
+})
