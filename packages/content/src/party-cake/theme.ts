@@ -2,6 +2,7 @@
 // um subconjunto por nível. Nomes, textos e arte são originais e fictícios. Validado pelo
 // schema do motor ao carregar.
 import { parseThemePack, type ClueEffectKind, type ThemePack } from '@magnifier-cases/engine'
+import { enigmaSymbols } from './symbols.ts'
 
 /**
  * Características das fichas (nova dinâmica, docs/new-dynamics.md, seção 3; aprovadas pelo dono
@@ -105,6 +106,8 @@ export const partyCake: ThemePack = parseThemePack({
     ...suspectTraits.map((id) => ({ id, domain: 'suspect' as const, nameKey: `trait.${id}` })),
     ...placeTraits.map((id) => ({ id, domain: 'place' as const, nameKey: `trait.${id}` })),
   ],
+  // símbolos do cadeado (v1.2): nomes em ui.ts (`symbol.ID`), desenhos em apps/web
+  symbols: [...enigmaSymbols],
   templates: templates.map(([id, effectKind, sourceType]) => ({
     id,
     effectKind,

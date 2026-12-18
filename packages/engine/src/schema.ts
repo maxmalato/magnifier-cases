@@ -27,6 +27,38 @@ const range = (min: number) =>
     .object({ min: z.int().min(min), max: z.int().min(min) })
     .refine((r) => r.min <= r.max, 'min maior que max')
 
+// ---- enigmas (v1.2, docs/v1.2-proposal.md) ----
+/** Tipos de enigma: bilhete rasgado e cadeado de símbolos. */
+export const enigmaKinds = ['note', 'lock'] as const
+export type EnigmaKind = (typeof enigmaKinds)[number]
+/**
+ * Formatos dos rasgos do bilhete. Num bilhete, cada rasgo tem um formato diferente: assim só uma
+ * ordem encaixa as bordas, e o bilhete tem no máximo um pedaço a mais que os formatos.
+ */
+export const tearShapes = ['zigzag', 'waves', 'teeth'] as const
+export type TearShape = (typeof tearShapes)[number]
+/** Opções de cada roda do cadeado (regras do enigma, seção 4 da proposta). */
+export const LOCK_OPTIONS = 4
+
+/**
+ * Padrão de uma roda do cadeado ("AB", "AAB"…): letras A a D, começando por A e na ordem em que
+ * aparecem, sem ser repetição de um padrão menor ("ABAB" não vale: é "AB").
+ */
+const LockPatternSchema = z
+  .string()
+  .regex(/^[A-D]{2,6}$/, 'use de 2 a 6 letras de A a D')
+  .refine((p) => {
+    const order = [...new Set(p)].join('')
+    return 'ABCD'.startsWith(order) && order.length >= 2
+  }, 'as letras começam por A, seguem a ordem e usam pelo menos 2')
+  .refine(
+    (p) =>
+      ![...Array(p.length).keys()]
+        .slice(1)
+        .some((size) => p.length % size === 0 && p.slice(0, size).repeat(p.length / size) === p),
+    'o padrão repete um padrão menor',
+  )
+
 /** "18:00" → minutos desde a meia-noite. */
 export function minutesOf(time: string): number {
   const [h, m] = time.split(':').map(Number)
@@ -82,6 +114,27 @@ export const DifficultyParamsSchema = z
     routeSize: range(1),
     /** O caderno mostra "Combina com a pista N" quando as duas pistas de um par estão abertas. */
     pairHints: z.boolean(),
+    // ---- v1.2 (Etapa 10, docs/v1.2-proposal.md) ----
+    /** Quantos lugares guardam a pista atrás de um enigma, por mistério. */
+    enigmaCount: range(0),
+    /** Pesos do sorteio do tipo de cada enigma. */
+    enigmaKinds: z
+      .object({ note: z.number().min(0), lock: z.number().min(0) })
+      .strict()
+      .refine((w) => w.note + w.lock > 0, 'pelo menos um tipo com peso'),
+    /** Pedaços do bilhete rasgado (no máximo um a mais que os formatos de rasgo). */
+    noteParts: z
+      .int()
+      .min(2)
+      .max(tearShapes.length + 1),
+    /** Rodas do cadeado de símbolos. */
+    lockWheels: z.int().min(1).max(6),
+    /** Padrões das rodas do cadeado (sorteados por roda). */
+    lockPatterns: z.array(LockPatternSchema).min(1),
+    /** Ações que custa pular um enigma (mostra a pista do mesmo jeito). */
+    enigmaSkipCost: z.int().min(1),
+    /** A cada tantas tentativas erradas, o jogo coloca um pedaço ou acerta uma roda. */
+    enigmaHintAfter: z.int().min(1),
     /** Tentativas do gerador antes de desistir (MysteryGenerationError). */
     maxAttempts: z.int().min(1),
   })
@@ -91,6 +144,7 @@ export const DifficultyParamsSchema = z
     (p) => p.actionsTotal * p.actionMinutes <= minutesOf(p.deadline),
     'o relógio começaria antes da meia-noite',
   )
+  .refine((p) => p.enigmaCount.max <= p.placeCount, 'mais enigmas do que lugares')
 export type DifficultyParams = z.infer<typeof DifficultyParamsSchema>
 
 export const DifficultiesSchema = z
@@ -149,6 +203,8 @@ export const ThemePackSchema = z
     places: z.array(CastItemSchema).min(2),
     templates: z.array(ClueTemplateSchema).min(1),
     traits: z.array(TraitSchema).min(2),
+    /** Símbolos do cadeado (v1.2): o nome e o desenho de cada um ficam no conteúdo e na web. */
+    symbols: z.array(slug).min(LOCK_OPTIONS),
   })
   .superRefine((theme, ctx) => {
     const ids = [...theme.suspects, ...theme.places].map((i) => i.id)
@@ -159,6 +215,8 @@ export const ThemePackSchema = z
     const templateIds = theme.templates.map((t) => t.id)
     if (new Set(templateIds).size !== templateIds.length)
       ctx.addIssue({ code: 'custom', message: 'ids de modelo repetidos' })
+    if (new Set(theme.symbols).size !== theme.symbols.length)
+      ctx.addIssue({ code: 'custom', message: 'símbolos repetidos' })
     traitProblems(theme).forEach((message) => ctx.addIssue({ code: 'custom', message }))
     // todo tipo de efeito precisa de um modelo para cada origem (lugar e suspeito)
     for (const kind of clueEffectKinds) {

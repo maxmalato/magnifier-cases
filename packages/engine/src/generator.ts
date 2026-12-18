@@ -11,7 +11,8 @@
 import { createRng, normalizeSeed, type Rng } from './rng.ts'
 import { derivedEffects } from './rules.ts'
 import type { ClueTemplate, DifficultyParams, ThemePack } from './schema.ts'
-import { solve } from './solver.ts'
+import { buildEnigma, pickEnigmaKind } from './enigma.ts'
+import { eliminationMask, solve } from './solver.ts'
 import {
   questions,
   type Cast,
@@ -475,15 +476,16 @@ function resolveLeads(
         c.source.id !== card.source.id &&
         (c.source.type === 'suspect' || visitorsOf(visits, cast, c.source.id).length > 0),
     )
-    if (targets.length === 0)
-      return withTemplate(
+    if (targets.length === 0) {
+      const noise = withTemplate(
         rng,
         theme,
         { id: card.id, source: card.source, opened: false },
-        {
-          kind: 'none',
-        },
+        { kind: 'none' },
       )
+      // o enigma do lugar continua (só o conteúdo virou ruído)
+      return card.enigma ? { ...noise, enigma: card.enigma } : noise
+    }
     const target = rng.pick(targets).source
     return {
       ...card,
@@ -495,6 +497,37 @@ function resolveLeads(
       },
     }
   })
+}
+
+/**
+ * Enigmas (v1.2): sorteia quantos e em que lugares (só lugares) e monta cada um. Decisão de
+ * 18/12/2026 (enigma visível no mapa): a pista atrás do enigma é sempre útil (descarta algo
+ * sozinha: nunca ruído, pista-guia ou metade de um par) e, quando dá, uma das pistas que
+ * bastam (`keyCardIds` da prova sem enigmas). O conteúdo da pista não muda. Null se o
+ * mistério não tem lugares úteis suficientes (o gerador tenta de novo).
+ */
+function addEnigmas(
+  rng: Rng,
+  params: DifficultyParams,
+  theme: ThemePack,
+  cast: Cast,
+  cards: readonly ClueCard[],
+  keyCardIds: readonly string[],
+): ClueCard[] | null {
+  const count = rng.range(params.enigmaCount.min, params.enigmaCount.max)
+  const useful = cards.filter((c) => c.source.type === 'place' && eliminationMask(c, cast) !== 0)
+  if (useful.length < count) return null
+  const key = useful.filter((c) => keyCardIds.includes(c.id)).map((c) => c.id)
+  const others = useful.filter((c) => !keyCardIds.includes(c.id)).map((c) => c.id)
+  const chosen = [...rng.shuffle(key), ...rng.shuffle(others)].slice(0, count)
+  return cards.map((card) =>
+    chosen.includes(card.id)
+      ? {
+          ...card,
+          enigma: buildEnigma(rng, pickEnigmaKind(rng, params.enigmaKinds), params, theme.symbols),
+        }
+      : card,
+  )
 }
 
 /** Uma tentativa: elenco, solução e cartas (ainda sem passar pelo solucionador). */
@@ -547,8 +580,18 @@ export function generateMysteryWithStats(
   for (let attempt = 1; attempt <= params.maxAttempts; attempt++) {
     const drafted = draft(rng, params, theme)
     if (!drafted) continue
-    const { cast, solution, cards, visits } = drafted
-    const result = solve(cards, cast, maxCost)
+    const { cast, solution, visits } = drafted
+    const plain = solve(drafted.cards, cast, maxCost)
+    if (!plain.unique || plain.minCost === null) continue
+    // enigmas depois da primeira prova (para preferir as pistas que bastam) e prova de novo com o
+    // custo de pular (pior caso). Sem enigmas no nível, o sorteador não é chamado: as sementes
+    // antigas geram o mesmo mistério.
+    const withEnigmas = params.enigmaCount.max > 0
+    const cards = withEnigmas
+      ? addEnigmas(rng, params, theme, cast, drafted.cards, plain.keyCardIds)
+      : drafted.cards
+    if (!cards) continue
+    const result = withEnigmas ? solve(cards, cast, maxCost, params.enigmaSkipCost) : plain
     if (!result.unique || result.minCost === null) continue
     // segurança: o par que sobra é a solução sorteada (toda carta é verdadeira)
     if (

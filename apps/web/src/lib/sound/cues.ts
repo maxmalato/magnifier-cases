@@ -18,7 +18,9 @@ function cueOf(event: GameEvent, mySeat: SeatId | null): Cue | null {
     case 'accusations-exhausted':
       return 'timed-out'
     case 'accused-wrong':
+    case 'enigma-wrong':
       return 'wrong'
+    case 'enigma-found':
     case 'clue-found':
     case 'testimony-given':
       return 'clue'

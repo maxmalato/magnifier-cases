@@ -19,3 +19,4 @@ export {
   type Joiner,
 } from './format.ts'
 export { tutorial } from './party-cake/tutorial.ts'
+export { enigmaSymbols, splitNote, symbolName, type EnigmaSymbol } from './enigma.ts'

@@ -10,12 +10,25 @@
 //   5. Sem carta útil que caiba no relógio, acusa (chute).
 //
 // O casual é o ideal com defeitos (dados em bot-params.json). O aleatório abre cartas ao acaso.
-import type { Action, CardSource, PublicView } from '@magnifier-cases/engine'
+//
+// Enigmas (v1.2): a resposta sai da tela (bordas e sequências, `solvePuzzle`). O ideal resolve
+// sempre; o casual resolve com uma taxa por tipo e, se não, erra algumas vezes e pula; o
+// aleatório pula. Sem tempo para pular, todos acabam resolvendo (errar é de graça).
+import {
+  solvePuzzle,
+  type Action,
+  type CardSource,
+  type EnigmaKind,
+  type EnigmaPuzzle,
+  type PublicEnigma,
+  type PublicView,
+} from '@magnifier-cases/engine'
 import type { Rng } from '@magnifier-cases/engine'
 import {
   beliefOf,
   completesPair,
   costToOpen,
+  enigmaAt,
   expectedGain,
   guessingIsSafe,
   openPairs,
@@ -56,6 +69,60 @@ export interface Decision {
     | 'mistake'
     | 'early-guess'
     | 'random-card'
+    | 'enigma-solve'
+    | 'enigma-wrong'
+    | 'enigma-skip'
+}
+
+// ---------- Enigmas (v1.2) ----------
+
+/** Resposta tirada só da tela; sem uma única resposta (não acontece), a ordem que aparece. */
+function rightAnswer(puzzle: EnigmaPuzzle): number[] {
+  const answer = solvePuzzle(puzzle)
+  if (answer) return answer
+  const n = puzzle.kind === 'note' ? puzzle.pieces.length : puzzle.wheels.length
+  return Array.from({ length: n }, (_, i) => (puzzle.kind === 'note' ? i : 0))
+}
+
+/** Uma resposta errada com o formato do enigma (gira os pedaços ou muda a primeira roda). */
+function wrongAnswer(puzzle: EnigmaPuzzle): number[] {
+  const right = rightAnswer(puzzle)
+  if (puzzle.kind === 'note') return [...right.slice(1), right[0] as number]
+  const options = puzzle.wheels[0]?.options.length ?? 1
+  return [((right[0] ?? 0) + 1) % options, ...right.slice(1)]
+}
+
+const solveIt = (enigma: PublicEnigma): Decision => ({
+  action: { type: 'solve', answer: rightAnswer(enigma.puzzle) },
+  reason: 'enigma-solve',
+})
+const skipOrSolve = (enigma: PublicEnigma): Decision =>
+  enigma.canSkip ? { action: { type: 'skip-enigma' }, reason: 'enigma-skip' } : solveIt(enigma)
+
+/** Bot ideal: resolve sempre. */
+export function idealEnigma(enigma: PublicEnigma): Decision {
+  return solveIt(enigma)
+}
+
+/**
+ * Bot casual: na primeira tentativa, resolve com a taxa do tipo. Se não conseguiu, erra até
+ * `enigmaGiveUpAfter` vezes e pula (ou resolve, se não der tempo de pular).
+ */
+export function casualEnigma(
+  enigma: PublicEnigma,
+  rng: Rng,
+  params: BotParams['casual'],
+): Decision {
+  const rate = enigma.puzzle.kind === 'note' ? params.noteSolveRate : params.lockSolveRate
+  if (enigma.wrongTries === 0 && rng.next() < rate) return solveIt(enigma)
+  if (enigma.wrongTries < params.enigmaGiveUpAfter)
+    return { action: { type: 'solve', answer: wrongAnswer(enigma.puzzle) }, reason: 'enigma-wrong' }
+  return skipOrSolve(enigma)
+}
+
+/** Bot aleatório: pula. */
+export function randomEnigma(enigma: PublicEnigma): Decision {
+  return skipOrSolve(enigma)
 }
 
 function idealDecision(
@@ -64,6 +131,8 @@ function idealDecision(
   pick: (pairs: Pair[]) => Pair,
   ignoreMystery = false,
   ignorePairs = false,
+  /** Ações a mais que o bot espera gastar num enigma (o casual às vezes pula). */
+  enigmaRisk: (kind: EnigmaKind) => number = () => 0,
 ): Decision | null {
   const belief = beliefOf(view, ignorePartial, ignoreMystery, ignorePairs)
   const pairs = openPairs(view, belief)
@@ -81,7 +150,11 @@ function idealDecision(
     // carta que completa um par começado: juntas, as duas fecham um grupo (quem não liga as
     // pistas também não procura a outra metade)
     const pair = !ignorePairs && completesPair(view, source) ? botParams.model.pairBonus : 1
-    const score = (bonus * pair * expectedGain(view, source, belief)) / costToOpen(view, source)
+    // lugar com enigma visível (v1.2): a pista atrás dele é forte, mas pode custar o pular
+    const kind = enigmaAt(view, source)
+    const enigma = kind ? botParams.model.enigmaBonus : 1
+    const cost = costToOpen(view, source) + (kind ? enigmaRisk(kind) : 0)
+    const score = (bonus * pair * enigma * expectedGain(view, source, belief)) / cost
     if (score > 1e-9 && (best === null || score > best.score)) best = { source, score }
   }
   if (best) return { action: actionToOpen(view, best.source), reason: 'best-card' }
@@ -118,6 +191,10 @@ export function casualMove(
     pick,
     rng.next() < params.misreadMysteryRate,
     rng.next() < params.missPairRate,
+    // sem resolver, pula: o custo esperado do enigma é a chance de pular vezes o custo
+    (kind) =>
+      (1 - (kind === 'note' ? params.noteSolveRate : params.lockSolveRate)) *
+      view.params.enigmaSkipCost,
   )
 }
 

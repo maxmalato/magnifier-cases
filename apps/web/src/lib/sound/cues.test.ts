@@ -23,6 +23,12 @@ describe('sons', () => {
     expect(cueFor([{ type: 'clock-advanced', actionsLeft: 3, clock: '15:00' }])).toBeNull()
   })
 
+  it('enigma: achar toca como pista; errar, o som de erro (v1.2)', () => {
+    expect(cueFor([{ type: 'enigma-found', seat: 'seat-1', kind: 'lock' }])).toBe('clue')
+    expect(cueFor([{ type: 'enigma-wrong', seat: 'seat-1', wrongTries: 1 }])).toBe('wrong')
+    expect(cueFor([{ type: 'enigma-hint', seat: 'seat-1', hints: 1 }])).toBeNull()
+  })
+
   it('"sua vez" só toca no aparelho de quem vai jogar', () => {
     const started: GameEvent[] = [{ type: 'turn-started', seat: 'seat-2', turn: 2 }]
     expect(cueFor(started)).toBeNull()

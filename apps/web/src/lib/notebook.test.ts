@@ -70,8 +70,11 @@ describe('pistas que se combinam (v1.1)', () => {
   const withPair = (level: 'apprentice' | 'investigator' | 'expert' | 'legend') => {
     const base = viewAt(level)
     const opened = (c: ReturnType<typeof card>, n: number) => ({
-      ...c,
-      opened: true as const,
+      id: c.id,
+      source: c.source,
+      effect: c.effect,
+      textKey: c.textKey,
+      slots: c.slots,
       openedAtAction: n,
       openedBySeat: 'seat-1',
     })

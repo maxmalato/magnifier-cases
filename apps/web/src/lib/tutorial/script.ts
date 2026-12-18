@@ -30,6 +30,7 @@ export type StepKey =
   | 'cross'
   | 'move'
   | 'investigate'
+  | 'enigma'
   | 'accuse'
   | 'done'
 
@@ -55,7 +56,8 @@ export interface Step {
 /**
  * Nível do treino: o Aprendiz, mas com o caderno que a equipe preenche (com a conferência do
  * Investigador), para ensinar a cruzar a pista com as fichas, e com a frase final que diz a
- * característica. Sem a dica de jogada: o próprio treino já diz o que fazer.
+ * característica. Sem a dica de jogada: o próprio treino já diz o que fazer. O gerador não põe
+ * enigmas (com 0, o mistério não muda): o bilhete do treino entra em `tutorialState`.
  */
 export function tutorialParams(): DifficultyParams {
   return {
@@ -63,16 +65,28 @@ export function tutorialParams(): DifficultyParams {
     suggestEnabled: false,
     notebookMode: 'checked',
     clueStyle: 'explicit',
+    enigmaCount: { min: 0, max: 0 },
   }
 }
 
+/**
+ * O mistério do treino. A pista do lugar que o roteiro investiga ganha o bilhete rasgado fixo do
+ * conteúdo (v1.2), para ensinar o enigma sem mudar o caminho do treino.
+ */
 export function tutorialState(): GameState {
-  return newGame({
+  const state = newGame({
     params: tutorialParams(),
     theme: partyCake,
     seats: [TUTORIAL_SEAT],
     seed: tutorial.seed,
   })
+  const place = state.oracle.keyCardIds.find((id) =>
+    state.cards.some((c) => c.id === id && c.source.type === 'place'),
+  )
+  return {
+    ...state,
+    cards: state.cards.map((c) => (c.id === place ? { ...c, enigma: tutorial.note } : c)),
+  }
 }
 
 /** Primeiro as pistas que descartam suspeitos, depois as que descartam lugares. */
@@ -151,17 +165,22 @@ export function buildScript(state: GameState): Step[] {
       })
       at = place
     }
-    steps.push(
-      {
-        key: 'investigate',
+    steps.push({
+      key: 'investigate',
+      kind: 'act',
+      action: { type: 'investigate' },
+      guide: ['investigate', 'confirm'],
+      place,
+    })
+    // v1.2: o bilhete rasgado; os pedaços ficam destacados um de cada vez, na ordem de leitura
+    if (card.enigma)
+      steps.push({
+        key: 'enigma',
         kind: 'act',
-        action: { type: 'investigate' },
-        guide: ['investigate', 'confirm'],
-        place,
-      },
-      { key: 'readClue', kind: 'ok', guide: ['ok'] },
-      crossStep(card),
-    )
+        action: { type: 'solve', answer: [...card.enigma.answer] },
+        guide: [...card.enigma.answer.map((i) => `piece:${i}`), 'enigma-check'],
+      })
+    steps.push({ key: 'readClue', kind: 'ok', guide: ['ok'] }, crossStep(card))
   }
   const { culpritId, hideoutId } = state.solution
   steps.push(

@@ -1,6 +1,14 @@
 // Textos montados a partir da visão pública (nomes vêm do conteúdo, frases da interface).
-import { formatItem, formatList, nameOf, themeText, type Locale } from '@magnifier-cases/content'
-import type { ClueEffect, LevelId, Phase, Question } from '@magnifier-cases/engine'
+import {
+  formatItem,
+  formatList,
+  nameOf,
+  symbolName,
+  themeText,
+  type EnigmaSymbol,
+  type Locale,
+} from '@magnifier-cases/content'
+import type { ClueEffect, EnigmaPuzzle, LevelId, Phase, Question } from '@magnifier-cases/engine'
 import type { SuggestionTarget } from '@magnifier-cases/protocol'
 import { t, type MessageKey } from '../i18n.ts'
 
@@ -70,8 +78,39 @@ export function endTitleKey(phase: Phase): MessageKey {
   return 'reveal.timeout'
 }
 
+/** Letra do pedaço do bilhete, na ordem embaralhada (A, B, C, D). */
+export const pieceLetter = (index: number): string => String.fromCharCode(65 + index)
+
+/** Nome de um símbolo do cadeado ("Estrela"). Os ids vêm do tema. */
+export const symbolText = (id: string, locale: Locale): string =>
+  symbolName(id as EnigmaSymbol, locale)
+
+/**
+ * Resposta de enigma em palavras: no bilhete, as letras dos pedaços ("B, A, C"); no cadeado, os
+ * símbolos escolhidos ("Estrela, Lua, Flor"). Sem o enigma (já resolvido), só os números.
+ */
+export function answerText(
+  answer: readonly number[],
+  puzzle: EnigmaPuzzle | undefined,
+  locale: Locale,
+): string {
+  if (puzzle?.kind === 'note') return answer.map(pieceLetter).join(', ')
+  if (puzzle?.kind === 'lock')
+    return answer
+      .map((option, wheel) => {
+        const id = puzzle.wheels[wheel]?.options[option]
+        return id ? symbolText(id, locale) : '?'
+      })
+      .join(', ')
+  return answer.map((n) => n + 1).join(', ')
+}
+
 /** Texto de uma sugestão (opinar): "interrogar o Seu Zé", "ir à Padaria". */
-export function suggestionText(target: SuggestionTarget, locale: Locale): string {
+export function suggestionText(
+  target: SuggestionTarget,
+  locale: Locale,
+  puzzle?: EnigmaPuzzle,
+): string {
   switch (target.kind) {
     case 'option': {
       const key: Record<typeof target.option, MessageKey> = {
@@ -93,5 +132,7 @@ export function suggestionText(target: SuggestionTarget, locale: Locale): string
         suspect: formatItem(target.suspectId, locale),
         place: formatItem(target.placeId, locale, 'in'),
       })
+    case 'answer':
+      return answerText(target.answer, puzzle, locale)
   }
 }

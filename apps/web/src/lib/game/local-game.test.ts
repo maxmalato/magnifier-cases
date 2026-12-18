@@ -1,5 +1,5 @@
 import { partyCake } from '@magnifier-cases/content'
-import { difficultyOf, legalActions } from '@magnifier-cases/engine'
+import { difficultyOf, legalActions, solvePuzzle } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
 import { LocalGame, type Seat } from './local-game.svelte.ts'
 import { setupError } from './setup.ts'
@@ -174,5 +174,34 @@ describe('montagem da equipe', () => {
         { kind: 'bot', name: '' },
       ]),
     ).toBeNull()
+  })
+
+  it('enigma (v1.2): a vez fica com quem achou, errar é de graça e resolver abre a pista', () => {
+    const { g } = game()
+    const place = g.view.unopened.find((u) => u.enigma)?.source.id as string
+    expect(place).toBeTruthy()
+    expect(g.tryAct({ type: 'move', placeId: place })).toBeNull()
+    // Bruno investiga o lugar do enigma
+    expect(g.tryAct({ type: 'investigate' })).toBeNull()
+    const enigma = g.view.enigma
+    expect(enigma?.seat).toBe('seat-2')
+    expect(g.overlay).toBeNull()
+    expect(g.canAct).toBe(true)
+    if (!enigma) return
+    const answer = solvePuzzle(enigma.puzzle)
+    if (!answer) throw new Error('enigma sem resposta única')
+    const left = g.view.actionsLeft
+    expect(g.tryAct({ type: 'solve', answer: [...answer].reverse() })).toBeNull()
+    expect(g.view.enigma?.wrongTries).toBe(1)
+    expect(g.view.actionsLeft).toBe(left)
+    expect(g.tryAct({ type: 'solve', answer })).toBeNull()
+    expect(g.view.enigma).toBeUndefined()
+    expect(g.overlay?.kind).toBe('clue')
+    if (g.overlay?.kind === 'clue') {
+      expect(g.overlay.seat.name).toBe('Bruno')
+      expect(g.overlay.via).toBe('investigate')
+      expect(g.overlay.card.enigma?.result).toBe('solved')
+      expect(g.overlay.next?.name).toBe('Ana')
+    }
   })
 })

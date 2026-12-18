@@ -37,7 +37,7 @@ async function crossOut(page: Page) {
 test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Como jogar' }).click()
-  await expect(coach(page).getByText('Passo 1 de 18')).toBeVisible()
+  await expect(coach(page).getByText('Passo 1 de 19')).toBeVisible()
   await expect(coach(page).getByText('Toda pista é verdadeira.', { exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Vez de Detetive' })).toBeVisible()
   // durante o treino, o botão "Como jogar" some e não há "Encerrar partida"
@@ -81,7 +81,20 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
   await expect(coach(page).getByText('Chegaram!', { exact: false })).toBeVisible()
   await guided(page, '.option').click()
+  await expect(page.getByRole('dialog')).toContainText('Lá tem um bilhete rasgado.')
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
+
+  // v1.2: o bilhete rasgado; o treino destaca um pedaço de cada vez, na ordem de leitura
+  await expect(
+    coach(page).getByText('A pista está num bilhete rasgado!', { exact: false }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Um bilhete rasgado!' })).toBeVisible()
+  await noViolations(page, 'treino: bilhete')
+  for (let i = 0; i < 3; i++) await guided(page, 'button.piece').click()
+  await guided(page, '.btn').filter({ hasText: 'Conferir' }).click()
+  await expect(
+    page.getByText('Detetive resolveu o enigma! Vocês montaram o bilhete!'),
+  ).toBeVisible()
   await coach(page).getByRole('button', { name: 'OK' }).click()
   await crossOut(page)
 
@@ -96,7 +109,7 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
     .click()
 
   await expect(page.locator('main').getByText('Mistério resolvido', { exact: true })).toBeVisible()
-  await expect(coach(page).getByText('Passo 18 de 18')).toBeVisible()
+  await expect(coach(page).getByText('Passo 19 de 19')).toBeVisible()
   await coach(page).getByRole('button', { name: 'Sair do treino' }).click()
   await expect(page.getByRole('button', { name: 'Jogar neste aparelho' })).toBeVisible()
 })

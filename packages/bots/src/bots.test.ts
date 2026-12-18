@@ -4,6 +4,7 @@ import {
   newGame,
   transition,
   viewFor,
+  type Action,
   type GameState,
   type PublicView,
 } from '@magnifier-cases/engine'
@@ -17,11 +18,12 @@ import {
   botParams,
   botSkills,
   completesPair,
+  enigmaAt,
   expectedAfter,
   guessingIsSafe,
   suggest,
 } from './index.ts'
-import { testTheme } from '@magnifier-cases/engine/testing'
+import { testTheme, withEnigmas } from '@magnifier-cases/engine/testing'
 
 const SEATS = ['seat-1', 'seat-2']
 
@@ -197,5 +199,124 @@ describe('parâmetros dos bots', () => {
     expect(BotParamsSchema.safeParse({ ...botParams, random: { accuseMaxPairs: 0 } }).success).toBe(
       false,
     )
+  })
+})
+
+describe('bots e enigmas (v1.2)', () => {
+  /** Partida com enigmas até o primeiro enigma pendente (o ideal joga até lá). */
+  function untilEnigma(level: (typeof levelIds)[number], seed: number): GameState | null {
+    let state = newGame({ params: withEnigmas(level), theme: testTheme, seats: SEATS, seed })
+    for (let step = 0; step < 60 && state.phase === 'playing'; step++) {
+      if (state.pendingEnigma) return state
+      const seat = state.activeSeat
+      // vai direto a um lugar com carta fechada e investiga (acha o enigma mais cedo)
+      const view = viewFor(state, seat)
+      const place = view.unopened.find((u) => u.source.type === 'place')?.source.id
+      const action =
+        place && view.teamAt === place
+          ? ({ type: 'investigate' } as const)
+          : place
+            ? ({ type: 'move', placeId: place } as const)
+            : botMove(view, seat, { skill: 'ideal', seed: 1 })
+      const r = transition(state, action, { seat })
+      if (!r.ok) throw new Error(r.reason)
+      state = r.state
+    }
+    return null
+  }
+
+  const pending = untilEnigma('legend', 3) as GameState
+
+  it('toda jogada de todo bot é aceita e a partida termina, com enigmas', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...levelIds),
+        fc.constantFrom(...botSkills),
+        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+        (level, skill, seed, botSeed) => {
+          let state = newGame({ params: withEnigmas(level), theme: testTheme, seats: SEATS, seed })
+          for (let step = 0; step < 80 && state.phase === 'playing'; step++) {
+            const seat = state.activeSeat
+            const action = botMove(viewFor(state, seat), seat, { skill, seed: botSeed })
+            const result = transition(state, action, { seat })
+            expect(result.ok, `${skill}: ${JSON.stringify(action)}`).toBe(true)
+            if (result.ok) state = result.state
+          }
+          expect(state.phase).not.toBe('playing')
+        },
+      ),
+      { numRuns: 200 },
+    )
+  })
+
+  it('um lugar com enigma visível rende mais: a pista atrás dele nunca é vazia', () => {
+    const view = viewFor(start('investigator', 5))
+    const place = view.unopened.find((u) => u.source.type === 'place')?.source
+    if (!place) throw new Error('sem lugar fechado')
+    const counts = { suspects: view.cast.suspects.length, places: view.cast.places.length }
+    const plain = expectedAfter(view, place, counts, true)
+    const marked = {
+      ...view,
+      unopened: view.unopened.map((u) =>
+        u.source === place ? { ...u, enigma: 'note' as const } : u,
+      ),
+    }
+    expect(enigmaAt(marked, place)).toBe('note')
+    const strong = expectedAfter(marked, place, counts, true)
+    expect(strong.suspects * strong.places).toBeLessThan(plain.suspects * plain.places)
+  })
+
+  it('o ideal resolve, o aleatório pula', () => {
+    const view = viewFor(pending)
+    const ideal = botDecision(view, pending.activeSeat, { skill: 'ideal', seed: 1 })
+    expect(ideal?.reason).toBe('enigma-solve')
+    const r = transition(pending, ideal?.action as Action, { seat: pending.activeSeat })
+    expect(r.ok && r.events.some((e) => e.type === 'enigma-solved')).toBe(true)
+    expect(botDecision(view, pending.activeSeat, { skill: 'random', seed: 1 })).toEqual({
+      action: { type: 'skip-enigma' },
+      reason: 'enigma-skip',
+    })
+    // a dica de jogada (Aprendiz) mostra a resposta do ideal
+    expect(suggest({ ...view, params: difficultyOf('apprentice') }, 'seat-1')?.reason).toBe(
+      'enigma-solve',
+    )
+  })
+
+  it('o casual resolve com a taxa do tipo; se não, erra e pula', () => {
+    const view = viewFor(pending)
+    const enigma = view.enigma as NonNullable<PublicView['enigma']>
+    const rate = enigma.puzzle.kind === 'note' ? 'noteSolveRate' : 'lockSolveRate'
+    const reasons = Array.from(
+      { length: 400 },
+      (_, seed) => botDecision(view, pending.activeSeat, { skill: 'casual', seed })?.reason,
+    )
+    const solved = reasons.filter((r) => r === 'enigma-solve').length / reasons.length
+    expect(solved).toBeGreaterThan(botParams.casual[rate] - 0.08)
+    expect(solved).toBeLessThan(botParams.casual[rate] + 0.08)
+    expect(new Set(reasons)).toEqual(new Set(['enigma-solve', 'enigma-wrong']))
+    // depois das tentativas, pula
+    const tried = { ...view, enigma: { ...enigma, wrongTries: botParams.casual.enigmaGiveUpAfter } }
+    expect(botDecision(tried, pending.activeSeat, { skill: 'casual', seed: 1 })?.reason).toBe(
+      'enigma-skip',
+    )
+    // a resposta errada é mesmo errada e não gasta tempo
+    const wrong = reasons.indexOf('enigma-wrong')
+    const action = botMove(view, pending.activeSeat, { skill: 'casual', seed: wrong })
+    const r = transition(pending, action, { seat: pending.activeSeat })
+    expect(r.ok && r.events[0]?.type).toBe('enigma-wrong')
+  })
+
+  it('sem tempo para pular, todos resolvem', () => {
+    const view = viewFor(pending)
+    const enigma = view.enigma as NonNullable<PublicView['enigma']>
+    const tight = {
+      ...view,
+      enigma: { ...enigma, canSkip: false, wrongTries: botParams.casual.enigmaGiveUpAfter },
+    }
+    for (const skill of botSkills)
+      expect(botDecision(tight, pending.activeSeat, { skill, seed: 1 })?.reason).toBe(
+        'enigma-solve',
+      )
   })
 })

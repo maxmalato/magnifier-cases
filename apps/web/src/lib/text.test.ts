@@ -40,4 +40,26 @@ describe('perguntas do interrogatório (v1.1)', () => {
     )
     expect(suggestionText({ kind: 'suspect', id: 'cat-cleo' }, 'pt-BR')).toBe('interrogar a Cleo')
   })
+
+  it('sugestão de resposta do enigma: letras no bilhete, símbolos no cadeado', () => {
+    const note = {
+      kind: 'note' as const,
+      pieces: [
+        { part: 1, top: 'zigzag' as const, bottom: 'straight' as const },
+        { part: 0, top: 'straight' as const, bottom: 'zigzag' as const },
+      ],
+    }
+    const lock = {
+      kind: 'lock' as const,
+      wheels: [
+        { sequence: ['star', 'moon', 'star'], options: ['cake', 'moon', 'star', 'flower'] },
+        { sequence: ['cake', 'cake', 'candle'], options: ['candle', 'cake', 'moon', 'star'] },
+      ],
+    }
+    const answer = { kind: 'answer' as const, answer: [1, 0] }
+    expect(suggestionText(answer, 'pt-BR', note)).toBe('B, A')
+    expect(suggestionText(answer, 'pt-BR', lock)).toBe('Lua, Vela')
+    expect(suggestionText(answer, 'en', lock)).toBe('Moon, Candle')
+    expect(suggestionText(answer, 'en')).toBe('2, 1')
+  })
 })

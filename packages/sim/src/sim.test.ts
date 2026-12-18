@@ -69,6 +69,29 @@ describe('simulação', () => {
     ).toContain('## Metas')
   })
 
+  it('com enigmas (v1.2), as partidas terminam e contam os enigmas', () => {
+    for (const level of ['apprentice', 'legend'] as const) {
+      const params = difficultyOf(level)
+      expect(params.enigmaCount.max).toBeGreaterThan(0)
+      for (const skill of botSkills)
+        for (let seed = 1; seed <= 15; seed++) {
+          const o = playGame(params, partyCake, seed, { skill, seed })
+          expect(o.enigmasSolved + o.enigmasSkipped).toBeLessThanOrEqual(params.enigmaCount.max)
+          if (skill === 'ideal') expect(o.enigmasSkipped).toBe(0)
+          if (skill === 'random') expect(o.enigmasSolved).toBe(0)
+        }
+    }
+    const results = simulate({
+      theme: partyCake,
+      levels: ['legend'],
+      skills: botSkills,
+      runs: 20,
+      baseSeed: 1,
+    })
+    const md = toMarkdown({ label: 'teste', runs: 20, baseSeed: 1, engine: 'x' }, results, [])
+    expect(md).toContain('## Enigmas')
+  })
+
   it('metas carregam dos dados', () => {
     expect(targets.minIdealRandomGap).toBeGreaterThan(0)
   })

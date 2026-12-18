@@ -57,6 +57,27 @@ export function toMarkdown(
       lines.push(
         `| ${r.level} | ${b.skill} | ${num(b.avgActionsUsed)} | ${b.avgSolvedAt ?? '–'} | ${b.endCauses.won} | ${b.endCauses['timeout-actions']} | ${b.endCauses['timeout-accusation']} | ${b.endCauses['accusations-exhausted']} | ${num(b.avgWrongAccusations)} | ${num(b.avgCardsOpened)} |`,
       )
+  // enigmas (v1.2): só quando algum nível tem enigmas
+  if (results.some((r) => r.bots.some((b) => b.avgEnigmasSolved + b.avgEnigmasSkipped > 0))) {
+    lines.push('', '## Enigmas', '')
+    for (const r of results)
+      if (r.enigmaKeyRate !== null)
+        lines.push(
+          `- ${r.level}: ${pct(r.enigmaKeyRate)} das pistas atrás de enigmas são do caminho mais curto.`,
+        )
+    lines.push('')
+    lines.push(
+      '| Nível | Bot | Partidas com enigma | Resolvidos por partida | Pulados por partida | Pulados (dos abertos) | Tentativas erradas por partida |',
+    )
+    lines.push('| --- | --- | --- | --- | --- | --- | --- |')
+    for (const r of results)
+      for (const b of r.bots) {
+        const opened = b.avgEnigmasSolved + b.avgEnigmasSkipped
+        lines.push(
+          `| ${r.level} | ${b.skill} | ${pct(b.enigmaGameRate)} | ${num(b.avgEnigmasSolved)} | ${num(b.avgEnigmasSkipped)} | ${opened > 0 ? pct(b.avgEnigmasSkipped / opened) : '–'} | ${num(b.avgEnigmaWrongTries)} |`,
+        )
+      }
+  }
   lines.push('', '## Gerador', '')
   lines.push(
     '| Nível | Mistérios | Falhas | Tentativas por mistério | Custo mínimo médio | Folga (distribuição) | Tempo médio (ms) |',

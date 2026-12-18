@@ -103,11 +103,13 @@ interface GameState {
 }
 ```
 
-Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId, question }`, `accuse { suspectId, placeId }`.
+Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId, question }`, `accuse { suspectId, placeId }`; v1.2: `solve { answer: number[] }` e `skip-enigma`.
+
+Enigmas (v1.2, `docs/v1.2-proposal.md`): uma carta de lugar pode ter `enigma: { puzzle, answer }` (SECRETO até investigar). `puzzle` é o desenho do enigma: no bilhete, `pieces: { part, top, bottom }[]` na ordem embaralhada (bordas `straight` ou um formato de `tearShapes`); no cadeado, `wheels: { sequence, options }[]` com ids dos símbolos do tema (`ThemePack.symbols`). `answer`: no bilhete, os índices dos pedaços na ordem de leitura; no cadeado, a opção certa de cada roda. A resposta sempre sai da tela: `solvePuzzle(puzzle)` resolve só com a parte pública (`noteOrders` e `lockAnswers`). Ao investigar um lugar com enigma, a carta continua fechada e o estado ganha `pendingEnigma { cardId, seat, atAction, wrongTries }`; a vez fica com quem recebeu. `solve` é de graça: errada, conta a tentativa (e a cada `enigmaHintAfter` erros uma ajuda, nunca a resposta inteira, `hintsOf`); certa, abre a carta (`enigmaResult: 'solved'`) e passa a vez. `skip-enigma` exige `actionsLeft ≥ enigmaSkipCost`, abre a carta (`'skipped'`) e gasta esse custo. Com um enigma pendente, as outras ações são recusadas (`enigma-pending`); sem enigma, `solve` e `skip-enigma` são recusadas (`no-enigma`); resposta sem o formato do enigma, `invalid-answer`.
 
 Pistas que se combinam (v1.1): `combinedEffect(link, fact)` diz o que uma ligação e um fato dizem juntos (par feito: `only-*`; cruzado: `exclude-*` de quem não passou ou do lugar por onde a pessoa não passou). `derivedEffects(cards)` junta todos; `candidatesOf`, o caderno (`byCardIds` e `inGroupOf` com as duas cartas) e o solucionador usam os dois. `matchingPairs(cards)` dá os pares feitos um para o outro (aviso "Combina com a pista N").
 
-Eventos (UI, som e log): `moved`, `clue-found`, `testimony-given`, `candidates-changed`, `accused-wrong`, `clock-advanced`, `turn-started`, `bot-took-over`, `player-returned`, `won`, `timed-out`, `ended`, `revealed`.
+Eventos (UI, som e log): `moved`, `clue-found`, `testimony-given`, `candidates-changed`, `accused-wrong`, `clock-advanced`, `turn-started`, `bot-took-over`, `player-returned`, `won`, `timed-out`, `ended`, `revealed`; v1.2: `enigma-found`, `enigma-wrong`, `enigma-hint`, `enigma-solved`, `enigma-skipped`.
 
 Contrato: `transition(state, action, ctx)` é pura e devolve `{ ok, state, events, reason }`. Nunca muta a entrada. `ctx` traz o assento que age. Toda validação acontece aqui e no servidor.
 
@@ -122,12 +124,19 @@ interface PublicView {
   actionsLeft: number; clock: string   // "15:30", derivado
   seats: SeatId[]; activeSeat: SeatId
   opened: { id: CardId; source: CardSource; effect: ClueEffect; textKey: string; slots: Record<string, string[]> }[]
-  unopened: { source: CardSource }[]   // só as origens, sem conteúdo
+  unopened: { source: CardSource; enigma?: 'note' | 'lock' }[]   // só as origens; v1.2: o tipo do enigma é público
   candidates: { suspects: SuspectId[]; places: PlaceId[] }
   notebook: { suspects: NotebookEntry[]; places: NotebookEntry[] }
   wrongAccusations: { suspectId: SuspectId; placeId: PlaceId }[]
   phase: 'playing' | 'won' | 'timeout' | 'ended'
+  enigma?: PublicEnigma                // v1.2: só enquanto há enigma pendente
   reveal?: { solution: Solution; keyCardIds: CardId[]; hint: HintData }   // só quando phase !== 'playing'
+}
+// v1.2: sem a resposta pronta e sem o efeito. `note` só no bilhete (exceção aprovada em
+// 18/12/2026); no cadeado nada da pista sai. `hinted` é o começo da resposta dado pelas ajudas.
+interface PublicEnigma {
+  source: CardSource; seat: SeatId; puzzle: EnigmaPuzzle; wrongTries: number
+  hinted: number[]; canSkip: boolean; note?: { textKey: string; slots: Slots }
 }
 interface NotebookEntry { id: string; status: 'open' | 'eliminated'; byCardIds: CardId[]; inGroupOf: CardId[] }
 ```
@@ -135,7 +144,7 @@ interface NotebookEntry { id: string; status: 'open' | 'eliminated'; byCardIds: 
 ## 5. Regras como funções
 
 - `candidates(state): { suspects: Set; places: Set }`: parte de todos os suspeitos e lugares do elenco e aplica os efeitos das cartas **abertas**. `exclude-*` remove o grupo; `only-*` mantém só o grupo; `none` não faz nada. É a fonte do caderno (derivado, nunca guardado).
-- `cardCost(card): 1 | 2`: 1 para carta de suspeito (interrogar); 2 para carta de lugar (ir + investigar). Usado só pelo solucionador e pelas métricas. No jogo, `move` e `investigate` cobram 1 cada.
+- `cardCost(card, enigmaSkipCost = 0)`: 1 para carta de suspeito (interrogar); 2 para carta de lugar (ir + investigar); v1.2: carta com enigma soma `enigmaSkipCost` (o pior caso, pular). Usado só pelo solucionador e pelas métricas. No jogo, `move` e `investigate` cobram 1 cada.
 - `clock(level params, actionsLeft)`: `início = deadline − actionsTotal × actionMinutes`; horário atual = `deadline − actionsLeft × actionMinutes`. Em dados ficam `deadline` (`18:00`), `actionMinutes` (30) e `actionsTotal`.
 - `canShowTable(screen: { width: number; height: number }): boolean`: `Math.min(width, height) >= 600`. A UI usa `window.screen`, não a janela. Função pura, com tabela de testes.
 - `transition`:
@@ -144,7 +153,9 @@ interface NotebookEntry { id: string; status: 'open' | 'eliminated'; byCardIds: 
   - `interrogate`: carta do suspeito fechada; abre; `actionsLeft −= 1`.
   - `accuse`: só se `actionsLeft ≥ 1` e a dupla estiver entre os candidatos e ainda não acusada. Acerto: `phase = 'won'`, sem custo. Erro: registra a acusação, `actionsLeft −= wrongAccusationCost`.
   - Depois de qualquer ação: se `actionsLeft ≤ 0` e `phase === 'playing'`, `phase = 'timeout'`. Se a fase mudou para `won` ou `timeout`, emitir `revealed`.
-  - Passa a vez ao próximo assento (ordem fixa) quando a fase continua `playing`.
+  - Passa a vez ao próximo assento (ordem fixa) quando a fase continua `playing`, salvo se a ação achou um enigma (a vez fica com quem recebeu até `solve` certo ou `skip-enigma`).
+  - v1.2: `solve` não gasta tempo; `skip-enigma` gasta `enigmaSkipCost`. Se a ação de investigar que achou o enigma foi a última, o tempo acaba e a carta fica fechada.
+- `legalActions(view)`: com enigma pendente, só `skip-enigma` (quando dá tempo). As respostas de `solve` não são listadas: qualquer resposta com o formato do enigma é aceita.
 - `endGame(state)`: encerra a partida a pedido da equipe (botão "Encerrar partida"). Não é uma jogada: não depende de quem tem a vez e não gasta tempo. `phase = 'ended'`; emite `ended` e `revealed`. Recusa (`game-over`) se a partida já acabou. No online, o kit só aceita a mensagem `end` de quem comanda a sala; a mesa não pode enviá-la.
 - `hint(state): HintData`: calculada a partir de `oracle.keyCardIds` ("as pistas N e M juntas já deixavam um único resultado"). Nunca uma dica genérica.
 
@@ -164,6 +175,7 @@ Passos:
 3. Preencher o efeito **verdadeiro** para a solução: `exclude-*` com itens que não são a solução, `only-*` com grupos que contêm a solução, tamanho ≥ 2.
 4. Aplicar as regras de justiça: sem carta que elimina a própria origem; sem pista de tamanho 1; sem padrão de formato que revele a solução.
    - v1.1: cada suspeito tem uma carta por pergunta, e a resposta fala do domínio da pergunta. Depois das cartas, o gerador monta o mapa de visitas (secreto, nunca sai do gerador) coerente com elas (modelos com `visits` no tema) e troca algumas cartas por pares (`pairCount`); um par ou uma dedução cruzada que descarte a solução ou a própria origem faz a tentativa recomeçar.
+   - v1.2: com `enigmaCount.max > 0`, sorteia quantos lugares têm enigma (`enigmaCount`), o tipo de cada um (`enigmaKinds`) e monta o bilhete (`noteParts` pedaços, rasgos com formatos diferentes, nunca já na ordem certa) ou o cadeado (`lockWheels` rodas; padrão de `lockPatterns` repetido pelo menos duas vezes, mais um pedaço sorteado; 4 opções com todos os símbolos da sequência). Os enigmas entram depois da primeira prova (sem enigmas) e só em lugares cuja carta descarta algo sozinha, preferindo as do conjunto de custo mínimo (decisão de 18/12/2026: enigma visível e pista forte); depois o mistério é provado de novo com o custo de pular. Com `enigmaCount.max = 0` o sorteador não é chamado (as sementes antigas geram o mesmo mistério).
 5. Rodar o solucionador (abaixo). Aceitar se a solução é única e `actionsTotal − minCost ≥ minSlack`. Caso contrário, tentar de novo com o próximo estado do PRNG, até `maxAttempts` (inicial: 500). Se esgotar, lançar erro tipado (`MysteryGenerationError`) que os testes e a simulação contam.
 
 Solucionador (`solve(cards, cast)`):
@@ -172,6 +184,7 @@ Solucionador (`solve(cards, cast)`):
 - Unicidade: o AND de todas as máscaras deixa 1 suspeito e 1 lugar, que são os da solução.
 - Custo mínimo: percorrer subconjuntos de cartas com custo ≤ `actionsTotal`, por busca em profundidade com poda por custo, e guardar o menor custo cujo AND deixa só a solução. Com N + M ≤ 20 a enumeração completa (2^20) também cabe, em milissegundos. Medir os dois e escolher o mais simples que atenda a 50 ms por mistério.
 - v1.1: cada par com efeito vira uma opção de duas cartas na busca (custo das que ainda não foram escolhidas); o que está descartado sai de todas as cartas escolhidas e de todos os pares completos entre elas, então a busca continua exata quando uma carta forma pares com várias outras.
+- v1.2: `solve(cards, cast, maxCost, enigmaSkipCost)` soma o custo de pular às cartas com enigma (pior caso): o mistério é resolvível mesmo para quem pula todos.
 - Saída: `{ unique, minCost, keyCardIds, slack }`. Os `keyCardIds` alimentam a revelação e a dica.
 
 Verificação: um teste compara o solucionador com a enumeração bruta em mistérios pequenos.
@@ -199,6 +212,13 @@ interface DifficultyParams {
   pairCount: { min: number; max: number }            // v1.1: pares que se combinam por mistério
   routeSize: { min: number; max: number }            // v1.1: lugares de cada rota no mapa de visitas
   pairHints: boolean                                 // v1.1: caderno mostra "Combina com a pista N"
+  enigmaCount: { min: number; max: number }          // v1.2: lugares com enigma por mistério
+  enigmaKinds: { note: number; lock: number }        // v1.2: pesos do tipo de enigma
+  noteParts: number                                  // v1.2: pedaços do bilhete (2 a 4)
+  lockWheels: number                                 // v1.2: rodas do cadeado
+  lockPatterns: string[]                             // v1.2: padrões das rodas ("AB", "AAB"…)
+  enigmaSkipCost: number                             // v1.2: ações para pular um enigma
+  enigmaHintAfter: number                            // v1.2: erros antes de cada ajuda
 }
 
 interface ThemePack {
@@ -207,6 +227,7 @@ interface ThemePack {
   suspects: { id: SuspectId; nameKey: string; gender: 'm' | 'f' }[]
   places: { id: PlaceId; nameKey: string; gender: 'm' | 'f' }[]
   templates: ClueTemplate[]
+  symbols: string[]          // v1.2: símbolos do cadeado (pelo menos 4; nomes e desenhos fora do motor)
 }
 interface ClueTemplate {
   id: string
@@ -227,7 +248,7 @@ Os valores iniciais da tabela da seção 7 do documento de regras entram em `Dif
 ## 8. Protocolo e salas
 
 - Reaproveitar o protocolo do `kit`: código de sala de 6 caracteres, token de assento (a "senha" do assento) guardado como hash SHA-256, limite de 40 mensagens por 10 s, expiração de 12 h, assento de mesa.
-- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: opção do menu, lugar, suspeito com a pergunta opcional desde a v1.1 ou dupla; efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência), `mark` (caderno compartilhado da equipe: qualquer jogador risca ou desfaz, a mesa não; validada pelo jogo; apagada a cada partida nova), `end` (encerrar, só quem comanda) e eventos de desconexão.
+- Mensagens: `action`, `state` (sempre o resultado de `viewFor`), `resync` (visão completa na reconexão), `suggest` (opinar: opção do menu, lugar, suspeito com a pergunta opcional desde a v1.1, dupla ou, na v1.2, resposta do enigma pendente (`answer`, os mesmos números da ação `solve`, aceita só no formato do enigma e sem dizer se está certa); efêmera, fora do estado, uma por jogador, limpa quando a ação é resolvida, com limite de frequência), `mark` (caderno compartilhado da equipe: qualquer jogador risca ou desfaz, a mesa não; validada pelo jogo; apagada a cada partida nova), `end` (encerrar, só quem comanda) e eventos de desconexão.
 - O servidor guarda o estado completo (com a solução) e **só envia `PublicView`**. Nenhuma mensagem, log ou erro pode conter a solução, a semente, o `oracle` ou o conteúdo de cartas fechadas.
 - A semente é gerada no servidor (fonte de aleatoriedade do ambiente). No modo local, no aparelho.
 - Sem contas. Apelido digitado, até 20 caracteres e único na sala (como no Enchente na Vila); nunca em log, apagado com a sala. Nada de dado pessoal em logs.
@@ -247,7 +268,7 @@ Máquina de estados por assento humano, do `kit`: `connected` → `away` → `bo
 
 ## 10. UI (Svelte 5)
 
-Telas (alinhadas aos mockups em `docs/mockups/`): início (criar sala, entrar, jogar local), lobby (apelidos, bots, nível), novo mistério (briefing), vez de alguém (escolher ação), nova pista, interrogatório, caderno, acusação, revelação, mesa (TV ou tablet), partida de treino ("Como jogar": `apps/web/src/lib/tutorial`, um `GameController` que envolve a partida local e só aceita a ação do passo atual; os componentes destacam o alvo do passo pela propriedade `guide`).
+Telas (alinhadas aos mockups em `docs/mockups/`): início (criar sala, entrar, jogar local), lobby (apelidos, bots, nível), novo mistério (briefing), vez de alguém (escolher ação), nova pista, interrogatório, caderno, acusação, revelação, mesa (TV ou tablet), partida de treino ("Como jogar": `apps/web/src/lib/tutorial`, um `GameController` que envolve a partida local e só aceita a ação do passo atual; os componentes destacam o alvo do passo pela propriedade `guide`; desde a v1.2, o treino começa de um estado pronto, `tutorialState()`, que põe o bilhete fixo `tutorial.note` na carta do lugar da pista-chave, e o `LocalGame` aceita esse estado na opção `state`), enigma (v1.2: `EnigmaScreen` com `EnigmaBoard`, bilhete ou cadeado; quem recebeu responde, os outros sugerem; a mesa mostra o mesmo quadro sem toque).
 
 - Componentes: `ClockPill`, `ActionSegments` (barra com `actionsTotal` segmentos, não 8 fixos), `PlaceGrid` (grade do mapa, 3×2, 3×3 ou 4×3), `Notebook`, `ClueCard`, `SuggestionMarker`, `OptionList`.
 - O texto da regra e os números do relógio vêm de `DifficultyParams`. Nenhum valor de nível fica escrito na tela.

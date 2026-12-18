@@ -30,6 +30,7 @@ export const testTheme: ThemePack = parseThemePack({
     { id: `st-${n}`, domain: 'suspect' as const, nameKey: `st.${n}` },
     { id: `pt-${n}`, domain: 'place' as const, nameKey: `pt.${n}` },
   ]),
+  symbols: ['sym-a', 'sym-b', 'sym-c', 'sym-d', 'sym-e', 'sym-f'],
   templates: [
     // "ninguém entrou": tira os lugares de todas as rotas do mapa de visitas (v1.1)
     {
@@ -62,7 +63,7 @@ export const testTheme: ThemePack = parseThemePack({
 })
 
 import { difficultyOf } from './data.ts'
-import type { LevelId } from './schema.ts'
+import type { DifficultyParams, LevelId } from './schema.ts'
 import type { Cast, ClueCard, ClueEffect, GameState, Question, Solution } from './types.ts'
 
 /** Pergunta natural para um efeito: lugares respondem a "Onde você esteve?". */
@@ -155,4 +156,21 @@ export function deepFreeze<T>(value: T): T {
     for (const v of Object.values(value)) deepFreeze(v)
   }
   return value
+}
+
+/**
+ * Dados do nível com a contagem de enigmas pedida (v1.2). Sem `count`, usa a contagem inicial da
+ * proposta (a mesma de difficulties.json desde o passo 4).
+ */
+export function withEnigmas(
+  level: LevelId,
+  count?: { readonly min: number; readonly max: number },
+): DifficultyParams {
+  const initial: Record<LevelId, { min: number; max: number }> = {
+    apprentice: { min: 1, max: 1 },
+    investigator: { min: 1, max: 1 },
+    expert: { min: 1, max: 2 },
+    legend: { min: 2, max: 2 },
+  }
+  return { ...difficultyOf(level), enigmaCount: count ?? initial[level] }
 }

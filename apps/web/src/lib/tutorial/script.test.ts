@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { legalActions, transition, viewFor } from '@magnifier-cases/engine'
+import { legalActions, solvePuzzle, transition, viewFor } from '@magnifier-cases/engine'
 import { buildScript, TUTORIAL_SEAT, tutorialState } from './script.ts'
 import { TutorialGame } from './tutorial-game.svelte.ts'
 
@@ -8,7 +8,7 @@ describe('roteiro da partida de treino', () => {
   const script = buildScript(state)
   const actions = script.flatMap((s) => (s.action ? [s.action] : []))
 
-  it('tem o formato didático: 3 interrogatórios, ir a 1 lugar, investigar e acusar', () => {
+  it('tem o formato didático: 3 interrogatórios, ir a 1 lugar, investigar, o bilhete e acusar', () => {
     // se o gerador mudar e este teste falhar, escolha outra semente em packages/content
     expect(actions.map((a) => a.type)).toEqual([
       'interrogate',
@@ -16,6 +16,7 @@ describe('roteiro da partida de treino', () => {
       'interrogate',
       'move',
       'investigate',
+      'solve',
       'accuse',
     ])
     // quem é interrogado não é o culpado (a dedução fica clara)
@@ -47,13 +48,34 @@ describe('roteiro da partida de treino', () => {
     const crosses = script.filter((s) => s.kind === 'cross')
     expect(crosses).toHaveLength(4)
     expect(crosses.every((s) => (s.marks?.length ?? 0) > 0)).toBe(true)
-    expect(script.length).toBe(18)
+    expect(script.length).toBe(19)
+  })
+
+  it('ensina o enigma (v1.2): o lugar investigado guarda um bilhete de 3 pedaços', () => {
+    const noted = state.cards.filter((c) => c.enigma)
+    expect(noted).toHaveLength(1)
+    const card = noted[0]
+    expect(card?.source.type).toBe('place')
+    expect(state.oracle.keyCardIds).toContain(card?.id)
+    // o bilhete vem embaralhado e a resposta sai da tela (as bordas), como no jogo
+    if (card?.enigma?.puzzle.kind !== 'note') throw new Error('esperava um bilhete')
+    expect(card.enigma.puzzle.pieces).toHaveLength(3)
+    expect(solvePuzzle(card.enigma.puzzle)).toEqual(card.enigma.answer)
+    expect(card.enigma.answer).not.toEqual([0, 1, 2])
+    // passo do bilhete logo depois de investigar, com os pedaços destacados na ordem
+    const at = script.findIndex((s) => s.key === 'enigma')
+    expect(script[at - 1]?.key).toBe('investigate')
+    expect(script[at]?.guide).toEqual([
+      ...card.enigma.answer.map((i) => `piece:${i}`),
+      'enigma-check',
+    ])
   })
 
   it('cada ação do roteiro é válida e, no fim, só sobra a dupla certa', () => {
     let s = state
     for (const action of actions.slice(0, -1)) {
-      expect(legalActions(viewFor(s))).toContainEqual(action)
+      // a resposta do enigma não entra na lista (há respostas demais); o motor confere
+      if (action.type !== 'solve') expect(legalActions(viewFor(s))).toContainEqual(action)
       const r = transition(s, action, { seat: TUTORIAL_SEAT })
       if (!r.ok) throw new Error(r.reason)
       s = r.state
@@ -102,6 +124,25 @@ describe('partida de treino', () => {
     expect(g.step.key).toBe('done')
     expect(g.warning).toBe(false)
     expect(g.canEnd).toBe(false)
+    g.destroy()
+  })
+
+  it('no bilhete, a ordem errada vira aviso e não conta como erro', () => {
+    const g = new TutorialGame('Detetive')
+    for (let i = 0; i < 60 && g.step.key !== 'enigma'; i++) {
+      if (g.step.kind === 'info') g.next()
+      else if (g.step.kind === 'ok') g.dismiss()
+      else if (g.step.kind === 'cross') for (const id of g.step.marks ?? []) g.toggleMark(id)
+      else if (g.step.action) g.act(g.step.action)
+    }
+    expect(g.view.enigma?.puzzle.kind).toBe('note')
+    g.act({ type: 'solve', answer: [0, 1, 2] })
+    expect(g.warning).toBe(true)
+    expect(g.view.enigma?.wrongTries).toBe(0)
+    if (g.step.action) g.act(g.step.action)
+    expect(g.view.enigma).toBeUndefined()
+    expect(g.step.key).toBe('readClue')
+    expect(g.overlay?.kind === 'clue' && g.overlay.card.enigma?.result).toBe('solved')
     g.destroy()
   })
 })

@@ -27,6 +27,15 @@ export {
 } from './rules.ts'
 export { eliminationMask, solve, type SolveResult } from './solver.ts'
 export {
+  answerFits,
+  hintsOf,
+  isRightAnswer,
+  lockAnswers,
+  noteOrders,
+  periodOf,
+  solvePuzzle,
+} from './enigma.ts'
+export {
   cardIdOf,
   fairnessProblems,
   generateMystery,

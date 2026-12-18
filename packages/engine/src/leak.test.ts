@@ -1,21 +1,24 @@
 // Teste de vazamento (spec, seção 11; CLAUDE.md, "Segredo da solução"). A solução, a semente,
 // o oráculo e o conteúdo das cartas fechadas nunca podem sair por viewFor nem pelos eventos de
-// uma partida em andamento.
+// uma partida em andamento. v1.2: no enigma pendente, o bilhete mostra o texto da pista
+// (exceção aprovada), mas nunca o efeito; o cadeado não mostra nada da pista.
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { difficultyOf } from './data.ts'
+import { solvePuzzle } from './enigma.ts'
 import { legalActions, newGame, transition, viewFor } from './game.ts'
 import { levelIds } from './schema.ts'
-import { makeState, testTheme } from './testing.ts'
-import type { ClueCard, GameState } from './types.ts'
+import { makeState, testTheme, withEnigmas } from './testing.ts'
+import type { Action, ClueCard, GameState } from './types.ts'
 
 const SENTINEL = 'ZZLEAKZZ'
 const SEED = 918_273_645
 const MIN_COST = 777_001
 const SLACK = 777_002
 
-/** Marcador único do conteúdo de uma carta fechada. */
+/** Marcadores únicos do texto e do efeito de uma carta fechada. */
 const markerOf = (cardId: string) => `${SENTINEL}[${cardId}]`
+const effectMarkerOf = (cardId: string) => `${SENTINEL}E[${cardId}]`
 
 /** Marca todo segredo com sentinelas: semente, oráculo e conteúdo das cartas fechadas. */
 function marked(state: GameState): GameState {
@@ -30,7 +33,7 @@ function marked(state: GameState): GameState {
             ...c,
             textKey: markerOf(c.id),
             slots: { source: [c.source.id], suspects: [markerOf(c.id)] },
-            effect: { kind: 'exclude-suspects', ids: [markerOf(c.id)] },
+            effect: { kind: 'exclude-suspects', ids: [effectMarkerOf(c.id)] },
           },
     ),
   }
@@ -42,7 +45,13 @@ function marked(state: GameState): GameState {
  */
 function expectNoLeak(serialized: string, state?: GameState): void {
   if (state) {
-    for (const c of state.cards) if (!c.opened) expect(serialized).not.toContain(markerOf(c.id))
+    for (const c of state.cards) {
+      if (c.opened) continue
+      expect(serialized).not.toContain(effectMarkerOf(c.id))
+      // o bilhete pendente mostra o texto (exceção aprovada em 18/12/2026); o cadeado, não
+      const note = state.pendingEnigma?.cardId === c.id && c.enigma?.puzzle.kind === 'note'
+      if (!note) expect(serialized).not.toContain(markerOf(c.id))
+    }
   } else {
     expect(serialized).not.toContain(SENTINEL)
   }
@@ -66,10 +75,11 @@ describe('vazamento', () => {
         fc.constantFrom(...levelIds),
         fc.integer({ min: 0, max: 2 ** 32 - 1 }),
         fc.array(fc.nat(), { maxLength: 12 }),
-        (level, seed, choices) => {
+        fc.boolean(),
+        (level, seed, choices, enigmas) => {
           let state = marked(
             newGame({
-              params: difficultyOf(level),
+              params: enigmas ? withEnigmas(level) : difficultyOf(level),
               theme: testTheme,
               seats: ['seat-1', 'seat-2'],
               seed,
@@ -77,7 +87,14 @@ describe('vazamento', () => {
           )
           for (const choice of choices) {
             // só ações que não encerram a partida: depois do fim, a revelação é pública
-            const options = legalActions(viewFor(state)).filter((a) => a.type !== 'accuse')
+            const view = viewFor(state)
+            const options: Action[] = legalActions(view).filter((a) => a.type !== 'accuse')
+            const right = view.enigma && solvePuzzle(view.enigma.puzzle)
+            if (right)
+              options.push(
+                { type: 'solve', answer: right },
+                { type: 'solve', answer: [...right].reverse() },
+              )
             const action = options[choice % options.length]
             if (!action) break
             const r = transition(state, action, { seat: state.activeSeat })

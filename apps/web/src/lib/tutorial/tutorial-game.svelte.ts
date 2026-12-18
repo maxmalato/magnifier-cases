@@ -16,7 +16,8 @@ import {
 
 export class TutorialGame implements GameController {
   readonly #game: LocalGame
-  readonly script: readonly Step[] = buildScript(tutorialState())
+  readonly #initial = tutorialState()
+  readonly script: readonly Step[] = buildScript(this.#initial)
   /** Índice do passo atual. */
   index = $state(0)
   /** A pessoa tentou algo fora do roteiro (o painel mostra o aviso até o próximo passo). */
@@ -29,6 +30,7 @@ export class TutorialGame implements GameController {
       theme: partyCake,
       seats: [{ id: TUTORIAL_SEAT, name: playerName, kind: 'human' }],
       seed: tutorial.seed,
+      state: this.#initial,
       botSeed: 0,
       botDelayMs: 0,
     })

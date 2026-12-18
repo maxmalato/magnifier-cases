@@ -22,6 +22,10 @@ export interface GameOutcome {
   readonly solvedAt: string | null
   readonly wrongAccusations: number
   readonly cardsOpened: number
+  /** Enigmas resolvidos e pulados (v1.2) e tentativas erradas (de graça). */
+  readonly enigmasSolved: number
+  readonly enigmasSkipped: number
+  readonly enigmaWrongTries: number
 }
 
 export const SIM_SEATS = ['seat-1', 'seat-2', 'seat-3'] as const
@@ -34,12 +38,19 @@ export function playGame(
 ): GameOutcome {
   let state: GameState = newGame({ params, theme, seats: SIM_SEATS, seed })
   let lastWasWrongAccusation = false
-  // limite de segurança: toda ação gasta tempo ou encerra a partida
+  let enigmaWrongTries = 0
+  // limite de segurança: toda ação gasta tempo ou encerra a partida, menos as tentativas de
+  // enigma (de graça, mas limitadas pela política dos bots)
   for (let step = 0; step < 200 && state.phase === 'playing'; step++) {
     const seat = state.activeSeat
     const action = botMove(viewFor(state, seat), seat, bot)
     const result = transition(state, action, { seat })
     if (!result.ok) throw new Error(`o bot ${bot.skill} fez uma ação recusada: ${result.reason}`)
+    if (result.events.some((e) => e.type === 'enigma-wrong')) {
+      enigmaWrongTries++
+      state = result.state
+      continue
+    }
     lastWasWrongAccusation = result.events.some((e) => e.type === 'accused-wrong')
     state = result.state
   }
@@ -59,5 +70,8 @@ export function playGame(
     solvedAt: won ? clockAt(params, state.actionsLeft) : null,
     wrongAccusations: state.wrongAccusations.length,
     cardsOpened: state.cards.filter((c) => c.opened).length,
+    enigmasSolved: state.cards.filter((c) => c.enigmaResult === 'solved').length,
+    enigmasSkipped: state.cards.filter((c) => c.enigmaResult === 'skipped').length,
+    enigmaWrongTries,
   }
 }

@@ -26,7 +26,7 @@ export interface SolveResult {
   readonly keyCardIds: readonly CardId[]
 }
 
-type SolverCard = Pick<ClueCard, 'id' | 'source' | 'effect'>
+type SolverCard = Pick<ClueCard, 'id' | 'source' | 'effect' | 'enigma'>
 
 /** Máscara do que a carta descarta, no espaço de bits do elenco. */
 export function eliminationMask(card: { readonly effect: ClueEffect }, cast: Cast): number {
@@ -92,13 +92,15 @@ export function solve(
   cards: readonly SolverCard[],
   cast: Cast,
   maxCost: number = Number.POSITIVE_INFINITY,
+  /** Custo de pular um enigma (v1.2): somado às cartas com enigma (pior caso). */
+  enigmaSkipCost = 0,
 ): SolveResult {
   const n = cast.suspects.length
   const total = n + cast.places.length
   if (total > MAX_CAST_ITEMS) throw new RangeError('elenco grande demais para o solucionador')
   const all = ((1 << total) >>> 0) - 1
   const masks = cards.map((c) => eliminationMask(c, cast) >>> 0)
-  const costs = cards.map((c) => cardCost(c))
+  const costs = cards.map((c) => cardCost(c, enigmaSkipCost))
   const combos = combosOf(cards, cast)
   const union = [...masks, ...combos.map((c) => c.mask)].reduce((acc, m) => (acc | m) >>> 0, 0)
   const left = (all & ~union) >>> 0
@@ -192,7 +194,11 @@ export function solve(
  * Versão de força bruta (todos os subconjuntos), só para testar o solucionador em mistérios
  * pequenos. Devolve o menor custo que determina a solução, ou null.
  */
-export function bruteForceMinCost(cards: readonly SolverCard[], cast: Cast): number | null {
+export function bruteForceMinCost(
+  cards: readonly SolverCard[],
+  cast: Cast,
+  enigmaSkipCost = 0,
+): number | null {
   const result = solve(cards, cast)
   if (!result.unique) return null
   const n = cast.suspects.length
@@ -209,7 +215,7 @@ export function bruteForceMinCost(cards: readonly SolverCard[], cast: Cast): num
     for (let i = 0; i < cards.length; i++) {
       if (subset & (1 << i)) {
         covered |= masks[i] ?? 0
-        cost += cardCost(cards[i] as SolverCard)
+        cost += cardCost(cards[i] as SolverCard, enigmaSkipCost)
       }
     }
     for (const c of combos) if (subset & (1 << c.a) && subset & (1 << c.b)) covered |= c.mask

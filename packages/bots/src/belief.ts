@@ -9,6 +9,7 @@ import {
   isLink,
   type CandidateLists,
   type CardSource,
+  type EnigmaKind,
   type PublicView,
 } from '@magnifier-cases/engine'
 import { botParams } from './params.ts'
@@ -71,6 +72,11 @@ export function pointedByLead(view: PublicView, source: CardSource): boolean {
   return view.opened.some(
     (c) => c.effect.kind === 'lead' && cardIdOf(c.effect.target) === cardIdOf(source),
   )
+}
+
+/** Tipo do enigma visível no mapa nesta origem (v1.2); undefined se não houver. */
+export function enigmaAt(view: PublicView, source: CardSource): EnigmaKind | undefined {
+  return view.unopened.find((u) => cardIdOf(u.source) === cardIdOf(source))?.enigma
 }
 
 export interface Pair {
@@ -173,8 +179,9 @@ export function expectedAfter(
 ): Counts {
   const p = view.params
   // mistura do nível (dados): ruído e pistas-guia não descartam; o resto são indícios por
-  // característica (grupo de tamanho médio traitShare do elenco) e álibis por nome
-  const pBlank = Math.min(1, p.noiseRate + p.leadRate)
+  // característica (grupo de tamanho médio traitShare do elenco) e álibis por nome. Atrás de um
+  // enigma visível (v1.2) a pista sempre descarta algo: sem ruído nem pista-guia.
+  const pBlank = enigmaAt(view, source) ? 0 : Math.min(1, p.noiseRate + p.leadRate)
   const pTrait = (1 - pBlank) * p.traitRate
   const pAlibi = (1 - pBlank) * (1 - p.traitRate)
   const pHas = pTrait * (1 - p.traitLacksRate)

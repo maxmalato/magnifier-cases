@@ -14,9 +14,11 @@ import type {
 /**
  * Custo de uma carta para o solucionador e as métricas: interrogar = 1 ação; investigar um
  * lugar = 2 ações (ir até lá e investigar). No jogo, `move` e `investigate` custam 1 cada.
+ * v1.2: uma carta com enigma soma o custo de pular (`enigmaSkipCost`), o pior caso: o mistério
+ * continua resolvível mesmo para quem pula todos os enigmas.
  */
-export function cardCost(card: Pick<ClueCard, 'source'>): 1 | 2 {
-  return card.source.type === 'suspect' ? 1 : 2
+export function cardCost(card: Pick<ClueCard, 'source' | 'enigma'>, enigmaSkipCost = 0): number {
+  return (card.source.type === 'suspect' ? 1 : 2) + (card.enigma ? enigmaSkipCost : 0)
 }
 
 /** Aplica um efeito a listas de candidatos (mantém a ordem do elenco). */

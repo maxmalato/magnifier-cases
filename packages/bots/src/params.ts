@@ -20,6 +20,13 @@ export const BotParamsSchema = z.object({
     misreadMysteryRate: rate,
     /** Chance de, numa jogada, não ligar as pistas que se combinam (v1.1). */
     missPairRate: rate,
+    // ---- enigmas (v1.2, docs/v1.2-proposal.md, seção 4) ----
+    /** Chance de montar o bilhete rasgado; se não, erra e acaba pulando. */
+    noteSolveRate: rate,
+    /** Chance de abrir o cadeado de símbolos; se não, erra e acaba pulando. */
+    lockSolveRate: rate,
+    /** Tentativas erradas antes de pular o enigma que não conseguiu resolver. */
+    enigmaGiveUpAfter: z.int().min(0),
   }),
   /** Como o bot estima o valor de abrir uma carta (só com a visão pública e os dados do nível). */
   model: z.object({
@@ -33,6 +40,11 @@ export const BotParamsSchema = z.object({
      * está por onde X passou".
      */
     pairBonus: z.number().min(1),
+    /**
+     * Peso extra para abrir um lugar com enigma visível (v1.2, decisão de 18/12/2026): a pista
+     * atrás dele é sempre útil e, quando dá, uma das que bastam.
+     */
+    enigmaBonus: z.number().min(1),
   }),
   random: z.object({
     /** O bot aleatório acusa quando restam até tantas duplas (ou na última ação). */

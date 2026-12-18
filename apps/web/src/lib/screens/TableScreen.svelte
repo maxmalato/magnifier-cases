@@ -2,11 +2,19 @@
   // Mesa (tela grande: TV, notebook ou tablet). Só mostra a partida; cada um joga no próprio
   // celular. Mostra o mapa, a pista mais recente, as contagens, o caderno compacto (sempre
   // visível: na TV sem toque ninguém precisa abrir nada) e a vez de cada um.
-  import { formatItem, formatList, nameOf, renderClue, themeText } from '@magnifier-cases/content'
+  import {
+    formatItem,
+    formatList,
+    nameOf,
+    renderClue,
+    splitNote,
+    themeText,
+  } from '@magnifier-cases/content'
   import { formatCode } from '@magnifier-cases/kit'
   import type { OnlineGame } from '../online/online-game.svelte.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Avatar from '../ui/Avatar.svelte'
+  import EnigmaBoard from '../ui/EnigmaBoard.svelte'
   import Icon from '../ui/Icon.svelte'
   import NoticeBar from '../ui/NoticeBar.svelte'
   import PlaceGrid from '../ui/PlaceGrid.svelte'
@@ -31,6 +39,14 @@
   const latestNumber = $derived(
     latest && view ? view.opened.findIndex((c) => c.id === latest.id) + 1 : 0,
   )
+  /** Enigma pendente (v1.2): a TV mostra o mesmo desenho, só para ver. */
+  const enigma = $derived(view?.enigma)
+  const enigmaTexts = $derived.by(() => {
+    if (!enigma || enigma.puzzle.kind !== 'note' || !enigma.note) return undefined
+    const pieces = enigma.puzzle.pieces
+    const parts = splitNote(renderClue(enigma.note, ui.locale), pieces.length)
+    return pieces.map((p) => parts[p.part] ?? '')
+  })
   const nameOfSeat = (id: string) => room?.seats.find((s) => s.seat === id)?.name ?? '?'
 
   /** Caderno na TV: no Aprendiz, o automático; nos outros níveis, o da equipe (compartilhado). */
@@ -177,6 +193,32 @@
       </section>
 
       <section class="side">
+        {#if enigma}
+          {@const note = enigma.puzzle.kind === 'note'}
+          <article class="panel enigma" aria-live="polite">
+            <span class="label">{t('table.enigma', { name: nameOfSeat(enigma.seat) })}</span>
+            <h2>
+              {themeText(note ? 'theme.enigma.noteTitle' : 'theme.enigma.lockTitle', ui.locale)}
+            </h2>
+            <p>{t(note ? 'enigma.noteHow' : 'enigma.lockHow')}</p>
+            {#if enigma.wrongTries > 0}
+              {#key enigma.wrongTries}<p class="enigma-wrong">{t('enigma.wrong')}</p>{/key}
+            {/if}
+            {#if enigma.hinted.length > 0}
+              <p>{t(note ? 'enigma.hintNote' : 'enigma.hintLock')}</p>
+            {/if}
+            <EnigmaBoard
+              puzzle={enigma.puzzle}
+              texts={enigmaTexts}
+              answer={enigma.puzzle.kind === 'note'
+                ? enigma.hinted
+                : enigma.puzzle.wheels.map((_, w) => enigma.hinted[w] ?? -1)}
+              locked={enigma.hinted.length}
+              interactive={false}
+              large
+            />
+          </article>
+        {/if}
         <article class="card latest" aria-live="polite">
           {#if latest}
             {#key latest.id}
@@ -260,7 +302,10 @@
         <ul class="suggestions" aria-label={t('suggest.title')}>
           {#each game.online.suggestions as s (s.seat.id)}
             <li>
-              {t('suggest.by', { name: s.seat.name, what: suggestionText(s.target, ui.locale) })}
+              {t('suggest.by', {
+                name: s.seat.name,
+                what: suggestionText(s.target, ui.locale, enigma?.puzzle),
+              })}
             </li>
           {/each}
         </ul>
@@ -270,6 +315,22 @@
 </main>
 
 <style>
+  .enigma {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .enigma h2,
+  .enigma p {
+    margin: 0;
+  }
+  .enigma p {
+    font-weight: 700;
+    font-size: 1.125rem;
+  }
+  .enigma-wrong {
+    font-weight: 800;
+  }
   .table {
     min-height: 100dvh;
     padding: clamp(16px, 2.5vw, 40px) clamp(16px, 3.5vw, 56px);
