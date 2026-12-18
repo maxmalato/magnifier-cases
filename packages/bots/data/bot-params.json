@@ -5,7 +5,10 @@
     "earlyAccuseRate": 0.4,
     "earlyAccuseMaxPairs": 4,
     "misreadMysteryRate": 0.2,
-    "missPairRate": 0.25
+    "missPairRate": 0.25,
+    "noteSolveRate": 0.8,
+    "lockSolveRate": 0.7,
+    "enigmaGiveUpAfter": 2
   },
   "random": {
     "accuseMaxPairs": 2

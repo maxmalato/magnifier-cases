@@ -3,7 +3,15 @@
 // a régua da simulação; o ideal também dá a dica de jogada (só no Aprendiz).
 import { createRng, type Action, type PublicView, type SeatId } from '@magnifier-cases/engine'
 import { botParams, type BotParams } from './params.ts'
-import { casualMove, idealMove, randomMove, type Decision } from './policies.ts'
+import {
+  casualEnigma,
+  casualMove,
+  idealEnigma,
+  idealMove,
+  randomEnigma,
+  randomMove,
+  type Decision,
+} from './policies.ts'
 
 /** Políticas: ideal (simulação e dica), casual (padrão na partida) e aleatória (linha de base). */
 export const botSkills = ['ideal', 'casual', 'random'] as const
@@ -29,7 +37,22 @@ function decisionSeed(seed: number, turn: number): number {
 export function botDecision(view: PublicView, _seat: SeatId, options: BotOptions): Decision | null {
   if (view.phase !== 'playing') return null
   const params = options.params ?? botParams
-  const rng = createRng(decisionSeed(options.seed, view.turn))
+  const turnSeed = decisionSeed(options.seed, view.turn)
+  // enigma pendente (v1.2): a vez não muda entre as tentativas, então cada tentativa tem a
+  // própria sequência (sem mexer na das jogadas comuns)
+  const enigma = view.enigma
+  if (enigma) {
+    const rng = createRng(decisionSeed(turnSeed, 1000 + enigma.wrongTries))
+    switch (options.skill) {
+      case 'ideal':
+        return idealEnigma(enigma)
+      case 'casual':
+        return casualEnigma(enigma, rng, params.casual)
+      case 'random':
+        return randomEnigma(enigma)
+    }
+  }
+  const rng = createRng(turnSeed)
   switch (options.skill) {
     case 'ideal':
       return idealMove(view)

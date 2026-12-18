@@ -10,7 +10,18 @@
 //   5. Sem carta útil que caiba no relógio, acusa (chute).
 //
 // O casual é o ideal com defeitos (dados em bot-params.json). O aleatório abre cartas ao acaso.
-import type { Action, CardSource, PublicView } from '@magnifier-cases/engine'
+//
+// Enigmas (v1.2): a resposta sai da tela (bordas e sequências, `solvePuzzle`). O ideal resolve
+// sempre; o casual resolve com uma taxa por tipo e, se não, erra algumas vezes e pula; o
+// aleatório pula. Sem tempo para pular, todos acabam resolvendo (errar é de graça).
+import {
+  solvePuzzle,
+  type Action,
+  type CardSource,
+  type EnigmaPuzzle,
+  type PublicEnigma,
+  type PublicView,
+} from '@magnifier-cases/engine'
 import type { Rng } from '@magnifier-cases/engine'
 import {
   beliefOf,
@@ -56,6 +67,60 @@ export interface Decision {
     | 'mistake'
     | 'early-guess'
     | 'random-card'
+    | 'enigma-solve'
+    | 'enigma-wrong'
+    | 'enigma-skip'
+}
+
+// ---------- Enigmas (v1.2) ----------
+
+/** Resposta tirada só da tela; sem uma única resposta (não acontece), a ordem que aparece. */
+function rightAnswer(puzzle: EnigmaPuzzle): number[] {
+  const answer = solvePuzzle(puzzle)
+  if (answer) return answer
+  const n = puzzle.kind === 'note' ? puzzle.pieces.length : puzzle.wheels.length
+  return Array.from({ length: n }, (_, i) => (puzzle.kind === 'note' ? i : 0))
+}
+
+/** Uma resposta errada com o formato do enigma (gira os pedaços ou muda a primeira roda). */
+function wrongAnswer(puzzle: EnigmaPuzzle): number[] {
+  const right = rightAnswer(puzzle)
+  if (puzzle.kind === 'note') return [...right.slice(1), right[0] as number]
+  const options = puzzle.wheels[0]?.options.length ?? 1
+  return [((right[0] ?? 0) + 1) % options, ...right.slice(1)]
+}
+
+const solveIt = (enigma: PublicEnigma): Decision => ({
+  action: { type: 'solve', answer: rightAnswer(enigma.puzzle) },
+  reason: 'enigma-solve',
+})
+const skipOrSolve = (enigma: PublicEnigma): Decision =>
+  enigma.canSkip ? { action: { type: 'skip-enigma' }, reason: 'enigma-skip' } : solveIt(enigma)
+
+/** Bot ideal: resolve sempre. */
+export function idealEnigma(enigma: PublicEnigma): Decision {
+  return solveIt(enigma)
+}
+
+/**
+ * Bot casual: na primeira tentativa, resolve com a taxa do tipo. Se não conseguiu, erra até
+ * `enigmaGiveUpAfter` vezes e pula (ou resolve, se não der tempo de pular).
+ */
+export function casualEnigma(
+  enigma: PublicEnigma,
+  rng: Rng,
+  params: BotParams['casual'],
+): Decision {
+  const rate = enigma.puzzle.kind === 'note' ? params.noteSolveRate : params.lockSolveRate
+  if (enigma.wrongTries === 0 && rng.next() < rate) return solveIt(enigma)
+  if (enigma.wrongTries < params.enigmaGiveUpAfter)
+    return { action: { type: 'solve', answer: wrongAnswer(enigma.puzzle) }, reason: 'enigma-wrong' }
+  return skipOrSolve(enigma)
+}
+
+/** Bot aleatório: pula. */
+export function randomEnigma(enigma: PublicEnigma): Decision {
+  return skipOrSolve(enigma)
 }
 
 function idealDecision(
