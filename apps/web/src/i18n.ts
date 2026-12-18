@@ -14,6 +14,9 @@ const ptBR = {
   'app.sound': 'Som',
   'app.soundOn': 'Som: ligado',
   'app.soundOff': 'Som: desligado',
+  'app.version': 'Versão {version}',
+  'update.ready': 'Tem uma versão nova do jogo.',
+  'update.now': 'Atualizar agora',
 
   'home.playLocal': 'Jogar neste aparelho',
   'home.playLocalHint': 'De 2 a 6 detetives em volta da mesma tela. Bots completam a equipe.',
@@ -350,6 +353,9 @@ const en: Record<MessageKey, string> = {
   'app.sound': 'Sound',
   'app.soundOn': 'Sound: on',
   'app.soundOff': 'Sound: off',
+  'app.version': 'Version {version}',
+  'update.ready': 'A new version of the game is ready.',
+  'update.now': 'Update now',
 
   'home.playLocal': 'Play on this device',
   'home.playLocalHint': '2 to 6 detectives around the same screen. Bots fill the team.',

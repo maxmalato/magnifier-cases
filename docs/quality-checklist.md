@@ -22,6 +22,7 @@ Etapa 6 (acabamento), 27/11/2026; revisto na v1.1 (Etapa 9), 17/12/2026, e na v1
 | Nova dinâmica: fichas com ícone **e** nome de cada característica, botão Riscar/Desfazer com nome do item e estado (`aria-pressed`), aviso do Investigador em `aria-live`, contador de erros na acusação; alvos de 44 px e axe-core nos dois temas | Cumprido | E2E `game`, `online`, `table`, `a11y` e `tutorial` |
 | v1.1: tela da pergunta (as duas perguntas com a dica, "Já perguntado" com texto e botão desativado), pergunta junto da resposta na pista, no caderno e na mesa, nota "Combina com a pista N" em texto; alvos de 44 px, teclado, 320 px e axe-core nos dois temas | Cumprido | E2E `game`, `online`, `a11y` e `tutorial` |
 | v1.2: enigma no mapa com ícone **e** texto ("caixa trancada", "bilhete rasgado") e legenda; confirmação avisa o enigma; telas do bilhete (pedaços com letra e texto, "Desfazer", bilhete montado) e do cadeado (cada roda é um grupo com nome, símbolo com nome e `aria-pressed`); erro, dica e "pular" em `aria-live`; painel do enigma na mesa; passo do bilhete no "Como jogar"; alvos de 44 px, teclado, 320 px e axe-core nos dois temas | Cumprido | E2E `enigma`, `table` e `tutorial` |
+| v1.2.1: aviso de versão nova só na tela inicial, em `aria-live`, com botão de 44 px; axe-core nos dois temas | Cumprido | E2E `pwa` |
 | Leitor de tela real (TalkBack no Android, VoiceOver no iPhone ou Mac) | Fora do projeto por decisão do dono (17/12/2026) | Coberto só pelos testes automáticos desta tabela |
 
 ## Desempenho

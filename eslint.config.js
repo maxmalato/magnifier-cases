@@ -162,6 +162,8 @@ export default defineConfig(
   },
   {
     files: ['apps/web/src/**/*.{ts,svelte}'],
+    // versão do jogo, injetada pelo Vite (define) e declarada em apps/web/src/globals.d.ts
+    languageOptions: { globals: { __APP_VERSION__: 'readonly' } },
     rules: {
       'no-restricted-imports': [
         'error',

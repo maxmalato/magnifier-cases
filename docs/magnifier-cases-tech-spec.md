@@ -277,6 +277,7 @@ Telas (alinhadas aos mockups em `docs/mockups/`): início (criar sala, entrar, j
 - A tela de resultado é local: "OK" só fecha a sobreposição neste aparelho. O caderno sempre tem a pista.
 - Mesa: `canShowTable(window.screen)` decide se a opção aparece. Em celular, a rota da mesa redireciona para a tela do jogador com um aviso curto. É uma barreira de interface.
 - Anúncio de pistas e relógio em `aria-live`. `prefers-reduced-motion` respeitado. PT-BR e EN.
+- Versão nova (v1.2.1): o service worker novo espera (`registerType: 'prompt'`); `src/lib/pwa/update.svelte.ts` registra o `sw.js`, confere ao abrir e quando o app volta do segundo plano (`visibilitychange`) e, ao tocar em "Atualizar agora" (só na tela inicial), manda `SKIP_WAITING` e recarrega em `controllerchange`. A tela inicial mostra a versão (`version` de `apps/web/package.json`, injetada como `__APP_VERSION__`).
 
 **Mockups:** telas de referência em `docs/mockups/` e o código-fonte em `docs/mockups/source/`. Paleta: fundo `#2B2230`, painéis `#3A2E42`, creme `#F6EFE0`, âmbar `#F2B84B`, tinta `#2B2230`, texto secundário `#CDBFD2` e `#E7DDEA`, contorno `#8A7790`, verde de apoio `#8BD3A0`; fontes Fredoka (títulos) e Nunito (texto). Os mockups usam um caso ilustrativo que **não** segue todas as regras de justiça; veja `docs/mockups/LEIA-ME.md` para as diferenças.
 

@@ -77,6 +77,7 @@ O endereço é `NOME-DO-WORKER.SUBDOMINIO-DA-CONTA.workers.dev`: aqui, `casosdal
 
 - Cabeçalhos de segurança em todas as páginas (`apps/web/cloudflare/_headers`): política de conteúdo (CSP) que só aceita arquivos e conexões do próprio site, sem incorporação em outros sites, sem envio de endereço de origem (`Referrer-Policy: no-referrer`) e sem acesso a câmera, microfone ou localização. Um teste de ponta a ponta confere os cabeçalhos no site servido pelo Worker e joga sem nenhuma violação da CSP.
 - Service worker sempre conferido a cada visita (`Cache-Control: no-cache`); arquivos com hash no nome ficam em cache por 1 ano.
+- Versão nova: o app confere ao abrir e ao voltar do segundo plano, e a tela inicial mostra "Atualizar agora". Antes de cada release, mude o campo `version` de `apps/web/package.json` (aparece no rodapé da tela inicial).
 - Sem telemetria do Wrangler, sem registros de acesso e sem endereços de prévia (`apps/server/wrangler.jsonc`).
 - A solução, a semente e as cartas fechadas nunca saem do servidor (teste de vazamento no motor e no servidor).
 - Salas expiram depois de 12 h sem atividade; tokens de assento guardados só como hash; limites de 10 salas criadas e 60 consultas por minuto por endereço e 40 mensagens por 10 s por conexão.
