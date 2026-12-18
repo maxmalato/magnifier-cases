@@ -29,6 +29,8 @@ export interface LocalGameOptions {
   readonly seats: readonly Seat[]
   /** SECRETA: sorteada no aparelho. */
   readonly seed: number
+  /** Estado inicial já pronto (treino, com o bilhete fixo); sem ele, `newGame` com a semente. */
+  readonly state?: GameState
   /** Semente de decisão dos bots (separada da semente do mistério). */
   readonly botSeed: number
   /** Espera antes de cada jogada de bot, para a equipe acompanhar (ms). */
@@ -60,12 +62,14 @@ export class LocalGame implements GameController {
     this.#options = options
     this.seats = options.seats
     this.params = options.params
-    this.#state = newGame({
-      params: options.params,
-      theme: options.theme,
-      seats: options.seats.map((s) => s.id),
-      seed: options.seed,
-    })
+    this.#state =
+      options.state ??
+      newGame({
+        params: options.params,
+        theme: options.theme,
+        seats: options.seats.map((s) => s.id),
+        seed: options.seed,
+      })
   }
 
   seatOf(id: SeatId | null | undefined): Seat | null {

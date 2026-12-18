@@ -17,6 +17,7 @@
     large = false,
     onpiece,
     onoption,
+    guidedPiece,
   }: {
     puzzle: EnigmaPuzzle
     /** Bilhete: o texto de cada pedaço, na ordem embaralhada (A, B, C…). */
@@ -29,6 +30,8 @@
     large?: boolean
     onpiece?: ((index: number) => void) | undefined
     onoption?: ((wheel: number, option: number) => void) | undefined
+    /** Treino: o próximo pedaço a tocar fica destacado. */
+    guidedPiece?: number | undefined
   } = $props()
 
   const W = 120
@@ -105,6 +108,7 @@
               type="button"
               class="piece"
               class:used
+              class:guided={guidedPiece === i}
               disabled={!interactive || used}
               aria-label={t('enigma.pieceLabel', { letter: pieceLetter(i), text: textOf(i) })}
               onclick={() => onpiece?.(i)}

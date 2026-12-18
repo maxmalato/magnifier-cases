@@ -172,6 +172,8 @@ const ptBR = {
   'tutorial.move':
     'Voltem ao jogo. Para investigar um lugar, a equipe precisa estar lá. Toquem em Ir a outro lugar e escolham {place}.',
   'tutorial.investigate': 'Chegaram! Agora toquem em Investigar {place}.',
+  'tutorial.enigma':
+    'A pista está num bilhete rasgado! Toquem nos pedaços na ordem em que ele se lê. Depois, toquem em Conferir. Num jogo de verdade, dá para pular, mas gasta {duration}.',
   'tutorial.accuse':
     'Voltem ao jogo. Só sobrou uma dupla no caderno! Toquem em Acusar agora. Escolham {suspect} e {place} e acusem.',
   'tutorial.done':
@@ -506,6 +508,8 @@ const en: Record<MessageKey, string> = {
   'tutorial.move':
     'Go back to the game. To search a place, the team must be there. Tap Go somewhere else and choose {place}.',
   'tutorial.investigate': 'You made it! Now tap Search {place}.',
+  'tutorial.enigma':
+    'The clue is on a torn note! Tap the pieces in the order it reads. Then tap Check. In a real game you can skip it, but it uses {duration}.',
   'tutorial.accuse':
     'Go back to the game. Only one pair is left in the notebook! Tap Accuse now. Choose {suspect} and {place}, then accuse.',
   'tutorial.done': 'Mystery solved! Now you know how to play. Tap Leave practice to play for real.',

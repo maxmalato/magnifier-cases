@@ -5,9 +5,24 @@
 // riscando 2 itens do caderno. Na v1.1 (duas perguntas por suspeito), a semente também faz a
 // equipe voltar a um suspeito para a outra pergunta. Um teste em apps/web confere o formato; se o
 // gerador mudar, o teste avisa para escolher outra semente.
-import type { LevelId } from '@magnifier-cases/engine'
+//
+// v1.2: a pista do lugar que o treino investiga fica num bilhete rasgado de 3 pedaços, sempre o
+// mesmo (para o caminho do treino não mudar, o bilhete entra depois de gerar o mistério). Os
+// pedaços aparecem embaralhados (B, A, C na leitura) e as bordas se encaixam.
+import type { Enigma, LevelId } from '@magnifier-cases/engine'
 
-export const tutorial: { readonly level: LevelId; readonly seed: number } = {
+export const tutorial: { readonly level: LevelId; readonly seed: number; readonly note: Enigma } = {
   level: 'apprentice',
   seed: 510,
+  note: {
+    puzzle: {
+      kind: 'note',
+      pieces: [
+        { part: 1, top: 'zigzag', bottom: 'teeth' },
+        { part: 0, top: 'straight', bottom: 'zigzag' },
+        { part: 2, top: 'teeth', bottom: 'straight' },
+      ],
+    },
+    answer: [1, 0, 2],
+  },
 }

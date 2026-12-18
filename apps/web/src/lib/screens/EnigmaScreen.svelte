@@ -84,6 +84,14 @@
     else if (canPropose) game.online?.suggest({ kind: 'answer', answer })
   }
 
+  /** Treino: os pedaços a tocar, na ordem ("piece:N"); fica destacado o próximo. */
+  const guidedPiece = $derived.by(() => {
+    const order = (game.guide ?? [])
+      .filter((g) => g.startsWith('piece:'))
+      .map((g) => Number(g.slice(6)))
+    return isNote && order.length > 0 ? order[answer.length] : undefined
+  })
+
   const skipMinutes = $derived(duration(view.params.enigmaSkipCost * view.params.actionMinutes))
   const solver = $derived(game.active.name)
 </script>
@@ -136,6 +144,7 @@
     {interactive}
     onpiece={pickPiece}
     onoption={pickOption}
+    {guidedPiece}
   />
 
   {#if interactive}
@@ -145,7 +154,13 @@
           {t('enigma.undo')}
         </button>
       {/if}
-      <button type="button" class="btn btn-primary" disabled={!complete} onclick={submit}>
+      <button
+        type="button"
+        class="btn btn-primary"
+        class:guided={complete && (game.guide?.includes('enigma-check') ?? false)}
+        disabled={!complete}
+        onclick={submit}
+      >
         {game.canAct ? t(isNote ? 'enigma.check' : 'enigma.open') : t('enigma.suggest')}
       </button>
     </div>
