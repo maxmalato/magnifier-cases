@@ -124,7 +124,7 @@ interface PublicView {
   actionsLeft: number; clock: string   // "15:30", derivado
   seats: SeatId[]; activeSeat: SeatId
   opened: { id: CardId; source: CardSource; effect: ClueEffect; textKey: string; slots: Record<string, string[]> }[]
-  unopened: { source: CardSource }[]   // só as origens, sem conteúdo
+  unopened: { source: CardSource; enigma?: 'note' | 'lock' }[]   // só as origens; v1.2: o tipo do enigma é público
   candidates: { suspects: SuspectId[]; places: PlaceId[] }
   notebook: { suspects: NotebookEntry[]; places: NotebookEntry[] }
   wrongAccusations: { suspectId: SuspectId; placeId: PlaceId }[]
@@ -175,7 +175,7 @@ Passos:
 3. Preencher o efeito **verdadeiro** para a solução: `exclude-*` com itens que não são a solução, `only-*` com grupos que contêm a solução, tamanho ≥ 2.
 4. Aplicar as regras de justiça: sem carta que elimina a própria origem; sem pista de tamanho 1; sem padrão de formato que revele a solução.
    - v1.1: cada suspeito tem uma carta por pergunta, e a resposta fala do domínio da pergunta. Depois das cartas, o gerador monta o mapa de visitas (secreto, nunca sai do gerador) coerente com elas (modelos com `visits` no tema) e troca algumas cartas por pares (`pairCount`); um par ou uma dedução cruzada que descarte a solução ou a própria origem faz a tentativa recomeçar.
-   - v1.2: com `enigmaCount.max > 0`, sorteia quantos lugares têm enigma (`enigmaCount`), o tipo de cada um (`enigmaKinds`) e monta o bilhete (`noteParts` pedaços, rasgos com formatos diferentes, nunca já na ordem certa) ou o cadeado (`lockWheels` rodas; padrão de `lockPatterns` repetido pelo menos duas vezes, mais um pedaço sorteado; 4 opções com todos os símbolos da sequência). Com `enigmaCount.max = 0` o sorteador não é chamado (as sementes antigas geram o mesmo mistério).
+   - v1.2: com `enigmaCount.max > 0`, sorteia quantos lugares têm enigma (`enigmaCount`), o tipo de cada um (`enigmaKinds`) e monta o bilhete (`noteParts` pedaços, rasgos com formatos diferentes, nunca já na ordem certa) ou o cadeado (`lockWheels` rodas; padrão de `lockPatterns` repetido pelo menos duas vezes, mais um pedaço sorteado; 4 opções com todos os símbolos da sequência). Os enigmas entram depois da primeira prova (sem enigmas) e só em lugares cuja carta descarta algo sozinha, preferindo as do conjunto de custo mínimo (decisão de 18/12/2026: enigma visível e pista forte); depois o mistério é provado de novo com o custo de pular. Com `enigmaCount.max = 0` o sorteador não é chamado (as sementes antigas geram o mesmo mistério).
 5. Rodar o solucionador (abaixo). Aceitar se a solução é única e `actionsTotal − minCost ≥ minSlack`. Caso contrário, tentar de novo com o próximo estado do PRNG, até `maxAttempts` (inicial: 500). Se esgotar, lançar erro tipado (`MysteryGenerationError`) que os testes e a simulação contam.
 
 Solucionador (`solve(cards, cast)`):
