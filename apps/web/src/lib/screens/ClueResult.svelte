@@ -1,7 +1,7 @@
 <script lang="ts">
   // Nova pista ou depoimento. "OK" só fecha esta tela neste aparelho: o estado já mudou e a
   // pista fica no caderno.
-  import { formatItem, nameOf, renderClue, titleOf } from '@magnifier-cases/content'
+  import { formatItem, nameOf, renderClue, themeText, titleOf } from '@magnifier-cases/content'
   import type { GameController, Overlay } from '../game/controller.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Avatar from '../ui/Avatar.svelte'
@@ -52,6 +52,19 @@
           })
         : t('result.interrogated', { name: overlay.seat.name })}
     </p>
+    {#if card.enigma}
+      <p class="enigma">
+        {t(card.enigma.result === 'solved' ? 'enigma.solved' : 'enigma.skipped', {
+          name: overlay.seat.name,
+        })}
+        {#if card.enigma.result === 'solved'}
+          {themeText(
+            card.enigma.kind === 'note' ? 'theme.enigma.noteSolved' : 'theme.enigma.lockSolved',
+            ui.locale,
+          )}
+        {/if}
+      </p>
+    {/if}
 
     {#if overlay.via === 'interrogate'}
       <div class="speaker">
@@ -137,6 +150,11 @@
     margin: 0;
     font-weight: 700;
     color: var(--text-soft);
+  }
+  .enigma {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.125rem;
   }
   .speaker {
     display: flex;

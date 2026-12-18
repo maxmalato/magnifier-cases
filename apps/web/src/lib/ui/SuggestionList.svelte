@@ -1,10 +1,18 @@
 <script lang="ts">
   // Sugestões da equipe (opinar): cada jogador tem uma ativa; somem quando a vez muda.
+  import type { EnigmaPuzzle } from '@magnifier-cases/engine'
   import type { OnlineControls } from '../game/controller.ts'
   import { suggestionText } from '../text.ts'
   import { t, ui } from '../locale.svelte.ts'
 
-  let { online }: { online: OnlineControls | undefined } = $props()
+  let {
+    online,
+    puzzle,
+  }: {
+    online: OnlineControls | undefined
+    /** Enigma pendente (v1.2): para dizer a resposta sugerida com letras ou símbolos. */
+    puzzle?: EnigmaPuzzle | undefined
+  } = $props()
 </script>
 
 {#if online && online.suggestions.length > 0}
@@ -13,7 +21,10 @@
     <ul>
       {#each online.suggestions as s (s.seat.id)}
         <li class:mine={s.seat.id === online.mySeat}>
-          {t('suggest.by', { name: s.seat.name, what: suggestionText(s.target, ui.locale) })}
+          {t('suggest.by', {
+            name: s.seat.name,
+            what: suggestionText(s.target, ui.locale, puzzle),
+          })}
         </li>
       {/each}
     </ul>

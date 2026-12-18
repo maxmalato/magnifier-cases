@@ -5,6 +5,7 @@
   import type { PublicView } from '@magnifier-cases/engine'
   import { t, ui } from '../locale.svelte.ts'
   import { isManual } from '../notebook.ts'
+  import Icon from './Icon.svelte'
 
   let {
     view,
@@ -35,6 +36,13 @@
   })
   const columns = $derived(cells.length <= 9 ? 3 : 4)
 
+  /** Enigma visível no mapa (v1.2): o tipo é público; o desenho só ao investigar. */
+  function enigmaOf(id: string): 'lock' | 'note' | null {
+    const entry = view.unopened.find((u) => u.source.type === 'place' && u.source.id === id)
+    return entry?.enigma ?? null
+  }
+  const anyEnigma = $derived(view.unopened.some((u) => u.enigma))
+
   function status(id: string): { note: string; kind: 'here' | 'off' | 'plain' } {
     if (view.teamAt === id) return { note: t('turn.here'), kind: 'here' }
     if (id === 'square') return { note: t('turn.start'), kind: 'plain' }
@@ -44,31 +52,62 @@
     const closed = view.unopened.some((u) => u.source.type === 'place' && u.source.id === id)
     return { note: closed ? t('turn.clueClosed') : t('turn.clueOpen'), kind: 'plain' }
   }
+
+  /** O que a célula diz: a situação e, se houver, o enigma (no lugar de "tem pista"). */
+  function tileOf(id: string) {
+    const s = status(id)
+    const enigma = enigmaOf(id)
+    const enigmaNote = enigma ? t(enigma === 'lock' ? 'map.lock' : 'map.note') : null
+    const note = s.kind === 'plain' && enigmaNote ? enigmaNote : s.note
+    const extra = s.kind !== 'plain' ? enigmaNote : null
+    return {
+      kind: s.kind,
+      note,
+      extra,
+      enigma,
+      label: [note, extra].filter(Boolean).join(', '),
+    }
+  }
 </script>
+
+{#snippet content(name: string, tile: ReturnType<typeof tileOf>)}
+  <span class="name" class:struck={tile.kind === 'off'}>{name}</span>
+  <span class="note">
+    {#if tile.enigma && !tile.extra}<Icon name={tile.enigma} size={18} />{/if}
+    {tile.note}
+  </span>
+  {#if tile.extra && tile.enigma}
+    <span class="note enigma"><Icon name={tile.enigma} size={18} /> {tile.extra}</span>
+  {/if}
+{/snippet}
 
 <div class="grid" class:large style:grid-template-columns="repeat({columns}, minmax(0, 1fr))">
   {#each cells as id (id)}
-    {@const s = status(id)}
+    {@const tile = tileOf(id)}
     {@const name = nameOf(id, ui.locale)}
-    {#if onpick && id !== 'square' && s.kind !== 'here'}
+    {#if onpick && id !== 'square' && tile.kind !== 'here'}
       <button
         type="button"
-        class="tile {s.kind}"
+        class="tile {tile.kind}"
         class:guided={guide?.includes(`place:${id}`)}
         onclick={() => onpick(id)}
-        aria-label="{name}: {s.note}"
+        aria-label="{name}: {tile.label}"
       >
-        <span class="name" class:struck={s.kind === 'off'}>{name}</span>
-        <span class="note">{s.note}</span>
+        {@render content(name, tile)}
       </button>
     {:else}
-      <div class="tile {s.kind}" aria-label="{name}: {s.note}" role="group">
-        <span class="name" class:struck={s.kind === 'off'}>{name}</span>
-        <span class="note">{s.note}</span>
+      <div class="tile {tile.kind}" aria-label="{name}: {tile.label}" role="group">
+        {@render content(name, tile)}
       </div>
     {/if}
   {/each}
 </div>
+{#if anyEnigma}
+  <p class="legend" class:large>
+    <Icon name="lock" size={18} /><Icon name="note" size={18} />
+    {t('map.enigmaLegend')}
+  </p>
+{/if}
 
 <style>
   .grid {
@@ -107,6 +146,27 @@
     font-size: 0.875rem;
     font-weight: 800;
     color: var(--text-soft);
+  }
+  /* o ícone do enigma corre junto com o texto (que pode quebrar a linha) */
+  .note :global(svg) {
+    display: inline-block;
+    vertical-align: -3px;
+    margin-right: 2px;
+  }
+  .legend {
+    margin: 8px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--text-soft);
+  }
+  .legend :global(svg) {
+    flex: none;
+  }
+  .legend.large {
+    font-size: 1rem;
   }
   .tile.here .note {
     color: var(--card-muted);

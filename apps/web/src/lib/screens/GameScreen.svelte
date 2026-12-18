@@ -6,6 +6,7 @@
   import type { Action, Question } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ConfirmDialog from '../ui/ConfirmDialog.svelte'
+  import EnigmaScreen from './EnigmaScreen.svelte'
   import NoticeBar from '../ui/NoticeBar.svelte'
   import Accuse from './Accuse.svelte'
   import ChoosePlace from './ChoosePlace.svelte'
@@ -54,6 +55,8 @@
       asking = null
     }
     if (game.isOver) ending = false
+    // enigma aberto (v1.2): as escolhas pela metade voltam para a vez
+    if (game.view.enigma && page !== 'notebook') page = 'turn'
   })
 
   // a cada tela nova, o topo da página
@@ -72,12 +75,29 @@
         return t('confirm.investigate', { place: formatItem(game.view.teamAt, loc) })
       case 'move':
         return t('confirm.move', { place: formatItem(action.placeId, loc, 'to') })
-      // enigmas (v1.2): a tela do enigma vem no passo 4
+      case 'skip-enigma':
+        return t('enigma.skipConfirm')
+      // acusar e resolver o enigma não pedem confirmação
       case 'accuse':
       case 'solve':
-      case 'skip-enigma':
         return ''
     }
+  }
+
+  /** Investigar um lugar com enigma (v1.2): a confirmação avisa o que tem lá. */
+  function confirmNote(action: Action): string | undefined {
+    if (action.type !== 'investigate') return undefined
+    const here = game.view.teamAt
+    const entry = game.view.unopened.find((u) => u.source.type === 'place' && u.source.id === here)
+    if (entry?.enigma === 'lock') return t('confirm.enigmaLock')
+    if (entry?.enigma === 'note') return t('confirm.enigmaNote')
+    return undefined
+  }
+
+  /** Quanto a ação gasta (pular o enigma pode custar mais de uma ação, nos dados). */
+  function confirmMinutes(action: Action): number {
+    const cost = action.type === 'skip-enigma' ? game.params.enigmaSkipCost : 1
+    return cost * game.params.actionMinutes
   }
 
   function confirm() {
@@ -132,6 +152,14 @@
   />
 {:else if game.overlay?.kind === 'wrong'}
   <WrongResult {game} overlay={game.overlay} onok={() => game.dismiss()} />
+{:else if game.view.enigma}
+  {#key game.view.enigma.source.id}
+    <EnigmaScreen
+      {game}
+      enigma={game.view.enigma}
+      onskip={() => (asking = { type: 'skip-enigma' })}
+    />
+  {/key}
 {:else if page === 'notebook'}
   <Notebook {game} onback={() => (page = 'turn')} />
 {:else if page === 'suspect'}
@@ -168,7 +196,8 @@
 {#if asking}
   <ConfirmDialog
     title={confirmText(asking)}
-    text={t('confirm.cost', { duration: duration(game.params.actionMinutes) })}
+    note={confirmNote(asking)}
+    text={t('confirm.cost', { duration: duration(confirmMinutes(asking)) })}
     guided={game.guide?.includes('confirm') ?? false}
     onconfirm={confirm}
     oncancel={() => (asking = null)}

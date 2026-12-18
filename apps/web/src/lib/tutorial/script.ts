@@ -55,7 +55,8 @@ export interface Step {
 /**
  * Nível do treino: o Aprendiz, mas com o caderno que a equipe preenche (com a conferência do
  * Investigador), para ensinar a cruzar a pista com as fichas, e com a frase final que diz a
- * característica. Sem a dica de jogada: o próprio treino já diz o que fazer.
+ * característica. Sem a dica de jogada: o próprio treino já diz o que fazer. Sem enigma por
+ * enquanto: o passo do bilhete entra na Etapa 10, passo 5 (com 0, o mistério não muda).
  */
 export function tutorialParams(): DifficultyParams {
   return {
@@ -63,6 +64,7 @@ export function tutorialParams(): DifficultyParams {
     suggestEnabled: false,
     notebookMode: 'checked',
     clueStyle: 'explicit',
+    enigmaCount: { min: 0, max: 0 },
   }
 }
 

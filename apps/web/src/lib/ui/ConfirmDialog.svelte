@@ -6,6 +6,7 @@
   let {
     title,
     text,
+    note,
     yes,
     guided = false,
     onconfirm,
@@ -13,6 +14,8 @@
   }: {
     title: string
     text: string
+    /** Aviso extra antes do custo (ex.: "Lá tem uma caixa trancada."). */
+    note?: string | undefined
     /** Texto do botão de confirmar (padrão: "Confirmar"). */
     yes?: string
     /** Treino: o botão de confirmar fica destacado. */
@@ -38,6 +41,7 @@
   }}
 >
   <h2 id="confirm-title">{title}</h2>
+  {#if note}<p class="note">{note}</p>{/if}
   <p>{text}</p>
   <div class="row">
     <button type="button" class="btn" onclick={oncancel}>{t('confirm.no')}</button>
@@ -65,6 +69,10 @@
   p {
     margin: 10px 0 18px;
     font-size: 1.0625rem;
+  }
+  .note {
+    margin-bottom: 0;
+    font-weight: 800;
   }
   .row {
     display: flex;

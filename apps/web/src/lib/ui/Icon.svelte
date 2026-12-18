@@ -28,6 +28,9 @@
     grass: 'M3 20h18M6 20l1-7M10 20l1-10M14 20l1-7M18 20l1-10',
     water: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
     benches: 'M4 11h16M6 11v7M18 11v7M4 8h16M4 15h16',
+    // enigmas no mapa (v1.2): caixa trancada e bilhete rasgado
+    lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 14.5v2.5',
+    note: 'M6 3h12v8l-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5zM6 14l2 1.5 2-1.5 2 1.5 2-1.5 2 1.5 2-1.5V21H6zM9 6.5h6M9 18h6',
     // símbolos do cadeado (v1.2): sempre ao lado do nome, nunca sozinhos
     'symbol-cake':
       'M4 20h16M5 20v-6h14v6M7 14v-3h10v3M5 17c2 1 3-1 4.7 0s3 1 4.6 0s3-1 4.7 0M12 11V8M12 3.5c1.2 1.3 1.2 2.6 0 3.5c-1.2-.9-1.2-2.2 0-3.5z',
