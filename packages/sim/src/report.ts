@@ -60,15 +60,21 @@ export function toMarkdown(
   // enigmas (v1.2): só quando algum nível tem enigmas
   if (results.some((r) => r.bots.some((b) => b.avgEnigmasSolved + b.avgEnigmasSkipped > 0))) {
     lines.push('', '## Enigmas', '')
+    for (const r of results)
+      if (r.enigmaKeyRate !== null)
+        lines.push(
+          `- ${r.level}: ${pct(r.enigmaKeyRate)} das pistas atrás de enigmas são do caminho mais curto.`,
+        )
+    lines.push('')
     lines.push(
-      '| Nível | Bot | Resolvidos por partida | Pulados por partida | Pulados (dos abertos) | Tentativas erradas por partida |',
+      '| Nível | Bot | Partidas com enigma | Resolvidos por partida | Pulados por partida | Pulados (dos abertos) | Tentativas erradas por partida |',
     )
-    lines.push('| --- | --- | --- | --- | --- | --- |')
+    lines.push('| --- | --- | --- | --- | --- | --- | --- |')
     for (const r of results)
       for (const b of r.bots) {
         const opened = b.avgEnigmasSolved + b.avgEnigmasSkipped
         lines.push(
-          `| ${r.level} | ${b.skill} | ${num(b.avgEnigmasSolved)} | ${num(b.avgEnigmasSkipped)} | ${opened > 0 ? pct(b.avgEnigmasSkipped / opened) : '–'} | ${num(b.avgEnigmaWrongTries)} |`,
+          `| ${r.level} | ${b.skill} | ${pct(b.enigmaGameRate)} | ${num(b.avgEnigmasSolved)} | ${num(b.avgEnigmasSkipped)} | ${opened > 0 ? pct(b.avgEnigmasSkipped / opened) : '–'} | ${num(b.avgEnigmaWrongTries)} |`,
         )
       }
   }

@@ -16,6 +16,7 @@
   "model": {
     "traitShare": 0.35,
     "leadBonus": 2,
-    "pairBonus": 2
+    "pairBonus": 2,
+    "enigmaBonus": 1.5
   }
 }

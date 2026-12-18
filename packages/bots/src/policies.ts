@@ -18,6 +18,7 @@ import {
   solvePuzzle,
   type Action,
   type CardSource,
+  type EnigmaKind,
   type EnigmaPuzzle,
   type PublicEnigma,
   type PublicView,
@@ -27,6 +28,7 @@ import {
   beliefOf,
   completesPair,
   costToOpen,
+  enigmaAt,
   expectedGain,
   guessingIsSafe,
   openPairs,
@@ -129,6 +131,8 @@ function idealDecision(
   pick: (pairs: Pair[]) => Pair,
   ignoreMystery = false,
   ignorePairs = false,
+  /** Ações a mais que o bot espera gastar num enigma (o casual às vezes pula). */
+  enigmaRisk: (kind: EnigmaKind) => number = () => 0,
 ): Decision | null {
   const belief = beliefOf(view, ignorePartial, ignoreMystery, ignorePairs)
   const pairs = openPairs(view, belief)
@@ -146,7 +150,11 @@ function idealDecision(
     // carta que completa um par começado: juntas, as duas fecham um grupo (quem não liga as
     // pistas também não procura a outra metade)
     const pair = !ignorePairs && completesPair(view, source) ? botParams.model.pairBonus : 1
-    const score = (bonus * pair * expectedGain(view, source, belief)) / costToOpen(view, source)
+    // lugar com enigma visível (v1.2): a pista atrás dele é forte, mas pode custar o pular
+    const kind = enigmaAt(view, source)
+    const enigma = kind ? botParams.model.enigmaBonus : 1
+    const cost = costToOpen(view, source) + (kind ? enigmaRisk(kind) : 0)
+    const score = (bonus * pair * enigma * expectedGain(view, source, belief)) / cost
     if (score > 1e-9 && (best === null || score > best.score)) best = { source, score }
   }
   if (best) return { action: actionToOpen(view, best.source), reason: 'best-card' }
@@ -183,6 +191,10 @@ export function casualMove(
     pick,
     rng.next() < params.misreadMysteryRate,
     rng.next() < params.missPairRate,
+    // sem resolver, pula: o custo esperado do enigma é a chance de pular vezes o custo
+    (kind) =>
+      (1 - (kind === 'note' ? params.noteSolveRate : params.lockSolveRate)) *
+      view.params.enigmaSkipCost,
   )
 }
 

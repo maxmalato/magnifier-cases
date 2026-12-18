@@ -80,6 +80,7 @@ export { botParams, BotParamsSchema, type BotParams } from './params.ts'
 export {
   beliefOf,
   completesPair,
+  enigmaAt,
   expectedAfter,
   expectedGain,
   guessingIsSafe,

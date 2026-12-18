@@ -40,6 +40,11 @@ export const BotParamsSchema = z.object({
      * está por onde X passou".
      */
     pairBonus: z.number().min(1),
+    /**
+     * Peso extra para abrir um lugar com enigma visível (v1.2, decisão de 18/12/2026): a pista
+     * atrás dele é sempre útil e, quando dá, uma das que bastam.
+     */
+    enigmaBonus: z.number().min(1),
   }),
   random: z.object({
     /** O bot aleatório acusa quando restam até tantas duplas (ou na última ação). */

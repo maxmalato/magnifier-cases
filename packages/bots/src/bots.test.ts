@@ -18,6 +18,7 @@ import {
   botParams,
   botSkills,
   completesPair,
+  enigmaAt,
   expectedAfter,
   guessingIsSafe,
   suggest,
@@ -247,6 +248,23 @@ describe('bots e enigmas (v1.2)', () => {
       ),
       { numRuns: 200 },
     )
+  })
+
+  it('um lugar com enigma visível rende mais: a pista atrás dele nunca é vazia', () => {
+    const view = viewFor(start('investigator', 5))
+    const place = view.unopened.find((u) => u.source.type === 'place')?.source
+    if (!place) throw new Error('sem lugar fechado')
+    const counts = { suspects: view.cast.suspects.length, places: view.cast.places.length }
+    const plain = expectedAfter(view, place, counts, true)
+    const marked = {
+      ...view,
+      unopened: view.unopened.map((u) =>
+        u.source === place ? { ...u, enigma: 'note' as const } : u,
+      ),
+    }
+    expect(enigmaAt(marked, place)).toBe('note')
+    const strong = expectedAfter(marked, place, counts, true)
+    expect(strong.suspects * strong.places).toBeLessThan(plain.suspects * plain.places)
   })
 
   it('o ideal resolve, o aleatório pula', () => {

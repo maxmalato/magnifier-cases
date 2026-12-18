@@ -41,6 +41,8 @@ export interface BotResult {
   readonly avgEnigmasSolved: number
   readonly avgEnigmasSkipped: number
   readonly avgEnigmaWrongTries: number
+  /** Partidas em que a equipe abriu pelo menos um enigma (resolveu ou pulou). */
+  readonly enigmaGameRate: number
 }
 
 export interface LevelResult {
@@ -54,6 +56,8 @@ export interface LevelResult {
   readonly avgMinCost: number
   /** Tempo médio para gerar um mistério (ms). Varia com a máquina. */
   readonly avgGenerationMs: number
+  /** Das pistas atrás de enigmas (v1.2), quantas são do caminho mais curto; null sem enigmas. */
+  readonly enigmaKeyRate: number | null
   readonly bots: readonly BotResult[]
   /** Ideal − aleatório (pontos de proporção, 0..1); null se faltar algum dos dois. */
   readonly idealRandomGap: number | null
@@ -82,6 +86,9 @@ function summarize(skill: BotSkill, outcomes: readonly GameOutcome[]): BotResult
     avgEnigmasSolved: mean(outcomes.map((o) => o.enigmasSolved)),
     avgEnigmasSkipped: mean(outcomes.map((o) => o.enigmasSkipped)),
     avgEnigmaWrongTries: mean(outcomes.map((o) => o.enigmaWrongTries)),
+    enigmaGameRate: outcomes.length
+      ? outcomes.filter((o) => o.enigmasSolved + o.enigmasSkipped > 0).length / outcomes.length
+      : 0,
   }
 }
 
@@ -94,6 +101,8 @@ export function simulateLevel(level: LevelId, options: SimOptions): LevelResult 
   const minCosts: number[] = []
   let failures = 0
   let generationMs = 0
+  let enigmaCards = 0
+  let enigmaKeyCards = 0
   for (let i = 0; i < options.runs; i++) {
     const seed = (options.baseSeed + i) >>> 0
     const start = now()
@@ -104,6 +113,10 @@ export function simulateLevel(level: LevelId, options: SimOptions): LevelResult 
       attempts.push(tries)
       slacks.push(mystery.oracle.slack)
       minCosts.push(mystery.oracle.minCost)
+      for (const card of mystery.cards.filter((c) => c.enigma)) {
+        enigmaCards++
+        if (mystery.oracle.keyCardIds.includes(card.id)) enigmaKeyCards++
+      }
     } catch (error) {
       if (!(error instanceof MysteryGenerationError)) throw error
       failures++
@@ -132,6 +145,7 @@ export function simulateLevel(level: LevelId, options: SimOptions): LevelResult 
     slack: histogram(slacks),
     avgMinCost: mean(minCosts),
     avgGenerationMs: seeds.length ? generationMs / seeds.length : 0,
+    enigmaKeyRate: enigmaCards > 0 ? enigmaKeyCards / enigmaCards : null,
     bots,
     idealRandomGap: ideal && random ? ideal.winRate - random.winRate : null,
   }
