@@ -1,5 +1,5 @@
-import { difficultyOf } from '@magnifier-cases/engine'
-import { makeState } from '@magnifier-cases/engine/testing'
+import { difficultyOf, type Enigma } from '@magnifier-cases/engine'
+import { exampleCards, makeState } from '@magnifier-cases/engine/testing'
 import { describe, expect, it } from 'vitest'
 import {
   decodeSuggestion,
@@ -12,7 +12,10 @@ import {
   type SuggestionTarget,
 } from './index.ts'
 
-const state = { cast: { suspects: ['baker-ze', 'cat-cleo'], places: ['bakery', 'school'] } }
+const state = {
+  cast: { suspects: ['baker-ze', 'cat-cleo'], places: ['bakery', 'school'] },
+  cards: [],
+}
 
 describe('protocolo', () => {
   it('exporta a versão do protocolo', () => {
@@ -45,6 +48,38 @@ describe('protocolo', () => {
     expect(parseSuggestion(state, { kind: 'suspect', id: 'cat-cleo', question: 'why' })).toBeNull()
     expect(decodeSuggestion('nada')).toBeNull()
     expect(decodeSuggestion('suspect:cat-cleo:why')).toBeNull()
+  })
+
+  it('sugestão de resposta: só com enigma pendente e no formato dele', () => {
+    const lock: Enigma = {
+      puzzle: {
+        kind: 'lock',
+        wheels: [
+          { sequence: ['sym-a', 'sym-b', 'sym-a'], options: ['sym-a', 'sym-b', 'sym-c', 'sym-d'] },
+          { sequence: ['sym-c', 'sym-d', 'sym-c'], options: ['sym-d', 'sym-c', 'sym-a', 'sym-b'] },
+        ],
+      },
+      answer: [1, 0],
+    }
+    const cards = exampleCards.map((c) => (c.id === 'place:bakery' ? { ...c, enigma: lock } : c))
+    const pending = makeState({
+      cards,
+      pendingEnigma: { cardId: 'place:bakery', seat: 'seat-1', atAction: 1, wrongTries: 0 },
+    })
+    // a resposta errada também vale como sugestão: o servidor nunca diz se está certa
+    for (const answer of [
+      [1, 0],
+      [3, 3],
+    ]) {
+      const text = parseSuggestion(pending, { kind: 'answer', answer })
+      expect(text).toBe(`answer:${answer.join('-')}`)
+      expect(decodeSuggestion(text ?? '')).toEqual({ kind: 'answer', answer })
+    }
+    expect(parseSuggestion(pending, { kind: 'answer', answer: [4, 0] })).toBeNull()
+    expect(parseSuggestion(pending, { kind: 'answer', answer: [1] })).toBeNull()
+    expect(parseSuggestion(makeState({ cards }), { kind: 'answer', answer: [1, 0] })).toBeNull()
+    expect(decodeSuggestion('answer:')).toBeNull()
+    expect(decodeSuggestion('answer:1-x')).toBeNull()
   })
 
   it('limite de trocas da sugestão vem dos dados', () => {

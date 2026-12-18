@@ -3,6 +3,7 @@
 // toda ação passa por parseAction (formato) e depois pelo motor (regra). O estado só sai como
 // PublicView, nunca o estado completo.
 import {
+  answerFits,
   candidatesOf,
   LevelIdSchema,
   questions,
@@ -50,6 +51,8 @@ export type SuggestionTarget =
   | { readonly kind: 'suspect'; readonly id: string; readonly question?: Question | undefined }
   | { readonly kind: 'place'; readonly id: string }
   | { readonly kind: 'pair'; readonly suspectId: string; readonly placeId: string }
+  /** Resposta do enigma pendente (v1.2): os mesmos números da ação `solve`. */
+  | { readonly kind: 'answer'; readonly answer: readonly number[] }
 
 const Id = z.string().min(1).max(64)
 const SuggestionSchema = z.discriminatedUnion('kind', [
@@ -60,6 +63,10 @@ const SuggestionSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('suspect'), id: Id, question: z.enum(questions).optional() }),
   z.strictObject({ kind: z.literal('place'), id: Id }),
   z.strictObject({ kind: z.literal('pair'), suspectId: Id, placeId: Id }),
+  z.strictObject({
+    kind: z.literal('answer'),
+    answer: z.array(z.int().min(0).max(31)).min(1).max(8),
+  }),
 ])
 
 /** Texto curto da sugestão, guardado na sala e mostrado a todos. */
@@ -73,6 +80,8 @@ export function encodeSuggestion(target: SuggestionTarget): string {
       return `place:${target.id}`
     case 'pair':
       return `pair:${target.suspectId}:${target.placeId}`
+    case 'answer':
+      return `answer:${target.answer.join('-')}`
   }
 }
 
@@ -91,14 +100,27 @@ export function decodeSuggestion(text: string): SuggestionTarget | null {
   }
   if (kind === 'place' && a) return { kind, id: a }
   if (kind === 'pair' && a && b) return { kind, suspectId: a, placeId: b }
+  if (kind === 'answer' && a && b === undefined && /^\d{1,2}(-\d{1,2}){0,7}$/.test(a))
+    return { kind, answer: a.split('-').map(Number) }
   return null
 }
 
-/** Valida a sugestão contra o elenco da partida; devolve o texto curto ou null. */
-export function parseSuggestion(state: Pick<GameState, 'cast'>, value: unknown): string | null {
+/**
+ * Valida a sugestão contra o elenco da partida; devolve o texto curto ou null. A resposta de
+ * enigma só vale com um enigma pendente e no formato dele (nunca diz se está certa).
+ */
+export function parseSuggestion(
+  state: Pick<GameState, 'cast' | 'cards' | 'pendingEnigma'>,
+  value: unknown,
+): string | null {
   const result = SuggestionSchema.safeParse(value)
   if (!result.success) return null
   const target = result.data
+  if (target.kind === 'answer') {
+    const pending = state.pendingEnigma
+    const puzzle = pending && state.cards.find((c) => c.id === pending.cardId)?.enigma?.puzzle
+    return puzzle && answerFits(puzzle, target.answer) ? encodeSuggestion(target) : null
+  }
   const { suspects, places } = state.cast
   if (target.kind === 'suspect' && !suspects.includes(target.id)) return null
   if (target.kind === 'place' && !places.includes(target.id)) return null
