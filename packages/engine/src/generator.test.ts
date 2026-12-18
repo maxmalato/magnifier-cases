@@ -13,7 +13,7 @@ import {
 } from './generator.ts'
 import { candidatesOf, isFact, isLink, matchingPairs } from './rules.ts'
 import { levelIds } from './schema.ts'
-import { solve } from './solver.ts'
+import { eliminationMask, solve } from './solver.ts'
 import { solvePuzzle } from './enigma.ts'
 import { testTheme, withEnigmas } from './testing.ts'
 import type { ClueCard } from './types.ts'
@@ -336,6 +336,20 @@ describe('enigmas no gerador (v1.2)', () => {
           if (enigma.puzzle.kind === 'note') expect(enigma.puzzle.pieces).toHaveLength(p.noteParts)
           else expect(enigma.puzzle.wheels).toHaveLength(p.lockWheels)
         }
+      }),
+      { numRuns: 200 },
+    )
+  })
+
+  it('a pista atrás do enigma é sempre útil (descarta algo sozinha)', () => {
+    fc.assert(
+      fc.property(levelArb, seedArb, (level, seed) => {
+        const m = generateMystery(withEnigmas(level), testTheme, seed)
+        for (const c of m.cards.filter((card) => card.enigma)) {
+          expect(eliminationMask(c, m.cast)).not.toBe(0)
+          expect(['none', 'lead']).not.toContain(c.effect.kind)
+        }
+        expect(fairnessProblems(m.cards, m.solution)).toEqual([])
       }),
       { numRuns: 200 },
     )

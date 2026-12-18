@@ -27,6 +27,19 @@ function ok(result: TransitionResult) {
 
 const wrongOf = (answer: readonly number[]) => [...answer].reverse()
 
+describe('enigma visível no mapa (decisão de 18/12/2026)', () => {
+  it('as cartas fechadas mostram só o tipo do enigma, nunca o desenho', () => {
+    const view = viewFor(atBakery(lock, { teamAt: 'square' }))
+    expect(view.unopened.find((u) => u.source.id === 'bakery')).toEqual({
+      source: { type: 'place', id: 'bakery' },
+      enigma: 'lock',
+    })
+    expect(view.unopened.filter((u) => u.enigma)).toHaveLength(1)
+    expect(view.enigma).toBeUndefined()
+    expect(JSON.stringify(view)).not.toContain('"wheels"')
+  })
+})
+
 describe('achar o enigma', () => {
   const state = atBakery(note)
   const found = ok(transition(state, { type: 'investigate' }, { seat: 'seat-1' }))

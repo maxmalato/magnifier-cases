@@ -126,7 +126,10 @@ export interface ClueCard {
   readonly slots: Slots
   /** SECRETO enquanto a carta está fechada: a característica do indício, se for um. */
   readonly trait?: TraitClue
-  /** Só em lugares (v1.2): a pista fica atrás de um enigma. SECRETO até investigar. */
+  /**
+   * Só em lugares (v1.2): a pista fica atrás de um enigma. O tipo é público desde o começo
+   * (decisão de 18/12/2026); o desenho do enigma só ao investigar; a resposta nunca sai.
+   */
   readonly enigma?: Enigma
   /** Como o enigma foi vencido (depois de abrir). */
   readonly enigmaResult?: EnigmaResult
@@ -354,8 +357,11 @@ export interface PublicView {
   readonly activeSeat: SeatId
   readonly turn: number
   readonly opened: readonly OpenedCard[]
-  /** Só as origens das cartas fechadas, sem conteúdo. */
-  readonly unopened: readonly { readonly source: CardSource }[]
+  /**
+   * Só as origens das cartas fechadas, sem conteúdo. v1.2 (decisão de 18/12/2026): o tipo do
+   * enigma é público ("na Padaria há uma caixa trancada"); o enigma em si só ao investigar.
+   */
+  readonly unopened: readonly { readonly source: CardSource; readonly enigma?: EnigmaKind }[]
   readonly candidates: CandidateLists
   readonly notebook: {
     readonly suspects: readonly NotebookEntry[]

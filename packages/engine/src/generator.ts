@@ -12,7 +12,7 @@ import { createRng, normalizeSeed, type Rng } from './rng.ts'
 import { derivedEffects } from './rules.ts'
 import type { ClueTemplate, DifficultyParams, ThemePack } from './schema.ts'
 import { buildEnigma, pickEnigmaKind } from './enigma.ts'
-import { solve } from './solver.ts'
+import { eliminationMask, solve } from './solver.ts'
 import {
   questions,
   type Cast,
@@ -500,19 +500,26 @@ function resolveLeads(
 }
 
 /**
- * Enigmas (v1.2): sorteia quantos e em que lugares (só lugares) e monta cada um. O conteúdo da
- * pista não muda; o enigma só decide quanto tempo a equipe gasta para ler.
+ * Enigmas (v1.2): sorteia quantos e em que lugares (só lugares) e monta cada um. Decisão de
+ * 18/12/2026 (enigma visível no mapa): a pista atrás do enigma é sempre útil (descarta algo
+ * sozinha: nunca ruído, pista-guia ou metade de um par) e, quando dá, uma das pistas que
+ * bastam (`keyCardIds` da prova sem enigmas). O conteúdo da pista não muda. Null se o
+ * mistério não tem lugares úteis suficientes (o gerador tenta de novo).
  */
 function addEnigmas(
   rng: Rng,
   params: DifficultyParams,
   theme: ThemePack,
+  cast: Cast,
   cards: readonly ClueCard[],
-): ClueCard[] {
+  keyCardIds: readonly string[],
+): ClueCard[] | null {
   const count = rng.range(params.enigmaCount.min, params.enigmaCount.max)
-  const chosen = rng
-    .shuffle(cards.filter((c) => c.source.type === 'place').map((c) => c.id))
-    .slice(0, count)
+  const useful = cards.filter((c) => c.source.type === 'place' && eliminationMask(c, cast) !== 0)
+  if (useful.length < count) return null
+  const key = useful.filter((c) => keyCardIds.includes(c.id)).map((c) => c.id)
+  const others = useful.filter((c) => !keyCardIds.includes(c.id)).map((c) => c.id)
+  const chosen = [...rng.shuffle(key), ...rng.shuffle(others)].slice(0, count)
   return cards.map((card) =>
     chosen.includes(card.id)
       ? {
@@ -550,11 +557,9 @@ function draft(rng: Rng, params: DifficultyParams, theme: ThemePack) {
   const plain = sources.map((source) => buildCard(rng, params, theme, source, cast, solution))
   const visits = buildVisits(rng, params, theme, cast, solution, plain)
   if (!visits) return null
-  const paired = addPairs(rng, params, cast, solution, plain, visits)
+  const cards = addPairs(rng, params, cast, solution, plain, visits)
   // os pares, sozinhos ou cruzados com outros, nunca descartam a solução nem a própria origem
-  if (pairProblems(paired, solution).length > 0) return null
-  // sem enigmas no nível, o sorteador não é chamado (as sementes antigas geram o mesmo mistério)
-  const cards = params.enigmaCount.max > 0 ? addEnigmas(rng, params, theme, paired) : paired
+  if (pairProblems(cards, solution).length > 0) return null
   return { cast, solution, cards, visits }
 }
 
@@ -575,8 +580,18 @@ export function generateMysteryWithStats(
   for (let attempt = 1; attempt <= params.maxAttempts; attempt++) {
     const drafted = draft(rng, params, theme)
     if (!drafted) continue
-    const { cast, solution, cards, visits } = drafted
-    const result = solve(cards, cast, maxCost, params.enigmaSkipCost)
+    const { cast, solution, visits } = drafted
+    const plain = solve(drafted.cards, cast, maxCost)
+    if (!plain.unique || plain.minCost === null) continue
+    // enigmas depois da primeira prova (para preferir as pistas que bastam) e prova de novo com o
+    // custo de pular (pior caso). Sem enigmas no nível, o sorteador não é chamado: as sementes
+    // antigas geram o mesmo mistério.
+    const withEnigmas = params.enigmaCount.max > 0
+    const cards = withEnigmas
+      ? addEnigmas(rng, params, theme, cast, drafted.cards, plain.keyCardIds)
+      : drafted.cards
+    if (!cards) continue
+    const result = withEnigmas ? solve(cards, cast, maxCost, params.enigmaSkipCost) : plain
     if (!result.unique || result.minCost === null) continue
     // segurança: o par que sobra é a solução sorteada (toda carta é verdadeira)
     if (

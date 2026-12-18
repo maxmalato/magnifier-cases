@@ -467,7 +467,11 @@ export function viewFor(state: GameState, _viewer?: SeatId): PublicView {
     activeSeat: state.activeSeat,
     turn: state.turn,
     opened,
-    unopened: state.cards.filter((c) => !c.opened).map((c) => ({ source: c.source })),
+    unopened: state.cards
+      .filter((c) => !c.opened)
+      .map((c) =>
+        c.enigma ? { source: c.source, enigma: c.enigma.puzzle.kind } : { source: c.source },
+      ),
     candidates: lists,
     notebook: {
       suspects: notebookOf(state.cast.suspects, lists.suspects, opened, 'suspects'),
