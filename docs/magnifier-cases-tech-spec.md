@@ -103,7 +103,14 @@ interface GameState {
 }
 ```
 
-Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId, question }`, `accuse { suspectId, placeId }`; v1.2: `solve { answer: number[] }` e `skip-enigma`.
+Ações (união discriminada): `move { placeId }`, `investigate`, `interrogate { suspectId, question }`, `accuse { suspectId, placeId, proof? }`; v1.2: `solve { answer: number[] }` e `skip-enigma`.
+
+v1.3 (`docs/v1.3-proposal.md`):
+
+- **Evidência:** `evidenceDomain(card)` dá `'suspect'`, `'place'` ou `null` (carta com `trait.polarity === 'has'` e efeito `only-suspects`/`only-places`). `evidenceOf(opened)` lista as evidências na ordem em que abriram.
+- **Prova:** `proof: { suspectCardId, placeCardId }`. `proofFits(state, proof)` não olha a solução (as duas cartas abertas, evidências do tipo certo); a acusação com prova que não encaixa é recusada (`invalid-proof`). Na vitória, o estado guarda `proof`. `proofHolds(state, proof)` confere, com a solução, se os efeitos incluem o culpado e o esconderijo; só roda em `revealOf`. A prova nunca muda fase, tempo nem acusação errada.
+- **História:** `oracle.story = { culpritRoute, hideoutTrait }` (SECRETO, opcional para salas antigas), escolhido pelo gerador sem usar o PRNG. `Reveal` ganha `story: { culpritRoute (sem o esconderijo), hideoutTrait, evidence: { cardId, trait, source }[], missedSource }` e `proved`. O conteúdo monta as frases com `storyLines(reveal, phase, locale, time)`.
+- **Desafio do dia:** `isDailyDate(date)` valida `AAAA-MM-DD` (anos 2000 a 2999, calendário real, sem `Date`); `dailySeed(date, level)` faz FNV-1a de `daily|data|nível` com o finalizador do murmur3 e lança `RangeError` com data inválida. A interface lê o calendário e passa a data.
 
 Enigmas (v1.2, `docs/v1.2-proposal.md`): uma carta de lugar pode ter `enigma: { puzzle, answer }` (SECRETO até investigar). `puzzle` é o desenho do enigma: no bilhete, `pieces: { part, top, bottom }[]` na ordem embaralhada (bordas `straight` ou um formato de `tearShapes`); no cadeado, `wheels: { sequence, options }[]` com ids dos símbolos do tema (`ThemePack.symbols`). `answer`: no bilhete, os índices dos pedaços na ordem de leitura; no cadeado, a opção certa de cada roda. A resposta sempre sai da tela: `solvePuzzle(puzzle)` resolve só com a parte pública (`noteOrders` e `lockAnswers`). Ao investigar um lugar com enigma, a carta continua fechada e o estado ganha `pendingEnigma { cardId, seat, atAction, wrongTries }`; a vez fica com quem recebeu. `solve` é de graça: errada, conta a tentativa (e a cada `enigmaHintAfter` erros uma ajuda, nunca a resposta inteira, `hintsOf`); certa, abre a carta (`enigmaResult: 'solved'`) e passa a vez. `skip-enigma` exige `actionsLeft ≥ enigmaSkipCost`, abre a carta (`'skipped'`) e gasta esse custo. Com um enigma pendente, as outras ações são recusadas (`enigma-pending`); sem enigma, `solve` e `skip-enigma` são recusadas (`no-enigma`); resposta sem o formato do enigma, `invalid-answer`.
 
@@ -130,7 +137,7 @@ interface PublicView {
   wrongAccusations: { suspectId: SuspectId; placeId: PlaceId }[]
   phase: 'playing' | 'won' | 'timeout' | 'ended'
   enigma?: PublicEnigma                // v1.2: só enquanto há enigma pendente
-  reveal?: { solution: Solution; keyCardIds: CardId[]; hint: HintData }   // só quando phase !== 'playing'
+  reveal?: { solution: Solution; keyCardIds: CardId[]; keyCards: RevealedCard[]; hint: HintData; story: StoryFacts; proved: boolean }   // só quando phase !== 'playing'
 }
 // v1.2: sem a resposta pronta e sem o efeito. `note` só no bilhete (exceção aprovada em
 // 18/12/2026); no cadeado nada da pista sai. `hinted` é o começo da resposta dado pelas ajudas.
@@ -151,7 +158,7 @@ interface NotebookEntry { id: string; status: 'open' | 'eliminated'; byCardIds: 
   - `move`: lugar válido e diferente do atual; `actionsLeft −= 1`; `teamAt = placeId`.
   - `investigate`: exige `teamAt !== 'square'` e carta do lugar fechada; abre a carta; `actionsLeft −= 1`.
   - `interrogate`: carta do suspeito fechada; abre; `actionsLeft −= 1`.
-  - `accuse`: só se `actionsLeft ≥ 1` e a dupla estiver entre os candidatos e ainda não acusada. Acerto: `phase = 'won'`, sem custo. Erro: registra a acusação, `actionsLeft −= wrongAccusationCost`.
+  - `accuse`: só se `actionsLeft ≥ 1` e a dupla estiver entre os candidatos e ainda não acusada. Acerto: `phase = 'won'`, sem custo. Erro: registra a acusação, `actionsLeft −= wrongAccusationCost`. v1.3: com `proof`, exige `proofFits` (`invalid-proof`); a prova só vale para o selo.
   - Depois de qualquer ação: se `actionsLeft ≤ 0` e `phase === 'playing'`, `phase = 'timeout'`. Se a fase mudou para `won` ou `timeout`, emitir `revealed`.
   - Passa a vez ao próximo assento (ordem fixa) quando a fase continua `playing`, salvo se a ação achou um enigma (a vez fica com quem recebeu até `solve` certo ou `skip-enigma`).
   - v1.2: `solve` não gasta tempo; `skip-enigma` gasta `enigmaSkipCost`. Se a ação de investigar que achou o enigma foi a última, o tempo acaba e a carta fica fechada.
@@ -284,8 +291,8 @@ Telas (alinhadas aos mockups em `docs/mockups/`): início (criar sala, entrar, j
 ## 11. Testes
 
 - **Unidade:** `candidates` para cada tipo de efeito (inclusive grupos que se cruzam); `cardCost`; derivação do relógio por nível (13:00, 14:00, 14:00, 14:30); custos e bloqueios de cada ação; acusação (acerto sem custo, erro com custo, erro que estoura o relógio vira `timeout`, dupla repetida bloqueada, item eliminado bloqueado); `canShowTable` (tabela: 390×844 celular em pé e deitado = não; 768×1024 tablet = sim; 1280×720 notebook = sim; dobrável aberto); formatadores de texto nos dois idiomas; solucionador contra enumeração bruta.
-- **Propriedades (fast-check):** a solução **sempre** pertence aos candidatos (toda pista é verdadeira); candidatos nunca aumentam; `transition` nunca muta a entrada; mesma semente e mesmas ações geram o mesmo resultado; nenhuma carta elimina a própria origem; nenhum `only-*` com grupo de tamanho 1; todo mistério gerado é único e tem `slack ≥ minSlack`; `viewFor` nunca vaza (ver abaixo).
-- **Vazamento:** construir um estado com marcadores únicos (strings sentinela) no texto de cartas fechadas, na solução, na semente e no `oracle`, serializar `viewFor` para cada assento e para a mesa, e garantir que nenhum marcador aparece. O mesmo teste roda no servidor sobre as mensagens enviadas.
+- **Propriedades (fast-check):** a solução **sempre** pertence aos candidatos (toda pista é verdadeira); candidatos nunca aumentam; `transition` nunca muta a entrada; mesma semente e mesmas ações geram o mesmo resultado; nenhuma carta elimina a própria origem; nenhum `only-*` com grupo de tamanho 1; todo mistério gerado é único e tem `slack ≥ minSlack`; `viewFor` nunca vaza (ver abaixo); v1.3: a mesma data e o mesmo nível geram o mesmo mistério com qualquer número de assentos; a prova nunca muda fase, tempo nem acusação errada; os fatos da história batem com a solução; as frases da história só citam o culpado, o esconderijo e os lugares da rota.
+- **Vazamento:** construir um estado com marcadores únicos (strings sentinela) no texto de cartas fechadas, na solução, na semente e no `oracle` (inclusive `oracle.story`, v1.3), serializar `viewFor` para cada assento e para a mesa, e garantir que nenhum marcador aparece. O mesmo teste roda no servidor sobre as mensagens enviadas.
 - **Simulação (`packages/sim`, fora do `pnpm test`):** 10.000 mistérios por nível × bot (ideal, casual, aleatório). Métricas: taxa de vitória, ações usadas, horário médio de resolução, causa do fim, taxa de rejeição do gerador, distribuição da folga, tempo de geração, e diferença ideal − aleatório (meta ≥ 25 pontos). Relatório em tabela e em JSON versionado (`docs/simulation/`). Metas em `packages/sim/data/targets.json`. Uma versão reduzida (`pnpm simulate:check`, 2.000 mistérios por nível e bot) roda na CI e **quebra o build** se um nível sair da meta; a faixa do bot casual é só aviso até a calibração com partidas reais.
 - **E2E (Playwright):** criar sala, entrar, jogar até vencer, errar uma acusação, tempo esgotado, opinar, desconexão com bot assumindo e volta, mesa (em viewport de tablet; em celular a opção não aparece), um aparelho.
 - **Acessibilidade (axe-core):** todas as telas, nos temas claro e escuro.
