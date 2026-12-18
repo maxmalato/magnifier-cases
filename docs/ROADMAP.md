@@ -20,7 +20,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 7 – Nova dinâmica dos mistérios | Concluída | `v1.0` |
 | 8 – Calibração com partidas reais | Concluída (só decisões; sem tag nova) | `v1.0` |
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
-| 10 – v1.2: enigmas | Em andamento (proposta aprovada em 18/12/2026; passo 1 feito, em revisão) | `v1.2` |
+| 10 – v1.2: enigmas | Em andamento (proposta aprovada em 18/12/2026; passo 1 aprovado; passo 2 feito, em revisão) | `v1.2` |
 
 ## Etapa 0 – Fundação
 
@@ -184,7 +184,8 @@ Proposta em `docs/v1.2-proposal.md`, aprovada pelo dono em 18/12/2026 (seis pont
 
 Andamento:
 
-- **Passo 1 (textos e desenhos):** feito, em revisão. Textos das telas de enigma e nomes dos 6 símbolos em PT e EN (`packages/content`), corte do texto da pista em pedaços (`splitNote`, com testes de propriedade), desenhos dos símbolos (`Icon.svelte`) e textos da interface listados na proposta (seção 8) para o passo 4.
+- **Passo 1 (textos e desenhos):** aprovado pelo dono em 18/12/2026. Textos das telas de enigma e nomes dos 6 símbolos em PT e EN (`packages/content`), corte do texto da pista em pedaços (`splitNote`, com testes de propriedade), desenhos dos símbolos (`Icon.svelte`) e textos da interface listados na proposta (seção 8) para o passo 4.
+- **Passo 2 (motor e gerador):** feito, em revisão. Dados novos do nível (`enigmaCount`, `enigmaKinds`, `noteParts`, `lockWheels`, `lockPatterns`, `enigmaSkipCost`, `enigmaHintAfter`) e símbolos no tema (`ThemePack.symbols`), validados pelo schema. Enigma nas cartas de lugar (bilhete com rasgos de formatos diferentes, nunca já na ordem; cadeado com padrões repetidos duas vezes e 4 opções), estado `pendingEnigma`, ações `solve` (de graça, com ajuda a cada 3 erros) e `skip-enigma` (custa 1 ação, inicial), a vez fica com quem recebeu, `viewFor` com o enigma sem a resposta (bilhete com o texto, cadeado sem nada da pista) e solucionador com o pior caso. Testes de propriedade (ordem única das bordas, resposta única por roda, resolver ou pular abre a carta certa, errar nunca gasta tempo, resolvível no pior caso) e de vazamento. **A contagem de enigmas fica em 0 nos dados** até a interface (passo 4): sem ela, a partida pararia no enigma; os testes ligam os valores iniciais. Geração com enigmas: cerca de 0,1 ms por mistério, sem falhas.
 
 **Pronto quando:** metas da simulação cumpridas, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 

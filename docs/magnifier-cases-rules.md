@@ -136,7 +136,7 @@ Antes de entrar em jogo, o mistério passa por um solucionador. Ele prova duas c
 1. **Unicidade:** com todas as 2N + M cartas (e o que os pares dizem juntos), só o par (culpado, esconderijo) verdadeiro permanece possível.
 2. **Alcance com folga:** existe um conjunto de cartas, de custo mínimo `minCost`, que determina a solução, com `ações do nível − minCost ≥ folga mínima do nível`.
 
-Custo das cartas: **cada pergunta a um suspeito = 1 ação**. Um par que se combina custa as duas cartas. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
+Custo das cartas: **cada pergunta a um suspeito = 1 ação**. Um par que se combina custa as duas cartas. **Investigar um lugar = 2 ações** (ir até lá e investigar; o deslocamento já está contado). **Enigmas (v1.2):** uma carta com enigma custa também o custo de pular (`enigmaSkipCost`), o pior caso. Assim todo mistério é resolvível mesmo para uma equipe que pule todos os enigmas, e quem resolve ganha folga. O solucionador conhece a resposta (é um oráculo), então o resultado diz que **é possível**, e não que uma equipe consegue achar o caminho sem conhecê-lo. Quem mede a dificuldade real é o bot ideal (seção 9).
 
 ### 4.7 Exemplo
 
@@ -164,10 +164,23 @@ Custo: 1 + 1 + 2 + 1 + 2 = 7 ações, folga de 4 em 11 (valores da primeira cali
 | `investigate` | Abre a carta do lugar atual. Exige que a equipe esteja no lugar e que ele ainda não tenha sido investigado. | 1 |
 | `interrogate` | Abre a resposta de um suspeito a uma pergunta ainda não feita a ele, de qualquer lugar. A equipe escolhe o suspeito e depois a pergunta; a já feita aparece com "Já perguntado". | 1 |
 | `accuse` | Acusa um suspeito e um lugar (seção 6). | 0 se acertar; `wrongAccusationCost` se errar |
+| `solve` | v1.2: responde o enigma pendente (seção 5.1). Só quem recebeu o enigma. | 0 (certo ou errado) |
+| `skip-enigma` | v1.2: pula o enigma pendente e mostra a pista (seção 5.1). | `enigmaSkipCost` (inicial: 1) |
 
 - Toda ação que gasta tempo pede confirmação antes de valer. Não existe desfazer.
 - Tela de resultado: depois da ação, todos leem a carta. O botão "OK" apenas fecha a tela **neste aparelho**. O estado do jogo já mudou, e a pista continua no caderno. Não há "esperar todos".
 - Itens bloqueados mostram o motivo ("já investigada", "já falou" quando as duas perguntas foram feitas, "Já perguntado", "já acusaram essa dupla").
+
+### 5.1 Enigmas (v1.2)
+
+Proposta aprovada em 18/12/2026 (`docs/v1.2-proposal.md`). Alguns lugares guardam a pista atrás de um enigma: um **bilhete rasgado** ou uma **caixa com cadeado de símbolos**. O enigma nunca muda o que a pista diz; ele só decide quanto tempo a equipe gasta para ler.
+
+- **Onde e quantos (inicial):** só em lugares. Aprendiz 1, Investigador 1, Perito 1 a 2, Lenda 2 (`enigmaCount`); o tipo de cada um é sorteado pelos pesos `enigmaKinds`. **Nos dados, a contagem fica em 0 até a interface do enigma existir (passo 4 da Etapa 10)**; os testes do motor ligam os valores iniciais.
+- **Bilhete rasgado:** a pista vem em `noteParts` pedaços embaralhados (inicial: 3 no Aprendiz e no Investigador, 4 no Perito e na Lenda). Cada rasgo tem um formato diferente (zigue-zague, ondas, dentes); o primeiro pedaço tem a borda de cima reta e o último, a de baixo. Só uma ordem encaixa as bordas, e o bilhete nunca chega já na ordem certa. Os pedaços mostram o texto antes de montar (exceção aprovada); o efeito só vale no caderno depois de montar ou pular.
+- **Cadeado de símbolos:** `lockWheels` rodas (inicial: 3 e 4). Cada roda mostra um padrão de `lockPatterns` (inicial: AB e ABC; no Perito e na Lenda também AAB e ABB) pelo menos duas vezes inteiras, mais um pedaço; a resposta é o símbolo que continua, entre 4 opções que trazem todos os símbolos da sequência. Nada da pista sai antes de abrir.
+- **Investigar:** custa 1 ação como sempre. A carta fica fechada e **a vez fica com quem recebeu** até resolver ou pular. Nesse meio-tempo, nenhuma outra ação vale. Se a ação de investigar foi a última, o tempo acaba como hoje e a carta fica fechada.
+- **Errar não gasta tempo** e pode ser tentado quantas vezes quiserem. **Ajuda (a testar):** a cada `enigmaHintAfter` erros (inicial: 3), o jogo coloca mais um pedaço no lugar (na ordem de leitura) ou acerta mais uma roda (da primeira em diante), mas nunca o enigma inteiro.
+- **Resolver** abre a pista sem gastar tempo, e a vez passa. **Pular** gasta `enigmaSkipCost` ações (inicial: 1), abre a pista e passa a vez; só vale se sobrar pelo menos esse tempo. Sem tempo para pular, a equipe ainda pode resolver.
 
 ## 6. Acusação e fim
 
@@ -258,6 +271,7 @@ Na v1, o código **não** implementa papéis. O ponto de extensão está descrit
 10. Textos das cartas gerados por modelos em PT-BR e EN: concordância (o/a, do/da, no/na) e listas ("A, B e C") precisam de formatadores. Validar a legibilidade para 8 anos. **Decidido (17/12/2026):** textos aprovados nas partidas reais.
 11. Nome público "Casos da Lupa": consulta ao INPI e parecer jurídico pelo dono do projeto.
 12. **Acusar dupla por dupla (Etapa 2).** Como a acusação errada só custa tempo e não dá pista, a melhor estratégia é reduzir as duplas até que acusar todas, uma por vez, caiba no relógio. O bot ideal vence assim em 98% das partidas do Aprendiz, 85% do Investigador e 68% do Perito; deduzir o par único é raro (Lenda: 18% das partidas). Decidir se isso é parte do jogo (gestão de risco) ou se a acusação deve pesar mais. Opções: custo maior por erro, limite de acusações erradas (por exemplo, 2) ou a acusação errada encerrar a partida. Qualquer opção exige nova calibração. **Medido (25/11/2026): custo maior por erro não resolve.** No Aprendiz e no Investigador, erro de 2 ações derruba o ideal (84% e 85%); dar mais ações para compensar traz o "dupla por dupla" de volta (74% a 98% das vitórias), e a diferença ideal − aleatório cai abaixo de 25 pontos (o jogo fica mais sorte). Pistas maiores não ajudam: a dedução continua abaixo de 5% das vitórias. Mudar a estrutura (limite de acusações ou erro que encerra) exige mudar o motor. **Decisão (25/11/2026):** manter na v1 e rever na Etapa 7, com partidas reais. **Decidido (07/12/2026):** limite de acusações erradas no Perito (2) e na Lenda (1), nos dados e a testar, dentro da nova dinâmica (`docs/new-dynamics.md`, seção 6); a simulação mede de novo.
+13. **Ajuda do enigma repetida (v1.2, a testar).** A proposta diz "depois de 3 tentativas erradas, o jogo coloca um pedaço no lugar certo ou acerta uma roda", sem dizer se a ajuda se repete. O motor dá uma ajuda a cada `enigmaHintAfter` erros, até sobrar só um pedaço ou uma roda (nunca o enigma inteiro), para ninguém ficar preso. Confirmar com o dono e validar com crianças.
 
 ## 12. Acessibilidade
 
