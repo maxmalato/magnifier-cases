@@ -19,4 +19,5 @@ export {
   type Joiner,
 } from './format.ts'
 export { tutorial } from './party-cake/tutorial.ts'
+export { storyLines, type EndPhase } from './story.ts'
 export { enigmaSymbols, splitNote, symbolName, type EnigmaSymbol } from './enigma.ts'
