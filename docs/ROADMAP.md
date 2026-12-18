@@ -22,6 +22,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
+| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Proposta em revisão (`docs/v1.3-proposal.md`) | `v1.3` |
 
 ## Etapa 0 – Fundação
 
@@ -202,6 +203,17 @@ Concluída em 18/12/2026, com a revisão do dono e o merge na `main`. Pedido do 
 - Registro próprio em `apps/web/src/lib/pwa` (sem `workbox-window`, sem dependência nova). Número da versão no rodapé da tela inicial, lido do campo `version` de `apps/web/package.json`.
 - Testes: unidade com um service worker de mentira e ponta a ponta com uma cópia do site num servidor próprio, trocando o `sw.js` como faria uma publicação (aviso, axe nos dois temas, 44 px e recarga com a versão nova).
 - Quem já tem o app instalado recebe esta versão do jeito antigo, uma última vez (fechar o app de verdade e abrir de novo, duas vezes).
+- **Tag:** a release `v1.2.1` ficou com a tag em `f956fc5` (o mesmo commit da `v1.2`), porque foi criada antes do merge; o dono decidiu deixar assim. O código da correção está na `main` a partir de `1e4d647` (merge), e o roadmap fechou em `b0ece2c`.
+
+## Etapa 11 – v1.3: maleta de evidências, desafio do dia e revelação em história
+
+Proposta em `docs/v1.3-proposal.md` (18/12/2026), em revisão pelo dono (sete pontos com recomendação, seção 7).
+
+- Maleta de evidências: cada pista positiva de característica vira um objeto ou relato com desenho e nome; na acusação, a equipe pode provar o caso (selo "Caso provado", sem mudar a vitória).
+- Desafio do dia: semente pela data e pelo nível, igual para todos, sem conta, ranking, sequência de dias ou notificação.
+- Revelação contada como história: motivo gentil, por onde o culpado passou, onde escondeu, como a equipe descobriu e o fim.
+
+**Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
 ## Depois da v1
 
@@ -209,7 +221,7 @@ Aprovado pelo dono em 07/12/2026 (detalhes em `docs/new-dynamics.md`, seção 9)
 
 - **v1.1:** pistas que se combinam e escolha da pergunta no interrogatório.
 - **v1.2:** enigmas (bilhete rasgado e cadeado de símbolos, gerados pela semente, com "Pular enigma"; os outros veem e sugerem, quem recebeu resolve). A ordem entre v1.1 e v1.2 pode trocar depois das partidas reais.
-- **v1.3:** evidências na maleta, desafio do dia e revelação contada como história.
+- **v1.3:** evidências na maleta, desafio do dia e revelação contada como história (proposta em `docs/v1.3-proposal.md`, Etapa 11).
 
 Depois: papéis e habilidades ("Modo Equipe", regras seção 10), outros temas e casos em capítulos.
 
