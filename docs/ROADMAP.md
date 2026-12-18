@@ -22,7 +22,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
-| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Proposta em revisão (`docs/v1.3-proposal.md`) | `v1.3` |
+| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Em andamento (proposta aprovada em 18/12/2026; passo 1 feito, em revisão) | `v1.3` |
 
 ## Etapa 0 – Fundação
 
@@ -207,11 +207,15 @@ Concluída em 18/12/2026, com a revisão do dono e o merge na `main`. Pedido do 
 
 ## Etapa 11 – v1.3: maleta de evidências, desafio do dia e revelação em história
 
-Proposta em `docs/v1.3-proposal.md` (18/12/2026), em revisão pelo dono (sete pontos com recomendação, seção 7).
+Proposta em `docs/v1.3-proposal.md`, aprovada pelo dono em 18/12/2026 (sete pontos com as recomendações).
 
 - Maleta de evidências: cada pista positiva de característica vira um objeto ou relato com desenho e nome; na acusação, a equipe pode provar o caso (selo "Caso provado", sem mudar a vitória).
 - Desafio do dia: semente pela data e pelo nível, igual para todos, sem conta, ranking, sequência de dias ou notificação.
 - Revelação contada como história: motivo gentil, por onde o culpado passou, onde escondeu, como a equipe descobriu e o fim.
+
+Andamento:
+
+- **Passo 1 (textos e desenhos):** feito, em revisão. Evidência de cada característica, motivos dos 10 suspeitos e frases da história em PT e EN (`packages/content`, com testes de marcadores e de leitura), textos da interface listados na proposta (seção 8) para o passo 4, e ícones novos (maleta, selo e calendário). A evidência usa o ícone da característica numa etiqueta.
 
 **Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
