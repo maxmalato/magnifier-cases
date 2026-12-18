@@ -9,6 +9,7 @@ pnpm simulate                                          # 10.000 mistérios por n
 pnpm simulate --runs 2000 --levels expert,legend       # parcial
 pnpm --filter @magnifier-cases/sim simulate --out ../../docs/simulation/AAAA-MM-DD-nome --label "Título"
 pnpm simulate:check                                    # versão da CI (2.000), quebra fora da meta
+pnpm simulate --enigmas                                # v1.2: liga a contagem de enigmas do ensaio
 ```
 
 As sementes são fixas (`--seed`, padrão 1): a mesma versão do código e dos dados dá sempre o mesmo resultado. Os três bots jogam os mesmos mistérios. Só o tempo de geração varia com a máquina.
@@ -18,6 +19,7 @@ Onde ficam os números:
 - Níveis: `packages/engine/data/difficulties.json`.
 - Bots casual e aleatório: `packages/bots/data/bot-params.json`.
 - Metas: `packages/sim/data/targets.json`.
+- Ensaio dos enigmas (v1.2, até a contagem entrar nos níveis): `packages/sim/data/enigma-trial.json`.
 
 ## Relatórios
 
