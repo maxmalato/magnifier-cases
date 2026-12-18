@@ -6,8 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 const dir = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+/** Versão mostrada na tela inicial: o campo version deste package.json (mude a cada release). */
+const { version } = JSON.parse(readFileSync(dir('./package.json'), 'utf8')) as { version: string }
 
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
   // Arquivos públicos vêm direto de assets/logo (fonte única dos ícones e da logo).
   publicDir: dir('../../assets/logo'),
   plugins: [
@@ -32,11 +35,12 @@ export default defineConfig({
       },
     },
     // PWA: instalável e com o modo de um aparelho funcionando sem internet depois do primeiro
-    // acesso. O registro é um script gerado pelo plugin (sem workbox-window no pacote do jogo).
+    // acesso. O registro e o aviso de versão nova ficam em src/lib/pwa (sem workbox-window no
+    // pacote do jogo): a versão nova espera a pessoa tocar em "Atualizar agora" na tela inicial.
     // As salas (/api) nunca vêm do cache: online e mesa precisam de conexão.
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'script',
+      registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         id: '/',
         name: appName,
@@ -70,9 +74,10 @@ export default defineConfig({
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
-        // a versão nova assume na hora (o jogo não guarda partida no cache)
+        // A versão nova espera: assumir no meio de uma partida deste aparelho (que não fica
+        // salva) a perderia no próximo recarregamento. Sem skipWaiting, o service worker gerado
+        // atende à mensagem SKIP_WAITING, enviada pelo botão "Atualizar agora".
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
   ],

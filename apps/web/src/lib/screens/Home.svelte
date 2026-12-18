@@ -2,6 +2,7 @@
   import { appName, locales, type Locale } from '@magnifier-cases/content'
   import { formatCode } from '@magnifier-cases/kit'
   import { setLocale, t, ui } from '../locale.svelte.ts'
+  import { updates } from '../pwa/update.svelte.ts'
   import HowToPlayButton from '../ui/HowToPlayButton.svelte'
   import SoundToggle from '../ui/SoundToggle.svelte'
 
@@ -39,6 +40,18 @@
     <p class="tagline">{t('app.tagline')}</p>
   </div>
 
+  <!-- versão nova do jogo (PWA): só aqui, fora de qualquer partida -->
+  <div role="status" class:visually-hidden={!updates?.ready}>
+    {#if updates?.ready}
+      <div class="update">
+        <p>{t('update.ready')}</p>
+        <button type="button" class="btn btn-primary" onclick={() => updates?.apply()}>
+          {t('update.now')}
+        </button>
+      </div>
+    {/if}
+  </div>
+
   <div class="actions">
     <button type="button" class="btn btn-primary" onclick={onplay}>{t('home.playLocal')}</button>
     <p class="hint">{t('home.playLocalHint')}</p>
@@ -74,6 +87,8 @@
       </button>
     {/each}
   </fieldset>
+
+  <p class="version">{t('app.version', { version: __APP_VERSION__ })}</p>
 </main>
 
 <style>
@@ -112,6 +127,24 @@
     border-radius: 12px;
     border: 2px solid var(--accent-text);
     font-weight: 800;
+  }
+  .update {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid var(--accent);
+    background: var(--panel);
+  }
+  .update p {
+    margin: 0;
+    font-weight: 800;
+  }
+  .version {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.875rem;
   }
   .hint {
     margin: 0;
