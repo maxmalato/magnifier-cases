@@ -115,6 +115,8 @@ export interface GameController {
   readonly guide?: readonly string[]
   /** Presente só na partida online. */
   readonly online?: OnlineControls
+  /** Desafio do dia (v1.3): a data (AAAA-MM-DD); ausente na partida comum. */
+  readonly daily?: string | undefined
 }
 
 /** Mudanças no caderno entre os candidatos de antes e de depois de uma pista. */

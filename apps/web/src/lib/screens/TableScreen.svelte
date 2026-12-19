@@ -8,8 +8,10 @@
     nameOf,
     renderClue,
     splitNote,
+    storyLines,
     themeText,
   } from '@magnifier-cases/content'
+  import { dailyLabel } from '../daily.ts'
   import { formatCode } from '@magnifier-cases/kit'
   import type { OnlineGame } from '../online/online-game.svelte.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
@@ -117,6 +119,12 @@
           <QrCode text={roomLink(room.code)} label={t('table.qrLabel', { code })} size={220} />
         </div>
         <p class="join-text small">{t('table.firstCommands')}</p>
+        {#if room.config.daily}
+          <p class="join-text daily">
+            <Icon name="calendar" size={26} />
+            {t('daily.title', { date: dailyLabel(room.config.daily, ui.locale) })}
+          </p>
+        {/if}
       </div>
       <div class="panel players">
         <h2 class="label">{t('table.players')}</h2>
@@ -147,6 +155,23 @@
       <p class="lead">
         {themeText('theme.revealHideout', ui.locale, { hideout: [reveal.solution.hideoutId] })}
       </p>
+      {#if reveal.proved}
+        <p class="seal"><Icon name="seal" size={36} /> {t('story.proved')}</p>
+      {/if}
+      <!-- v1.3: na TV a história aparece inteira, grande -->
+      <div class="panel story">
+        <h2 class="label">
+          {t('story.title')}
+          {#if room.config.daily}
+            · {t('daily.title', { date: dailyLabel(room.config.daily, ui.locale) })}
+          {/if}
+        </h2>
+        <ol>
+          {#each storyLines(reveal, view.phase, ui.locale, view.clock) as line, i (i)}
+            <li>{line}</li>
+          {/each}
+        </ol>
+      </div>
       <div class="card keys">
         <h2 class="label">{t('reveal.keyClues')}</h2>
         <ol>
@@ -557,9 +582,39 @@
     font-size: 1.4em;
     font-weight: 700;
   }
-  .keys {
+  .keys,
+  .story {
     max-width: 900px;
+    width: 100%;
     text-align: left;
+  }
+  .story ol {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 1.3em;
+    font-weight: 700;
+  }
+  .seal {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: 3px solid var(--accent);
+    font-family: var(--font-title);
+    font-size: 1.8em;
+    color: var(--accent-text);
+  }
+  .daily {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
   }
   .keys ol {
     margin: 10px 0 0;

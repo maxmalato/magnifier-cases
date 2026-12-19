@@ -1,12 +1,23 @@
 <script lang="ts">
   // Revelação (vitória ou tempo esgotado): solução, as pistas que bastavam (conjunto de custo
   // mínimo do solucionador) e a dica gerada delas. Sem punição.
-  import { formatList, nameOf, renderClue, themeText } from '@magnifier-cases/content'
+  //
+  // v1.3: o caso contado como história, frase a frase ("Ver tudo" mostra todas; com "reduzir
+  // movimento", todas de uma vez). O leitor de tela lê o bloco inteiro de uma vez, sem anunciar
+  // frase a frase. O selo "Caso provado" aparece se a equipe provou. No desafio do dia, o
+  // aparelho lembra que jogaram (e o horário da vitória).
+  import { formatList, nameOf, renderClue, storyLines, themeText } from '@magnifier-cases/content'
+  import { onDestroy, untrack } from 'svelte'
+  import { dailyLabel, rememberDaily } from '../daily.ts'
   import type { GameController } from '../game/controller.ts'
   import Avatar from '../ui/Avatar.svelte'
   import Header from '../ui/Header.svelte'
+  import Icon from '../ui/Icon.svelte'
   import { t, ui } from '../locale.svelte.ts'
   import { endTitleKey } from '../text.ts'
+
+  /** Tempo entre uma frase e a próxima (ms). */
+  const LINE_MS = 1400
 
   let {
     game,
@@ -28,6 +39,29 @@
   const reveal = $derived(view.reveal)
   const won = $derived(view.phase === 'won')
   const ended = $derived(view.phase === 'ended')
+
+  const lines = $derived(
+    reveal && view.phase !== 'playing' ? storyLines(reveal, view.phase, ui.locale, view.clock) : [],
+  )
+  const reduce =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let shown = $state(reduce ? Number.POSITIVE_INFINITY : 1)
+  const timer = setInterval(() => {
+    shown += 1
+    if (shown >= lines.length) clearInterval(timer)
+  }, LINE_MS)
+  onDestroy(() => clearInterval(timer))
+  function showAll() {
+    shown = Number.POSITIVE_INFINITY
+    clearInterval(timer)
+  }
+
+  // desafio do dia: o aparelho lembra que jogaram (uma vez, ao abrir a revelação)
+  $effect(() => {
+    untrack(() => {
+      if (game.daily) rememberDaily(game.daily, view.level, won ? view.clock : null)
+    })
+  })
 </script>
 
 <main class="screen">
@@ -35,6 +69,12 @@
   {#if reveal}
     <div class="top anim-pop" role="status" aria-live="polite">
       <Avatar name={nameOf(reveal.solution.culpritId, ui.locale)} size={96} />
+      {#if game.daily}
+        <span class="daily">
+          <Icon name="calendar" size={18} />
+          {t('daily.title', { date: dailyLabel(game.daily, ui.locale) })}
+        </span>
+      {/if}
       <span class="label">
         {t(endTitleKey(view.phase))}
       </span>
@@ -52,6 +92,21 @@
         {themeText('theme.revealHideout', ui.locale, { hideout: [reveal.solution.hideoutId] })}
       </p>
     </div>
+
+    <section class="panel story" aria-labelledby="story-title">
+      <h2 id="story-title" class="label">{t('story.title')}</h2>
+      <p class="visually-hidden">{lines.join(' ')}</p>
+      <ol class="lines" aria-hidden="true">
+        {#each lines.slice(0, shown) as line, i (i)}<li class="anim-pop">{line}</li>{/each}
+      </ol>
+      {#if shown < lines.length}
+        <button type="button" class="btn show-all" onclick={showAll}>{t('story.showAll')}</button>
+      {/if}
+    </section>
+
+    {#if reveal.proved}
+      <p class="seal"><Icon name="seal" size={30} /> {t('story.proved')}</p>
+    {/if}
 
     <section class="card" aria-labelledby="key-clues">
       <h2 id="key-clues" class="label">{t('reveal.keyClues')}</h2>
@@ -159,5 +214,42 @@
     margin: 0;
     text-align: center;
     color: var(--text-muted);
+  }
+  .daily {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+  }
+  .story {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+  .show-all {
+    align-self: flex-start;
+  }
+  .seal {
+    margin: 0;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 3px solid var(--accent);
+    font-family: var(--font-title);
+    font-size: 1.375rem;
+    color: var(--accent-text);
   }
 </style>

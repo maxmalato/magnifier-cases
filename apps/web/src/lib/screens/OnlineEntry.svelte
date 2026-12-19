@@ -7,6 +7,8 @@
   import { ApiError, createRoom, roomInfo } from '../online/api.ts'
   import { cleanName } from '../game/setup.ts'
   import { levelKey } from '../text.ts'
+  import { localDate } from '../daily.ts'
+  import Icon from '../ui/Icon.svelte'
   import { t } from '../locale.svelte.ts'
   import type { MessageKey } from '../../i18n.ts'
 
@@ -26,6 +28,8 @@
   // o código do convite só preenche o campo no começo; depois a pessoa pode editar
   let code = $state(untrack(() => (initialCode ? formatCode(initialCode) : '')))
   let level = $state<LevelId>('apprentice')
+  /** Desafio do dia (v1.3): a sala usa a data deste aparelho. */
+  let daily = $state(false)
   let busy = $state(false)
   let error = $state<MessageKey | null>(null)
 
@@ -53,7 +57,7 @@
     busy = true
     try {
       if (mode === 'create') {
-        onready(await createRoom({ level }), nickname)
+        onready(await createRoom(daily ? { level, daily: localDate() } : { level }), nickname)
       } else {
         const normalized = normalizeCode(code)
         if (!normalized) throw new ApiError('invalidCode')
@@ -121,6 +125,17 @@
           {/each}
         </div>
       </fieldset>
+      <button
+        type="button"
+        class="btn daily-toggle"
+        aria-pressed={daily}
+        aria-describedby="daily-help"
+        onclick={() => (daily = !daily)}
+      >
+        <Icon name="calendar" size={22} />
+        {t('daily.button')}
+      </button>
+      <p id="daily-help" class="help">{t('daily.hint')}</p>
     {/if}
     {#if error}<p class="error" role="alert">{t(error)}</p>{/if}
     <button type="submit" class="btn btn-primary" disabled={busy}>
@@ -133,6 +148,12 @@
 <style>
   h1 {
     font-size: 1.875rem;
+  }
+  .daily-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
   }
   .form {
     display: flex;

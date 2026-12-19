@@ -37,6 +37,8 @@ export interface LocalGameOptions {
   readonly botDelayMs: number
   /** Relógio de espera (injetado nos testes). */
   readonly wait?: (ms: number, run: () => void) => () => void
+  /** Desafio do dia (v1.3): a data; a semente já vem de `dailySeed(data, nível)`. */
+  readonly daily?: string | undefined
 }
 
 const defaultWait = (ms: number, run: () => void) => {
@@ -70,6 +72,10 @@ export class LocalGame implements GameController {
         seats: options.seats.map((s) => s.id),
         seed: options.seed,
       })
+  }
+
+  get daily(): string | undefined {
+    return this.#options.daily
   }
 
   seatOf(id: SeatId | null | undefined): Seat | null {
