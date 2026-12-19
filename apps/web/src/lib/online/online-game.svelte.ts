@@ -116,6 +116,11 @@ export class OnlineGame implements GameController {
     return this.connection.seat
   }
 
+  /** Desafio do dia (v1.3): a data escolhida na sala. */
+  get daily(): string | undefined {
+    return this.room?.config.daily
+  }
+
   /** Este aparelho é a mesa (tela grande): só mostra a partida. */
   get isTable(): boolean {
     return this.mySeat === TABLE_SEAT
@@ -238,7 +243,14 @@ export class OnlineGame implements GameController {
   // ---------- comandos da sala ----------
 
   setLevel(level: string) {
-    this.connection.send({ type: 'config', config: { level } })
+    const daily = this.room?.config.daily
+    this.connection.send({ type: 'config', config: daily ? { level, daily } : { level } })
+  }
+
+  /** Liga ou desliga o desafio do dia (v1.3) com a data deste aparelho. */
+  setDaily(date: string | null) {
+    const level = this.room?.config.level ?? 'apprentice'
+    this.connection.send({ type: 'config', config: date ? { level, daily: date } : { level } })
   }
   addBot() {
     this.connection.send({ type: 'add-bot' })

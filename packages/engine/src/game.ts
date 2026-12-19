@@ -2,6 +2,7 @@
 // entrada, nada lê relógio ou sorteia fora do PRNG. A única saída do estado é `viewFor`.
 import { z } from 'zod'
 import { answerFits, hintsOf, isRightAnswer } from './enigma.ts'
+import { evidenceDomain, proofFits, proofHolds } from './evidence.ts'
 import { generateMystery } from './generator.ts'
 import { candidates, candidatesOf, clockAt, derivedEffects } from './rules.ts'
 import type { DifficultyParams, ThemePack } from './schema.ts'
@@ -22,6 +23,8 @@ import {
   type PublicView,
   type Reveal,
   type SeatId,
+  type StoryEvidence,
+  type StoryFacts,
   type TransitionResult,
 } from './types.ts'
 
@@ -64,7 +67,15 @@ const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('move'), placeId: id }).strict(),
   z.object({ type: z.literal('investigate') }).strict(),
   z.object({ type: z.literal('interrogate'), suspectId: id, question: z.enum(questions) }).strict(),
-  z.object({ type: z.literal('accuse'), suspectId: id, placeId: id }).strict(),
+  z
+    .object({
+      type: z.literal('accuse'),
+      suspectId: id,
+      placeId: id,
+      // v1.3: provar o caso (opcional): uma evidência para cada metade
+      proof: z.object({ suspectCardId: id, placeCardId: id }).strict().optional(),
+    })
+    .strict(),
   // a resposta do enigma: índices de pedaços ou de opções (o formato é conferido pelo motor)
   z
     .object({ type: z.literal('solve'), answer: z.array(z.int().min(0).max(31)).min(1).max(8) })
@@ -118,6 +129,38 @@ function revealOf(state: GameState): Reveal {
     keyCardIds: state.oracle.keyCardIds,
     keyCards,
     hint: hintOf(state),
+    story: storyOf(state),
+    proved: state.phase === 'won' && proofHolds(state, state.proof),
+  }
+}
+
+/**
+ * Fatos da história (v1.3): por onde o culpado passou, uma característica do esconderijo, as
+ * evidências achadas que apontavam a verdade e a primeira pista que bastava e ficou fechada.
+ * Só na revelação. Toda evidência é verdadeira; o filtro pela solução é só uma garantia.
+ */
+function storyOf(state: GameState): StoryFacts {
+  const { culpritId, hideoutId } = state.solution
+  const evidence: StoryEvidence[] = []
+  const opened = state.cards
+    .filter((c) => c.opened)
+    .sort((a, b) => (a.openedAtAction ?? 0) - (b.openedAtAction ?? 0))
+  for (const card of opened) {
+    const domain = evidenceDomain(card)
+    // no máximo uma do culpado e uma do esconderijo (escolha do dono, 19/12/2026)
+    if (!domain || !card.trait || evidence.some((e) => e.domain === domain)) continue
+    const ids = 'ids' in card.effect ? (card.effect.ids as readonly string[]) : []
+    if (!ids.includes(domain === 'suspect' ? culpritId : hideoutId)) continue
+    evidence.push({ cardId: card.id, trait: card.trait.id, domain, source: card.source })
+  }
+  const missed = state.oracle.keyCardIds
+    .map((id) => state.cards.find((c) => c.id === id))
+    .find((c) => c !== undefined && !c.opened)
+  return {
+    culpritRoute: (state.oracle.story?.culpritRoute ?? []).filter((id) => id !== hideoutId),
+    hideoutTrait: state.oracle.story?.hideoutTrait ?? null,
+    evidence,
+    missedSource: missed?.source ?? null,
   }
 }
 
@@ -293,11 +336,18 @@ export function transition(state: GameState, action: Action, ctx: Ctx): Transiti
         )
       )
         return refuse('already-accused')
+      // v1.3: a prova só é conferida no formato agora; a verdade, só no fim (não entrega nada)
+      if (action.proof && !proofFits(state, action.proof)) return refuse('invalid-proof')
       const right =
         action.suspectId === state.solution.culpritId && action.placeId === state.solution.hideoutId
       if (right) {
-        // acerto: vitória imediata, sem custo de tempo
-        const won: GameState = { ...state, turn: state.turn + 1, phase: 'won' }
+        // acerto: vitória imediata, sem custo de tempo (a prova não muda nada além do selo)
+        const won: GameState = {
+          ...state,
+          turn: state.turn + 1,
+          phase: 'won',
+          ...(action.proof ? { proof: action.proof } : {}),
+        }
         events.push({
           type: 'won',
           seat,

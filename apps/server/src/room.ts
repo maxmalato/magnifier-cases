@@ -38,10 +38,12 @@ import {
   type RoomTimings,
   type SeatId,
 } from '@magnifier-cases/kit'
-import type {
-  MagnifierRoomView,
-  MagnifierServerMessage,
-  RoomConfig,
+import {
+  parseRoomConfig,
+  roomConfigAllowed,
+  type MagnifierRoomView,
+  type MagnifierServerMessage,
+  type RoomConfig,
 } from '@magnifier-cases/protocol'
 import { magnifierCases as def } from './definition.ts'
 import { hashToken, newToken } from './tokens.ts'
@@ -172,8 +174,13 @@ export class Room extends DurableObject<Env> {
     switch (message.type) {
       case 'resync':
         return this.send(ws, { type: 'room', room: this.viewFor(seat) })
-      case 'config':
+      case 'config': {
+        // desafio do dia (v1.3): a data só vale de ontem a amanhã (UTC); o kit confere o resto
+        const config = parseRoomConfig(message.config)
+        if (config && !roomConfigAllowed(config, now))
+          return this.send(ws, { type: 'error', code: 'invalidConfig' })
         return this.commit(setConfig(def, record, seat, message.config, now), ws)
+      }
       case 'add-bot':
         return this.commit(addBot(def, record, seat, now), ws)
       case 'remove-seat':

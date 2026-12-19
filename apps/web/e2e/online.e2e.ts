@@ -231,3 +231,33 @@ test('encerrar: só quem comanda a sala vê o botão, e todos veem a resposta', 
   await expect(bruno.getByText('Esperando Ana pedir um novo mistério.')).toBeVisible()
   await context.close()
 })
+
+test('desafio do dia online: quem criou liga, todos veem o mesmo desafio', async ({
+  page: ana,
+  browser,
+}) => {
+  const code = await createRoom(ana, 'Ana')
+  const { page: bruno, context } = await joinRoom(browser, code, 'Bruno')
+  const toggle = ana.getByRole('button', { name: 'Desafio do dia' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  // só quem criou a sala liga o desafio
+  await expect(bruno.getByRole('button', { name: 'Desafio do dia' })).toHaveCount(0)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expect(ana.getByText(/Desafio de \d/)).toBeVisible()
+  await expect(bruno.getByText(/Desafio de \d/)).toBeVisible()
+  await expect(bruno.getByText('O mesmo caso para todos hoje, em cada nível.')).toBeVisible()
+  for (const [page, where] of [
+    [ana, 'lobby online com desafio (quem criou)'],
+    [bruno, 'lobby online com desafio (convidado)'],
+  ] as const) {
+    await settle(page)
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations, where).toEqual([])
+    await expectTargets(page, where)
+  }
+  // desligar volta à partida comum
+  await toggle.click()
+  await expect(bruno.getByText(/Desafio de \d/)).toHaveCount(0)
+  await context.close()
+})

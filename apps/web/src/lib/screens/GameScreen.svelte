@@ -3,7 +3,7 @@
   // para a partida deste aparelho e para a online; no online, fora da própria vez, as escolhas
   // viram sugestões (opinar).
   import { formatItem } from '@magnifier-cases/content'
-  import type { Action, Question } from '@magnifier-cases/engine'
+  import type { Action, Proof, Question } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ConfirmDialog from '../ui/ConfirmDialog.svelte'
   import EnigmaScreen from './EnigmaScreen.svelte'
@@ -131,9 +131,10 @@
     }
   }
 
-  function accuse(suspectId: string, placeId: string) {
+  function accuse(suspectId: string, placeId: string, proof?: Proof) {
     page = 'turn'
-    if (game.canAct) game.act({ type: 'accuse', suspectId, placeId })
+    // v1.3: a prova (opcional) vai junto; o motor confere o formato e o selo só sai no fim
+    if (game.canAct) game.act({ type: 'accuse', suspectId, placeId, ...(proof ? { proof } : {}) })
     else game.online?.suggest({ kind: 'pair', suspectId, placeId })
   }
 </script>

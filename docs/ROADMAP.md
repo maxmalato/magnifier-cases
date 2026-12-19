@@ -22,6 +22,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
+| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Em andamento (proposta aprovada em 18/12/2026; passos 1 a 4 aprovados; passo 5 feito, em revisão) | `v1.3` |
 
 ## Etapa 0 – Fundação
 
@@ -202,6 +203,25 @@ Concluída em 18/12/2026, com a revisão do dono e o merge na `main`. Pedido do 
 - Registro próprio em `apps/web/src/lib/pwa` (sem `workbox-window`, sem dependência nova). Número da versão no rodapé da tela inicial, lido do campo `version` de `apps/web/package.json`.
 - Testes: unidade com um service worker de mentira e ponta a ponta com uma cópia do site num servidor próprio, trocando o `sw.js` como faria uma publicação (aviso, axe nos dois temas, 44 px e recarga com a versão nova).
 - Quem já tem o app instalado recebe esta versão do jeito antigo, uma última vez (fechar o app de verdade e abrir de novo, duas vezes).
+- **Tag:** a release `v1.2.1` ficou com a tag em `f956fc5` (o mesmo commit da `v1.2`), porque foi criada antes do merge; o dono decidiu deixar assim. O código da correção está na `main` a partir de `1e4d647` (merge), e o roadmap fechou em `b0ece2c`.
+
+## Etapa 11 – v1.3: maleta de evidências, desafio do dia e revelação em história
+
+Proposta em `docs/v1.3-proposal.md`, aprovada pelo dono em 18/12/2026 (sete pontos com as recomendações).
+
+- Maleta de evidências: cada pista positiva de característica vira um objeto ou relato com desenho e nome; na acusação, a equipe pode provar o caso (selo "Caso provado", sem mudar a vitória).
+- Desafio do dia: semente pela data e pelo nível, igual para todos, sem conta, ranking, sequência de dias ou notificação.
+- Revelação contada como história: motivo gentil, por onde o culpado passou, onde escondeu, como a equipe descobriu e o fim.
+
+Andamento:
+
+- **Passo 1 (textos e desenhos):** aprovado pelo dono em 18/12/2026. Evidência de cada característica, motivos dos 10 suspeitos e frases da história em PT e EN (`packages/content`, com testes de marcadores e de leitura), textos da interface listados na proposta (seção 8) para o passo 4, e ícones novos (maleta, selo e calendário). A evidência usa o ícone da característica numa etiqueta.
+- **Passo 2 (motor e gerador):** aprovado pelo dono em 19/12/2026, com a história limitada a duas evidências (a primeira do culpado e a primeira do esconderijo). Desafio do dia: `isDailyDate` e `dailySeed(date, level)` (o mesmo mistério com 2 ou 6 assentos; um ano de datas × 4 níveis sem semente repetida). Evidências (`evidenceDomain`, `evidenceOf`) e prova opcional na acusação (`accuse { proof? }`): `proofFits` na hora, sem olhar a solução (`invalid-proof` se não encaixa), e `proofHolds` só na revelação, para o selo (`Reveal.proved`). Fatos da história no `oracle` (rota do culpado e característica do esconderijo, escolhidas sem sortear, então as sementes antigas geram os mesmos mistérios) e na `Reveal.story` (rota sem o esconderijo, até duas evidências que apontavam, pista que faltou). Frases montadas no conteúdo (`storyLines`). Testes de propriedade (a prova nunca muda fase, tempo nem acusação errada; a história só cita o culpado, o esconderijo e a rota) e de vazamento no motor e no servidor (história, prova e selo só depois do fim). Decisão registrada nas regras (seção 15).
+- **Passo 3 (bots e simulação):** aprovado pelo dono em 19/12/2026. Os bots provam o caso só com as cartas abertas (`proofFor`): o ideal sempre que a maleta tem uma evidência do suspeito e uma do lugar acusados; o casual com a chance `proveRate` (inicial 0,5, `bot-params.json`), numa sequência de sorteio própria; o aleatório nunca. A prova nunca muda a jogada: com 10.000 mistérios por nível, a vitória ficou igual à da v1.2 (ideal / casual / aleatório: Aprendiz 99,5% / 97,5% / 63,5%, Investigador 92,0% / 87,4% / 38,7%, Perito 88,1% / 81,2% / 43,3%, Lenda 62,0% / 49,5% / 20,5%). Selo entre as vitórias do ideal: 9,8% no Aprendiz, 23,4% no Investigador, 42,4% no Perito e 49,1% na Lenda (o ideal prova toda vez que dá). **Achado:** nos níveis fáceis, o caminho mais curto quase só interroga (perguntar custa 1 ação; um lugar, 2), então raramente sobra uma evidência de lugar. A proposta já previa isso (o selo é um bônus, sem aviso negativo); nenhum valor mudou. Desafio do dia: `pnpm simulate --daily` conferiu 365 datas (19/12/2026 a 18/12/2027) nos 4 níveis: todas geraram mistério com solução única e a folga do nível, sem repetição, com geração de no máximo 0,9 ms (meta: 50 ms). A conferência entrou no `pnpm simulate:check` da CI. Relatório: `docs/simulation/2026-12-19-v1-3-proof-daily.md`.
+- **Passo 4 (interface):** aprovado pelo dono em 19/12/2026. Aba "Maleta" ao lado do caderno (abas com as setas do teclado), com cada evidência numa etiqueta: o ícone da característica, o nome e de onde veio ("Achado na Feira", "Contado pelo Tião"). Acusação com o passo opcional "Provar o caso" quando há evidência de suspeito e de lugar: com ele à mostra, o botão de acusar espera as duas escolhas, e "Acusar sem provar" segue sem prova; o treino não mostra a prova (o passo 5 decide como ensinar). Revelação com "A história do caso", uma frase por vez, "Ver tudo" (com "reduzir movimento", tudo de uma vez), o texto inteiro para o leitor de tela e o selo "Caso provado!". Botão "Desafio do dia" na tela inicial, no lobby e na criação da sala online; na mesa, o celular que comanda liga e a tela grande mostra "Desafio de 19 de dezembro". O aparelho guarda só data, nível e horário da vitória (últimos 7 dias) e avisa "Vocês já jogaram este desafio.". Protocolo com `daily` na configuração da sala, aceito só para ontem, hoje ou amanhã em UTC (servidor gera com `dailySeed`). Testes: protocolo, servidor (desafio igual ao do motor, data fora da janela recusada, vazamento), `daily.ts` e ponta a ponta (maleta, prova e selo, história, reduzir movimento, desafio local, online e na mesa, axe nos temas claro e escuro, alvos de 44 px). Ajuste de texto: "Contado por {suspeito}" virou "Contado {suspeito|by}", para sair "Contado pelo Tião" (EN: "Told by Tião").
+- **Passo 5 (Como jogar e fechamento):** feito, em revisão. O treino ganhou um passo (20 no total): logo depois de riscar a primeira evidência (os óculos, da pergunta ao Vovô Nando), o painel diz "Essa pista virou uma evidência!" e destaca a aba "Maleta"; abrir a aba avança o passo. A acusação do treino continua sem a prova, para ensinar primeiro a acusação básica. E2E novos: prova e história só com o teclado, e maleta, prova, história e desafio em 320 px. E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 115 KB, meta de 150 KB; `docs/quality-checklist.md`). READMEs em PT e EN com a v1.3. Texto novo, para revisão: o painel do treino na maleta (`tutorial.case`), nos dois idiomas.
+
+**Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 
 ## Depois da v1
 
@@ -209,7 +229,7 @@ Aprovado pelo dono em 07/12/2026 (detalhes em `docs/new-dynamics.md`, seção 9)
 
 - **v1.1:** pistas que se combinam e escolha da pergunta no interrogatório.
 - **v1.2:** enigmas (bilhete rasgado e cadeado de símbolos, gerados pela semente, com "Pular enigma"; os outros veem e sugerem, quem recebeu resolve). A ordem entre v1.1 e v1.2 pode trocar depois das partidas reais.
-- **v1.3:** evidências na maleta, desafio do dia e revelação contada como história.
+- **v1.3:** evidências na maleta, desafio do dia e revelação contada como história (proposta em `docs/v1.3-proposal.md`, Etapa 11).
 
 Depois: papéis e habilidades ("Modo Equipe", regras seção 10), outros temas e casos em capítulos.
 

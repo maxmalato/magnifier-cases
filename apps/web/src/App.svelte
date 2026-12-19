@@ -2,7 +2,14 @@
   // Início → (um aparelho) montar a equipe → novo mistério → partida;
   //        → (online) criar ou entrar na sala → lobby online → partida.
   import { partyCake } from '@magnifier-cases/content'
-  import { canShowTable, difficultyOf, type LevelId } from '@magnifier-cases/engine'
+  import {
+    canShowTable,
+    dailySeed,
+    difficultyOf,
+    isDailyDate,
+    type LevelId,
+  } from '@magnifier-cases/engine'
+  import { localDate } from './lib/daily.ts'
   import { LocalGame, type Seat } from './lib/game/local-game.svelte.ts'
   import { cleanName, type SeatDraft } from './lib/game/setup.ts'
   import { codeFromUrl, forgetRoom, savedRoom } from './lib/online/link.ts'
@@ -41,6 +48,8 @@
     { kind: 'human', name: '' },
     { kind: 'bot', name: '' },
   ])
+  /** Desafio do dia (v1.3): a data escolhida no lobby, ou null na partida comum. */
+  let daily = $state<string | null>(null)
   let game = $state<LocalGame | null>(null)
   let online = $state<OnlineGame | null>(null)
   let saved = $state(savedRoom())
@@ -61,6 +70,12 @@
     return Number.isInteger(n) && n >= 0 ? n : null
   }
 
+  /** Hoje no calendário do aparelho; nos testes de ponta a ponta pode vir da URL (?today=). */
+  function today(): string {
+    const fixed = new URLSearchParams(location.search).get('today')
+    return fixed && isDailyDate(fixed) ? fixed : localDate()
+  }
+
   function buildSeats(): Seat[] {
     let bots = 0
     return seats.map((s, i) => ({
@@ -76,9 +91,11 @@
       params: difficultyOf(level),
       theme: partyCake,
       seats: buildSeats(),
-      seed: fromUrl('seed') ?? randomSeed(),
+      // desafio do dia: a semente sai da data e do nível (a mesma para todos)
+      seed: daily ? dailySeed(daily, level) : (fromUrl('seed') ?? randomSeed()),
       botSeed: randomSeed(),
       botDelayMs: fromUrl('botDelay') ?? BOT_DELAY_MS,
+      daily: daily ?? undefined,
     })
     screen = 'briefing'
   }
@@ -158,7 +175,14 @@
   <Coach game={tutorial} onexit={closeTutorial} />
 {:else if screen === 'home'}
   <Home
-    onplay={() => (screen = 'lobby')}
+    onplay={() => {
+      daily = null
+      screen = 'lobby'
+    }}
+    ondaily={() => {
+      daily = today()
+      screen = 'lobby'
+    }}
     oncreate={() => (screen = 'create')}
     onjoin={() => (screen = 'join')}
     savedCode={saved && (!saved.table || tableAllowed) ? saved.code : null}
@@ -168,7 +192,14 @@
     {tableBlocked}
   />
 {:else if screen === 'lobby'}
-  <Lobby bind:level bind:seats onstart={newMystery} onback={() => (screen = 'home')} />
+  <Lobby
+    bind:level
+    bind:seats
+    bind:daily
+    today={today()}
+    onstart={newMystery}
+    onback={() => (screen = 'home')}
+  />
 {:else if screen === 'briefing' && game}
   <Briefing
     {game}
@@ -178,7 +209,15 @@
     }}
   />
 {:else if screen === 'game' && game}
-  <GameScreen {game} onagain={newMystery} onhome={goHome} />
+  <GameScreen
+    {game}
+    onagain={() => {
+      // depois do desafio do dia, "Novo mistério" sorteia um caso comum
+      daily = null
+      newMystery()
+    }}
+    onhome={goHome}
+  />
 {:else if screen === 'create' || screen === 'join'}
   <OnlineEntry
     mode={screen}

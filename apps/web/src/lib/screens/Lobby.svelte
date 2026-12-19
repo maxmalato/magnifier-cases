@@ -4,19 +4,30 @@
   import { MAX_NAME_LENGTH } from '@magnifier-cases/kit'
   import Header from '../ui/Header.svelte'
   import { MAX_SEATS, setupError, type SeatDraft } from '../game/setup.ts'
-  import { t } from '../locale.svelte.ts'
+  import { dailyLabel, dailyRecord } from '../daily.ts'
+  import Icon from '../ui/Icon.svelte'
+  import { t, ui } from '../locale.svelte.ts'
 
   let {
     level = $bindable(),
     seats = $bindable(),
+    daily = $bindable(),
+    today,
     onstart,
     onback,
   }: {
     level: LevelId
     seats: SeatDraft[]
+    /** Desafio do dia (v1.3): a data, ou null na partida comum. */
+    daily: string | null
+    /** A data de hoje neste aparelho (para ligar o desafio). */
+    today: string
     onstart: () => void
     onback: () => void
   } = $props()
+
+  /** O que o aparelho lembra do desafio deste nível (só "jogado" e o horário). */
+  const played = $derived(daily ? dailyRecord(daily, level) : null)
 
   let tried = $state(false)
   const error = $derived(setupError(seats))
@@ -65,6 +76,31 @@
         {/each}
       </div>
     </fieldset>
+
+    <section class="panel daily" aria-labelledby="daily-toggle">
+      <button
+        type="button"
+        id="daily-toggle"
+        class="btn daily-toggle"
+        aria-pressed={daily !== null}
+        onclick={() => (daily = daily ? null : today)}
+      >
+        <Icon name="calendar" size={22} />
+        {t('daily.button')}
+      </button>
+      {#if daily}
+        <p class="daily-title">{t('daily.title', { date: dailyLabel(daily, ui.locale) })}</p>
+        <p class="help">{t('daily.hint')}</p>
+        {#if played}
+          <p class="played" role="status">
+            {t('daily.played')}
+            {#if played.solvedAt}{t('daily.solvedAt', { time: played.solvedAt })}{/if}
+          </p>
+        {/if}
+      {:else}
+        <p class="help">{t('daily.hint')}</p>
+      {/if}
+    </section>
 
     <fieldset>
       <legend class="label">{t('lobby.seats')}</legend>
@@ -134,6 +170,22 @@
 <style>
   h1 {
     font-size: 1.875rem;
+  }
+  .daily {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .daily-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .daily-title,
+  .played {
+    margin: 0;
+    font-weight: 800;
   }
   .form {
     display: flex;

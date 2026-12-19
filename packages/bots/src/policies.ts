@@ -14,13 +14,19 @@
 // Enigmas (v1.2): a resposta sai da tela (bordas e sequências, `solvePuzzle`). O ideal resolve
 // sempre; o casual resolve com uma taxa por tipo e, se não, erra algumas vezes e pula; o
 // aleatório pula. Sem tempo para pular, todos acabam resolvendo (errar é de graça).
+//
+// Prova do caso (v1.3): na acusação, o ideal prova sempre que a maleta tem uma evidência que
+// inclui o suspeito e outra que inclui o lugar acusados; o casual, às vezes; o aleatório, nunca.
+// A prova sai só das cartas abertas (visão pública) e nunca muda a jogada.
 import {
+  evidenceDomain,
   solvePuzzle,
   type Action,
   type CardSource,
   type EnigmaKind,
   type EnigmaPuzzle,
   type PublicEnigma,
+  type Proof,
   type PublicView,
 } from '@magnifier-cases/engine'
 import type { Rng } from '@magnifier-cases/engine'
@@ -49,6 +55,32 @@ const accuse = (pair: Pair): Action => ({
   suspectId: pair.suspectId,
   placeId: pair.placeId,
 })
+
+/**
+ * Prova para a dupla acusada: a primeira evidência aberta que inclui o suspeito e a primeira
+ * que inclui o lugar. Null se a maleta não tem as duas.
+ */
+export function proofFor(view: PublicView, suspectId: string, placeId: string): Proof | null {
+  const evidence = [...view.opened].sort((a, b) => a.openedAtAction - b.openedAtAction)
+  const first = (domain: 'suspect' | 'place', id: string) =>
+    evidence.find(
+      (c) =>
+        evidenceDomain(c) === domain &&
+        'ids' in c.effect &&
+        (c.effect.ids as readonly string[]).includes(id),
+    )?.id
+  const suspectCardId = first('suspect', suspectId)
+  const placeCardId = first('place', placeId)
+  return suspectCardId && placeCardId ? { suspectCardId, placeCardId } : null
+}
+
+/** Põe a prova na acusação, quando a maleta tem; as outras jogadas seguem iguais. */
+export function withProof(view: PublicView, decision: Decision): Decision {
+  const action = decision.action
+  if (action.type !== 'accuse') return decision
+  const proof = proofFor(view, action.suspectId, action.placeId)
+  return proof ? { ...decision, action: { ...action, proof } } : decision
+}
 
 /** Cartas fechadas que cabem no relógio deixando 1 ação para acusar. */
 function affordable(view: PublicView): CardSource[] {

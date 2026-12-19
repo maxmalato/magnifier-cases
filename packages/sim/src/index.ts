@@ -5,6 +5,17 @@
 export const FULL_RUN_SIZE = 10_000
 
 export { checkTargets, type CheckIssue } from './check.ts'
+export {
+  checkDaily,
+  checkDailyLevel,
+  dailyIssues,
+  dailyMarkdown,
+  datesFrom,
+  nextDate,
+  DAILY_MAX_GENERATION_MS,
+  type DailyLevelResult,
+  type DailyOptions,
+} from './daily.ts'
 export { playGame, type EndCause, type GameOutcome } from './play.ts'
 export { toJson, toMarkdown, type ReportMeta } from './report.ts'
 export {

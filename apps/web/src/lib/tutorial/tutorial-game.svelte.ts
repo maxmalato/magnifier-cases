@@ -99,6 +99,11 @@ export class TutorialGame implements GameController {
     if (this.step.kind === 'ok') this.#advance()
   }
 
+  /** v1.3: a pessoa abriu a aba da maleta no caderno. */
+  openCase(): void {
+    if (this.step.kind === 'tab') this.#advance()
+  }
+
   /** "Continuar" nos passos de explicação. */
   next(): void {
     if (this.step.kind === 'info') this.#advance()

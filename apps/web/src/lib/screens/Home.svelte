@@ -4,10 +4,12 @@
   import { setLocale, t, ui } from '../locale.svelte.ts'
   import { updates } from '../pwa/update.svelte.ts'
   import HowToPlayButton from '../ui/HowToPlayButton.svelte'
+  import Icon from '../ui/Icon.svelte'
   import SoundToggle from '../ui/SoundToggle.svelte'
 
   let {
     onplay,
+    ondaily,
     oncreate,
     onjoin,
     savedCode,
@@ -17,6 +19,8 @@
     tableBlocked = false,
   }: {
     onplay: () => void
+    /** Desafio do dia (v1.3) neste aparelho. */
+    ondaily: () => void
     oncreate: () => void
     onjoin: () => void
     /** Sala guardada neste aparelho (para voltar pelo token). */
@@ -55,6 +59,11 @@
   <div class="actions">
     <button type="button" class="btn btn-primary" onclick={onplay}>{t('home.playLocal')}</button>
     <p class="hint">{t('home.playLocalHint')}</p>
+    <button type="button" class="btn daily" onclick={ondaily}>
+      <Icon name="calendar" size={22} />
+      {t('daily.button')}
+    </button>
+    <p class="hint">{t('daily.hint')}</p>
     <button type="button" class="btn" onclick={oncreate}>{t('home.createRoom')}</button>
     <button type="button" class="btn" onclick={onjoin}>{t('home.joinRoom')}</button>
     {#if savedCode}
@@ -92,6 +101,12 @@
 </main>
 
 <style>
+  .daily {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
   .home {
     justify-content: center;
     text-align: center;

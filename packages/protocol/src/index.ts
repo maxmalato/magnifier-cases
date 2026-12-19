@@ -5,6 +5,7 @@
 import {
   answerFits,
   candidatesOf,
+  isDailyDate,
   LevelIdSchema,
   questions,
   type Question,
@@ -23,15 +24,44 @@ export const PROTOCOL_ID = 'magnifier-cases/v1'
 /** Configuração da partida escolhida no lobby. */
 export interface RoomConfig {
   readonly level: LevelId
+  /**
+   * Desafio do dia (v1.3): a data (AAAA-MM-DD) do aparelho de quem liga o desafio. O mistério sai
+   * de `dailySeed(data, nível)`; sem ela, a semente é sorteada pelo servidor (secreta).
+   */
+  readonly daily?: string | undefined
 }
 
 export const defaultRoomConfig: RoomConfig = { level: 'apprentice' }
 
-const RoomConfigSchema = z.strictObject({ level: LevelIdSchema })
+const RoomConfigSchema = z.strictObject({
+  level: LevelIdSchema,
+  daily: z.string().refine(isDailyDate).optional(),
+})
 
 export function parseRoomConfig(value: unknown): RoomConfig | null {
   const result = RoomConfigSchema.safeParse(value)
-  return result.success ? result.data : null
+  if (!result.success) return null
+  const { level, daily } = result.data
+  return daily ? { level, daily } : { level }
+}
+
+const DAY_MS = 86_400_000
+
+/**
+ * A data do desafio vale se for ontem, hoje ou amanhã no calendário UTC do servidor (os fusos do
+ * mundo cabem nessa janela). `now` vem de quem chama (o protocolo não lê o relógio).
+ */
+export function dailyDateAllowed(date: string, now: number): boolean {
+  if (!isDailyDate(date)) return false
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number]
+  const day = Date.UTC(y, m - 1, d)
+  const today = Math.floor(now / DAY_MS) * DAY_MS
+  return Math.abs(day - today) <= DAY_MS
+}
+
+/** Configuração aceita agora: formato válido e, no desafio do dia, a data na janela. */
+export function roomConfigAllowed(config: RoomConfig, now: number): boolean {
+  return config.daily === undefined || dailyDateAllowed(config.daily, now)
 }
 
 /** Parâmetros da sala que são (a testar): vivem em data/room-params.json. */

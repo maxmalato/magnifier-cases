@@ -1,7 +1,8 @@
 // Teste de vazamento (spec, seção 11; CLAUDE.md, "Segredo da solução"). A solução, a semente,
 // o oráculo e o conteúdo das cartas fechadas nunca podem sair por viewFor nem pelos eventos de
 // uma partida em andamento. v1.2: no enigma pendente, o bilhete mostra o texto da pista
-// (exceção aprovada), mas nunca o efeito; o cadeado não mostra nada da pista.
+// (exceção aprovada), mas nunca o efeito; o cadeado não mostra nada da pista. v1.3: os fatos da
+// história e a prova só aparecem na revelação.
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { difficultyOf } from './data.ts'
@@ -25,7 +26,13 @@ function marked(state: GameState): GameState {
   return {
     ...state,
     seed: SEED,
-    oracle: { minCost: MIN_COST, keyCardIds: [`${SENTINEL}-key`], slack: SLACK },
+    oracle: {
+      minCost: MIN_COST,
+      keyCardIds: [`${SENTINEL}-key`],
+      slack: SLACK,
+      // v1.3: os fatos da história são secretos até o fim
+      story: { culpritRoute: [`${SENTINEL}-route`], hideoutTrait: `${SENTINEL}-trait` },
+    },
     cards: state.cards.map((c): ClueCard =>
       c.opened || c.textKey.startsWith(SENTINEL)
         ? c
@@ -56,6 +63,9 @@ function expectNoLeak(serialized: string, state?: GameState): void {
     expect(serialized).not.toContain(SENTINEL)
   }
   expect(serialized).not.toContain(`${SENTINEL}-key`)
+  expect(serialized).not.toContain(`${SENTINEL}-route`)
+  expect(serialized).not.toContain(`${SENTINEL}-trait`)
+  expect(serialized).not.toMatch(/"story"|"proved"|"proof"/)
   expect(serialized).not.toContain(String(SEED))
   expect(serialized).not.toContain(String(MIN_COST))
   expect(serialized).not.toContain(String(SLACK))

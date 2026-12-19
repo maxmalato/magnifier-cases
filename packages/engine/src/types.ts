@@ -149,6 +149,28 @@ export interface Oracle {
   readonly minCost: number
   readonly keyCardIds: readonly CardId[]
   readonly slack: number
+  /**
+   * SECRETO, v1.3: fatos para contar a história no fim. Ausente em salas criadas antes da v1.3
+   * (a revelação conta a história sem eles).
+   */
+  readonly story?: StoryOracle
+}
+
+/** SECRETO, v1.3: o que só o gerador sabe e a história conta no fim. */
+export interface StoryOracle {
+  /** Por onde o culpado passou hoje (do mapa de visitas; inclui o esconderijo). */
+  readonly culpritRoute: readonly PlaceId[]
+  /** Uma característica do esconderijo para a frase "escondeu… na grama" (null se não houver). */
+  readonly hideoutTrait: string | null
+}
+
+/**
+ * v1.3: prova do caso na acusação. Uma evidência (carta aberta com indício "tem") que aponta o
+ * suspeito e outra que aponta o lugar.
+ */
+export interface Proof {
+  readonly suspectCardId: CardId
+  readonly placeCardId: CardId
 }
 
 export interface Cast {
@@ -192,13 +214,21 @@ export interface GameState {
   readonly phase: Phase
   /** Enigma esperando resolver ou pular (v1.2). Ausente quando não há. */
   readonly pendingEnigma?: PendingEnigma | undefined
+  /** v1.3: a prova da acusação certa (só existe depois de vencer provando o caso). */
+  readonly proof?: Proof | undefined
 }
 
 export type Action =
   | { readonly type: 'move'; readonly placeId: PlaceId }
   | { readonly type: 'investigate' }
   | { readonly type: 'interrogate'; readonly suspectId: SuspectId; readonly question: Question }
-  | { readonly type: 'accuse'; readonly suspectId: SuspectId; readonly placeId: PlaceId }
+  | {
+      readonly type: 'accuse'
+      readonly suspectId: SuspectId
+      readonly placeId: PlaceId
+      /** v1.3: provar o caso (opcional). Não muda vitória nem tempo; só dá o selo no fim. */
+      readonly proof?: Proof | undefined
+    }
   /** Resposta do enigma pendente (de graça; errar não gasta tempo). */
   | { readonly type: 'solve'; readonly answer: readonly number[] }
   /** Pula o enigma pendente: gasta `enigmaSkipCost` ações e mostra a pista. */
@@ -252,6 +282,33 @@ export interface Reveal {
   /** As cartas do conjunto de custo mínimo, com o texto (para mostrar "as pistas que bastavam"). */
   readonly keyCards: readonly RevealedCard[]
   readonly hint: HintData
+  /** v1.3: fatos para contar o caso como história. */
+  readonly story: StoryFacts
+  /** v1.3: a equipe venceu provando o caso com as evidências certas (selo "Caso provado"). */
+  readonly proved: boolean
+}
+
+/** v1.3: evidência da maleta usada na história (carta aberta com indício "tem"). */
+export interface StoryEvidence {
+  readonly cardId: CardId
+  readonly trait: string
+  /** Aponta o culpado (suspect) ou o esconderijo (place). */
+  readonly domain: 'suspect' | 'place'
+  readonly source: CardSource
+}
+
+/** v1.3: os fatos da história, só na revelação (depois do fim da partida). */
+export interface StoryFacts {
+  /** Lugares por onde o culpado passou antes de esconder o bolo (sem o esconderijo). */
+  readonly culpritRoute: readonly PlaceId[]
+  readonly hideoutTrait: string | null
+  /**
+   * Evidências achadas que apontavam a verdade, na ordem em que abriram: no máximo a primeira
+   * do culpado e a primeira do esconderijo (frase curta, como a prova do caso).
+   */
+  readonly evidence: readonly StoryEvidence[]
+  /** Origem da primeira pista que bastava e a equipe não abriu (null se abriu todas). */
+  readonly missedSource: CardSource | null
 }
 
 export type GameEvent =
@@ -304,6 +361,7 @@ export type RefusalReason =
   | 'enigma-pending'
   | 'no-enigma'
   | 'invalid-answer'
+  | 'invalid-proof'
 
 export type TransitionResult =
   | { readonly ok: true; readonly state: GameState; readonly events: readonly GameEvent[] }

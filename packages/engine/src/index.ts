@@ -8,6 +8,8 @@ export * from './schema.ts'
 export * from './types.ts'
 export { difficulties, difficultyOf } from './data.ts'
 export { createRng, normalizeSeed, type Rng } from './rng.ts'
+export { dailySeed, isDailyDate } from './daily.ts'
+export { evidenceDomain, evidenceOf, proofFits, proofHolds } from './evidence.ts'
 export {
   applyEffect,
   canShowTable,

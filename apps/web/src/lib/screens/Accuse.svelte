@@ -3,8 +3,14 @@
   // motivo; nos outros níveis qualquer item vale (bloquear entregaria a dedução) e as marcas da
   // equipe aparecem só como lembrete. A dupla já acusada fica bloqueada. O texto da regra e o
   // limite de erros vêm dos dados do nível (nada fixo na tela).
+  //
+  // v1.3: com evidência de suspeito e de lugar na maleta, a equipe pode provar o caso (se
+  // quiser): uma evidência para cada metade. Provar só dá o selo; nunca muda vitória nem tempo.
+  // Sem as duas evidências, a acusação segue como antes, sem aviso.
   import { formatItem, nameOf, themeText } from '@magnifier-cases/content'
+  import { evidenceDomain, evidenceOf, type Proof } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
+  import EvidenceTag from '../ui/EvidenceTag.svelte'
   import Header from '../ui/Header.svelte'
   import Icon from '../ui/Icon.svelte'
   import { crossedIds, isManual, wrongAccusationsLeft } from '../notebook.ts'
@@ -19,7 +25,7 @@
     game: GameController
     /** act: acusar de verdade; suggest: sugerir a dupla (online, fora da própria vez). */
     mode?: 'act' | 'suggest'
-    onaccuse: (suspectId: string, placeId: string) => void
+    onaccuse: (suspectId: string, placeId: string, proof?: Proof) => void
     onback: () => void
   } = $props()
 
@@ -36,7 +42,62 @@
   const manual = $derived(isManual(view))
   const crossed = $derived(crossedIds(view, game.marks))
   const wrongLeft = $derived(wrongAccusationsLeft(view))
+
+  // ---- provar o caso (v1.3) ----
+  const evidence = $derived(evidenceOf(view.opened))
+  const suspectEvidence = $derived(evidence.filter((c) => evidenceDomain(c) === 'suspect'))
+  const placeEvidence = $derived(evidence.filter((c) => evidenceDomain(c) === 'place'))
+  /**
+   * Só ao acusar de verdade, com a dupla escolhida e evidência das duas metades. O treino
+   * (com `guide`) ensina a acusação básica e não mostra a prova.
+   */
+  const canProve = $derived(
+    mode === 'act' &&
+      game.guide === undefined &&
+      suspect !== null &&
+      place !== null &&
+      suspectEvidence.length > 0 &&
+      placeEvidence.length > 0,
+  )
+  let proofSuspect = $state<string | null>(null)
+  let proofPlace = $state<string | null>(null)
+  const proof = $derived<Proof | null>(
+    canProve && proofSuspect && proofPlace
+      ? { suspectCardId: proofSuspect, placeCardId: proofPlace }
+      : null,
+  )
+
+  function submit(withProof: boolean) {
+    if (!suspect || !place) return
+    if (withProof && proof) onaccuse(suspect, place, proof)
+    else onaccuse(suspect, place)
+  }
 </script>
+
+{#snippet proofOptions(
+  cards: typeof evidence,
+  chosen: string | null,
+  pick: (id: string) => void,
+  legend: string,
+)}
+  <fieldset>
+    <legend class="label">{legend}</legend>
+    <div class="proof-grid">
+      {#each cards as card (card.id)}
+        <button
+          type="button"
+          class="proof-opt"
+          class:chosen={chosen === card.id}
+          aria-pressed={chosen === card.id}
+          onclick={() => pick(card.id)}
+        >
+          <EvidenceTag {card} details={false} />
+          {#if chosen === card.id}<span class="check"><Icon name="check" size={20} /></span>{/if}
+        </button>
+      {/each}
+    </div>
+  </fieldset>
+{/snippet}
 
 {#snippet options(
   ids: readonly string[],
@@ -103,12 +164,33 @@
   </p>
   {#if tried}<p class="tried" role="alert">{t('accuse.tried')}</p>{/if}
 
+  {#if canProve && suspect && place && !tried}
+    <section class="prove" aria-labelledby="prove-title">
+      <h2 id="prove-title" class="prove-title">
+        <Icon name="case" size={22} />
+        {t('accuse.prove')}
+      </h2>
+      {@render proofOptions(
+        suspectEvidence,
+        proofSuspect,
+        (id) => (proofSuspect = id),
+        t('accuse.proveSuspect', { suspect: formatItem(suspect, ui.locale) }),
+      )}
+      {@render proofOptions(
+        placeEvidence,
+        proofPlace,
+        (id) => (proofPlace = id),
+        t('accuse.provePlace', { place: formatItem(place, ui.locale, 'in') }),
+      )}
+    </section>
+  {/if}
+
   <button
     type="button"
     class="btn btn-primary"
     class:guided={game.guide?.includes('accuse-submit')}
-    disabled={suspect === null || place === null || tried}
-    onclick={() => suspect && place && onaccuse(suspect, place)}
+    disabled={suspect === null || place === null || tried || (canProve && proof === null)}
+    onclick={() => submit(true)}
   >
     {mode === 'suggest'
       ? t('suggest.pair')
@@ -119,6 +201,11 @@
           })
         : t('accuse.choose')}
   </button>
+  {#if canProve && !tried}
+    <button type="button" class="btn" onclick={() => submit(false)}>
+      {t('accuse.noProof')}
+    </button>
+  {/if}
   <button type="button" class="btn" onclick={onback}>{t('accuse.back')}</button>
 </main>
 
@@ -189,5 +276,41 @@
   .tried {
     margin: 0;
     font-weight: 800;
+  }
+  .prove {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    border: 2px dashed var(--outline);
+  }
+  .prove-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.125rem;
+  }
+  .proof-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .proof-opt {
+    position: relative;
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 17px;
+    background: transparent;
+    color: inherit;
+  }
+  .proof-opt.chosen {
+    border-color: var(--accent);
+  }
+  .proof-opt :global(.tag) {
+    padding-right: 40px;
   }
 </style>

@@ -1,6 +1,7 @@
 // Uma partida inteira jogada por bots (todos os assentos com a mesma política).
 import {
   clockAt,
+  evidenceDomain,
   newGame,
   transition,
   viewFor,
@@ -26,6 +27,10 @@ export interface GameOutcome {
   readonly enigmasSolved: number
   readonly enigmasSkipped: number
   readonly enigmaWrongTries: number
+  /** Prova do caso (v1.3): venceu com o selo "Caso provado". */
+  readonly proved: boolean
+  /** No fim, a maleta tinha uma evidência do culpado e uma do esconderijo (dava para provar). */
+  readonly provable: boolean
 }
 
 export const SIM_SEATS = ['seat-1', 'seat-2', 'seat-3'] as const
@@ -73,5 +78,19 @@ export function playGame(
     enigmasSolved: state.cards.filter((c) => c.enigmaResult === 'solved').length,
     enigmasSkipped: state.cards.filter((c) => c.enigmaResult === 'skipped').length,
     enigmaWrongTries,
+    proved: viewFor(state).reveal?.proved ?? false,
+    provable: hasEvidence(state, 'suspect') && hasEvidence(state, 'place'),
   }
+}
+
+/** A maleta tem uma evidência aberta que inclui o culpado (suspect) ou o esconderijo (place). */
+function hasEvidence(state: GameState, domain: 'suspect' | 'place'): boolean {
+  const target = domain === 'suspect' ? state.solution.culpritId : state.solution.hideoutId
+  return state.cards.some(
+    (c) =>
+      c.opened &&
+      evidenceDomain(c) === domain &&
+      'ids' in c.effect &&
+      (c.effect.ids as readonly string[]).includes(target),
+  )
 }

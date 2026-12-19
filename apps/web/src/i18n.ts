@@ -172,6 +172,8 @@ const ptBR = {
   'tutorial.crossFirst':
     'Toquem em Abrir caderno. Cada um tem uma ficha. Risquem {list}: a ficha não combina com a pista.',
   'tutorial.cross': 'Abram o caderno e risquem {list}. A ficha não combina com a pista.',
+  'tutorial.case':
+    'Essa pista virou uma evidência! A Maleta guarda as pistas que apontam o culpado ou o esconderijo. Toquem em Maleta para ver.',
   'tutorial.move':
     'Voltem ao jogo. Para investigar um lugar, a equipe precisa estar lá. Toquem em Ir a outro lugar e escolham {place}.',
   'tutorial.investigate': 'Chegaram! Agora toquem em Investigar {place}.',
@@ -335,6 +337,24 @@ const ptBR = {
   'enigma.solved': '{name} resolveu o enigma!',
   'enigma.skipped': '{name} pulou o enigma.',
   'table.enigma': '{name} está resolvendo um enigma no celular.',
+
+  // v1.3: maleta, provar o caso, história e desafio do dia (docs/v1.3-proposal.md, seção 8)
+  'case.tab': 'Maleta',
+  'case.empty': 'A maleta está vazia. As evidências aparecem aqui.',
+  'case.foundIn': 'Achado {place}',
+  'case.toldBy': 'Contado {suspect}',
+  'accuse.prove': 'Provar o caso (se quiserem)',
+  'accuse.proveSuspect': 'Qual evidência mostra que foi {suspect}?',
+  'accuse.provePlace': 'Qual evidência mostra o bolo {place}?',
+  'accuse.noProof': 'Acusar sem provar',
+  'story.title': 'A história do caso',
+  'story.showAll': 'Ver tudo',
+  'story.proved': 'Caso provado!',
+  'daily.button': 'Desafio do dia',
+  'daily.hint': 'O mesmo caso para todos hoje, em cada nível.',
+  'daily.title': 'Desafio de {date}',
+  'daily.played': 'Vocês já jogaram este desafio.',
+  'daily.solvedAt': 'Resolvido às {time}.',
 
   'duration.minutes': '{n} min',
   'duration.hours.one': '1 hora',
@@ -511,6 +531,8 @@ const en: Record<MessageKey, string> = {
   'tutorial.crossFirst':
     'Tap Open notebook. Everyone has a card. Cross out {list}: the card does not match the clue.',
   'tutorial.cross': 'Open the notebook and cross out {list}. The card does not match the clue.',
+  'tutorial.case':
+    'This clue is now evidence! The Evidence case keeps clues about the culprit or the hiding place. Tap Evidence case to see it.',
   'tutorial.move':
     'Go back to the game. To search a place, the team must be there. Tap Go somewhere else and choose {place}.',
   'tutorial.investigate': 'You made it! Now tap Search {place}.',
@@ -673,6 +695,23 @@ const en: Record<MessageKey, string> = {
   'enigma.solved': '{name} solved the puzzle!',
   'enigma.skipped': '{name} skipped the puzzle.',
   'table.enigma': '{name} is solving a puzzle on the phone.',
+
+  'case.tab': 'Evidence case',
+  'case.empty': 'The case is empty. Evidence shows up here.',
+  'case.foundIn': 'Found {place}',
+  'case.toldBy': 'Told {suspect}',
+  'accuse.prove': 'Prove the case (optional)',
+  'accuse.proveSuspect': 'Which evidence shows it was {suspect}?',
+  'accuse.provePlace': 'Which evidence shows the cake {place}?',
+  'accuse.noProof': 'Accuse without proof',
+  'story.title': 'The story of the case',
+  'story.showAll': 'Show all',
+  'story.proved': 'Case proven!',
+  'daily.button': 'Daily challenge',
+  'daily.hint': 'The same case for everyone today, at each level.',
+  'daily.title': 'Challenge for {date}',
+  'daily.played': 'You already played this challenge.',
+  'daily.solvedAt': 'Solved at {time}.',
 
   'duration.minutes': '{n} min',
   'duration.hours.one': '1 hour',

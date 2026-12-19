@@ -27,6 +27,9 @@ export const BotParamsSchema = z.object({
     lockSolveRate: rate,
     /** Tentativas erradas antes de pular o enigma que não conseguiu resolver. */
     enigmaGiveUpAfter: z.int().min(0),
+    // ---- prova do caso (v1.3, docs/v1.3-proposal.md, seção 2) ----
+    /** Chance de provar o caso na acusação quando há evidência na maleta (o ideal sempre prova). */
+    proveRate: rate,
   }),
   /** Como o bot estima o valor de abrir uma carta (só com a visão pública e os dados do nível). */
   model: z.object({

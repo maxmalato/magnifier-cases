@@ -8,7 +8,9 @@
   import { roomLink } from '../online/link.ts'
   import QrCode from '../ui/QrCode.svelte'
   import { levelKey } from '../text.ts'
-  import { t } from '../locale.svelte.ts'
+  import { dailyLabel, dailyRecord, localDate } from '../daily.ts'
+  import Icon from '../ui/Icon.svelte'
+  import { t, ui } from '../locale.svelte.ts'
   import type { MessageKey } from '../../i18n.ts'
 
   let { game, onleave }: { game: OnlineGame; onleave: () => void } = $props()
@@ -16,6 +18,9 @@
   let copied = $state(false)
 
   const hostName = $derived(room?.seats.find((s) => s.seat === room.host)?.name ?? '')
+  /** Desafio do dia (v1.3): a data da sala e o que este aparelho lembra dele. */
+  const daily = $derived(room?.config.daily ?? null)
+  const played = $derived(daily && room ? dailyRecord(daily, room.config.level) : null)
   const errorText = $derived.by(() => {
     if (!game.error) return null
     const known = ['notEnoughSeats', 'someoneAway', 'roomFull', 'tooManyRequests']
@@ -105,6 +110,33 @@
       </div>
     </fieldset>
 
+    <section class="panel daily" aria-label={t('daily.button')}>
+      {#if game.isHost}
+        <button
+          type="button"
+          class="btn daily-toggle"
+          aria-pressed={daily !== null}
+          onclick={() => game.setDaily(daily ? null : localDate())}
+        >
+          <Icon name="calendar" size={22} />
+          {t('daily.button')}
+        </button>
+      {/if}
+      {#if daily}
+        <p class="daily-title">
+          {#if !game.isHost}<Icon name="calendar" size={20} />{/if}
+          {t('daily.title', { date: dailyLabel(daily, ui.locale) })}
+        </p>
+        {#if played}
+          <p class="played">
+            {t('daily.played')}
+            {#if played.solvedAt}{t('daily.solvedAt', { time: played.solvedAt })}{/if}
+          </p>
+        {/if}
+      {/if}
+      {#if game.isHost || daily}<p class="hint">{t('daily.hint')}</p>{/if}
+    </section>
+
     {#if errorText}<p class="error" role="alert">{errorText}</p>{/if}
     {#if game.isHost}
       <button type="button" class="btn btn-primary" onclick={() => game.start()}>
@@ -122,6 +154,33 @@
 <style>
   h1 {
     font-size: 1.875rem;
+  }
+  .daily {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .daily:not(:has(*)) {
+    display: none;
+  }
+  .daily-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .daily-title,
+  .played {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-weight: 800;
+  }
+  .hint {
+    margin: 0;
+    color: var(--text-muted);
   }
   .code {
     display: block;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { legalActions, solvePuzzle, transition, viewFor } from '@magnifier-cases/engine'
+import { evidenceOf, legalActions, solvePuzzle, transition, viewFor } from '@magnifier-cases/engine'
 import { buildScript, TUTORIAL_SEAT, tutorialState } from './script.ts'
 import { TutorialGame } from './tutorial-game.svelte.ts'
 
@@ -48,7 +48,24 @@ describe('roteiro da partida de treino', () => {
     const crosses = script.filter((s) => s.kind === 'cross')
     expect(crosses).toHaveLength(4)
     expect(crosses.every((s) => (s.marks?.length ?? 0) > 0)).toBe(true)
-    expect(script.length).toBe(19)
+    expect(script.length).toBe(20)
+  })
+
+  it('mostra a maleta (v1.3) logo depois de riscar a primeira evidência', () => {
+    const at = script.findIndex((s) => s.key === 'case')
+    expect(script.filter((s) => s.key === 'case')).toHaveLength(1)
+    expect(script[at]).toMatchObject({ kind: 'tab', guide: ['case-tab'] })
+    expect(script[at - 1]?.kind).toBe('cross')
+    // a carta aberta logo antes da maleta é a primeira evidência do roteiro
+    let s = state
+    for (const step of script.slice(0, at)) {
+      if (!step.action) continue
+      const r = transition(s, step.action, { seat: TUTORIAL_SEAT })
+      if (!r.ok) throw new Error(r.reason)
+      s = r.state
+    }
+    const opened = viewFor(s).opened
+    expect(evidenceOf(opened).map((c) => c.id)).toEqual([opened.at(-1)?.id])
   })
 
   it('ensina o enigma (v1.2): o lugar investigado guarda um bilhete de 3 pedaços', () => {
@@ -111,6 +128,7 @@ describe('partida de treino', () => {
       if (g.step.kind === 'info') g.next()
       else if (g.step.kind === 'ok') g.dismiss()
       else if (g.step.kind === 'cross') for (const id of g.step.marks ?? []) g.toggleMark(id)
+      else if (g.step.kind === 'tab') g.openCase()
       else if (g.step.action) g.act(g.step.action)
     }
     // o caderno da equipe terminou só com a dupla certa de fora
@@ -133,6 +151,7 @@ describe('partida de treino', () => {
       if (g.step.kind === 'info') g.next()
       else if (g.step.kind === 'ok') g.dismiss()
       else if (g.step.kind === 'cross') for (const id of g.step.marks ?? []) g.toggleMark(id)
+      else if (g.step.kind === 'tab') g.openCase()
       else if (g.step.action) g.act(g.step.action)
     }
     expect(g.view.enigma?.puzzle.kind).toBe('note')

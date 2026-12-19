@@ -4,7 +4,7 @@
 // Ajudantes adaptados do village-flood.
 import { exports } from 'cloudflare:workers'
 import { env, runInDurableObject } from 'cloudflare:test'
-import { legalActions, type GameState } from '@magnifier-cases/engine'
+import { dailySeed, legalActions, type GameState } from '@magnifier-cases/engine'
 import type { Notice, RoomRecord } from '@magnifier-cases/kit'
 import type {
   MagnifierRoomView,
@@ -242,6 +242,40 @@ describe('salas', () => {
   })
 })
 
+describe('desafio do dia (v1.3)', () => {
+  const today = () => new Date().toISOString().slice(0, 10)
+
+  it('a sala do desafio joga o mistério da data e do nível; data fora da janela é recusada', async () => {
+    const date = today()
+    const response = await exports.default.fetch('https://example.com/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ config: { level: 'investigator', daily: date } }),
+    })
+    expect(response.status).toBe(201)
+    const { code } = (await response.json()) as { code: string }
+    const info = await exports.default.fetch(`https://example.com/api/rooms/${code}`)
+    expect(((await info.json()) as { config: unknown }).config).toEqual({
+      level: 'investigator',
+      daily: date,
+    })
+    const ana = await join(code, 'Ana')
+    await join(code, 'Bruno')
+    // mudar a data para longe de hoje é recusado; trocar o nível mantém o desafio
+    ana.send({ type: 'config', config: { level: 'investigator', daily: '2001-01-01' } })
+    expect((await ana.waitFor(isError)).code).toBe('invalidConfig')
+    ana.send({ type: 'start' })
+    await ana.room((r) => r.status === 'playing')
+    const secret = await secretOf(code)
+    expect(secret.seed).toBe(dailySeed(date, 'investigator'))
+
+    const old = await exports.default.fetch('https://example.com/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ config: { level: 'apprentice', daily: '2001-01-01' } }),
+    })
+    expect(old.status).toBe(400)
+  })
+})
+
 describe('vazamento', () => {
   it('nenhuma mensagem contém a solução, a semente, o oráculo ou carta fechada antes do fim', async () => {
     const { code, ana, bruno } = await startedRoom('investigator')
@@ -266,6 +300,8 @@ describe('vazamento', () => {
       expect(text).not.toMatch(/tokenHash/)
       // enigmas (v1.2): a resposta nunca sai, nem com o enigma aberto na tela
       expect(text).not.toMatch(/"answer"/)
+      // história e prova (v1.3): só na revelação, depois do fim
+      expect(text).not.toMatch(/"story"|"culpritRoute"|"hideoutTrait"|"proved"|"proof"/)
     }
     // as cartas fechadas aparecem só pela origem e, nos lugares com enigma, pelo tipo dele
     // (decisão de 18/12/2026); nunca com texto, efeito ou o desenho do enigma

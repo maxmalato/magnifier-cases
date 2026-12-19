@@ -113,8 +113,12 @@ export interface GameController {
    * "suspect:baker-ze", "confirm"). Ausente fora do treino.
    */
   readonly guide?: readonly string[]
+  /** Treino (v1.3): avisa que a pessoa abriu a aba da maleta. Ausente fora do treino. */
+  openCase?(): void
   /** Presente só na partida online. */
   readonly online?: OnlineControls
+  /** Desafio do dia (v1.3): a data (AAAA-MM-DD); ausente na partida comum. */
+  readonly daily?: string | undefined
 }
 
 /** Mudanças no caderno entre os candidatos de antes e de depois de uma pista. */

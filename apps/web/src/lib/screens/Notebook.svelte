@@ -4,6 +4,7 @@
   // Riscar/Desfazer; no Investigador o jogo avisa se riscarem algo que ainda pode ser. O estado
   // nunca depende só de cor: riscado + tarja.
   import { formatItem, nameOf, renderClue } from '@magnifier-cases/content'
+  import { evidenceOf } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import {
     isManual,
@@ -13,8 +14,10 @@
     type NotebookRow,
   } from '../notebook.ts'
   import { askedTitle } from '../text.ts'
+  import EvidenceTag from '../ui/EvidenceTag.svelte'
   import Header from '../ui/Header.svelte'
   import TraitChips from '../ui/TraitChips.svelte'
+  import Icon from '../ui/Icon.svelte'
   import { t, ui } from '../locale.svelte.ts'
 
   let { game, onback }: { game: GameController; onback: () => void } = $props()
@@ -24,6 +27,24 @@
   const matches = $derived(pairMatches(view))
   /** Aviso do Investigador: item que as pistas ainda não descartam. */
   let warning = $state<string | null>(null)
+  /** v1.3: aba do caderno ou da maleta (evidências). */
+  let tab = $state<'notebook' | 'case'>('notebook')
+  const evidence = $derived(evidenceOf(view.opened))
+  const tabs = ['notebook', 'case'] as const
+
+  function select(id: 'notebook' | 'case') {
+    tab = id
+    // treino: abrir a maleta avança o passo
+    if (id === 'case') game.openCase?.()
+  }
+
+  /** Setas trocam de aba (padrão de abas do ARIA). */
+  function tabKey(event: KeyboardEvent) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    event.preventDefault()
+    select(tab === 'notebook' ? 'case' : 'notebook')
+    document.getElementById(`tab-${tab}`)?.focus()
+  }
 
   function toggle(id: string) {
     warning =
@@ -82,43 +103,79 @@
 
 <main class="screen">
   <Header clock={view.clock} />
-  <h1>{t('notebook.title')}</h1>
-  <p class="sub">{t('notebook.subtitle', { name: game.active.name })}</p>
-  {#if manual}
-    <p class="hint">
-      {t('notebook.manualHint')}
-      {#if view.params.notebookMode === 'checked'}{t('notebook.checkedHint')}{/if}
-      {#if game.online}{t('notebook.sharedHint')}{/if}
-    </p>
-  {/if}
-  <p class="warning" role="status" aria-live="polite">{warning ?? ''}</p>
+  <div class="tabs" role="tablist" aria-label={t('notebook.title')}>
+    {#each tabs as id (id)}
+      <button
+        type="button"
+        role="tab"
+        id={`tab-${id}`}
+        class="tab"
+        class:guided={id === 'case' && game.guide?.includes('case-tab')}
+        aria-selected={tab === id}
+        aria-controls={`panel-${id}`}
+        tabindex={tab === id ? 0 : -1}
+        onclick={() => select(id)}
+        onkeydown={tabKey}
+      >
+        <Icon name={id === 'case' ? 'case' : 'book'} size={20} />
+        {id === 'case' ? t('case.tab') : t('notebook.title')}
+        {#if id === 'case'}<span class="count">({evidence.length})</span>{/if}
+      </button>
+    {/each}
+  </div>
 
-  {@render entries('suspects', t('notebook.suspects'), 'nb-suspects')}
-  {@render entries('places', t('notebook.places'), 'nb-places')}
+  {#if tab === 'case'}
+    <div id="panel-case" role="tabpanel" aria-labelledby="tab-case" class="case">
+      <h1>{t('case.tab')}</h1>
+      {#if evidence.length === 0}
+        <p class="sub">{t('case.empty')}</p>
+      {:else}
+        <ul class="evidence">
+          {#each evidence as card (card.id)}<li><EvidenceTag {card} /></li>{/each}
+        </ul>
+      {/if}
+    </div>
+  {:else}
+    <div id="panel-notebook" role="tabpanel" aria-labelledby="tab-notebook" class="nb-panel">
+      <h1>{t('notebook.title')}</h1>
+      <p class="sub">{t('notebook.subtitle', { name: game.active.name })}</p>
+      {#if manual}
+        <p class="hint">
+          {t('notebook.manualHint')}
+          {#if view.params.notebookMode === 'checked'}{t('notebook.checkedHint')}{/if}
+          {#if game.online}{t('notebook.sharedHint')}{/if}
+        </p>
+      {/if}
+      <p class="warning" role="status" aria-live="polite">{warning ?? ''}</p>
 
-  <section class="card" aria-labelledby="nb-clues">
-    <h2 id="nb-clues" class="label">{t('notebook.clues')}</h2>
-    {#if view.opened.length === 0}
-      <p class="empty">{t('notebook.noClues')}</p>
-    {:else}
-      <!-- da mais nova para a mais antiga (decisão de 16/12/2026); a numeração continua a da pista -->
-      <ol class="clues" reversed>
-        {#each [...view.opened].reverse() as card (card.id)}
-          <li>
-            {#if card.source.type === 'suspect'}
-              <span class="asked">
-                {askedTitle(card.source.id, card.source.question, ui.locale)}
-              </span>
-            {/if}
-            <span>{renderClue(card, ui.locale)}</span>
-            {#each matches.get(card.id) ?? [] as n (n)}
-              <span class="match">{t('notebook.pairMatch', { n })}</span>
+      {@render entries('suspects', t('notebook.suspects'), 'nb-suspects')}
+      {@render entries('places', t('notebook.places'), 'nb-places')}
+
+      <section class="card" aria-labelledby="nb-clues">
+        <h2 id="nb-clues" class="label">{t('notebook.clues')}</h2>
+        {#if view.opened.length === 0}
+          <p class="empty">{t('notebook.noClues')}</p>
+        {:else}
+          <!-- da mais nova para a mais antiga (decisão de 16/12/2026); a numeração continua a da pista -->
+          <ol class="clues" reversed>
+            {#each [...view.opened].reverse() as card (card.id)}
+              <li>
+                {#if card.source.type === 'suspect'}
+                  <span class="asked">
+                    {askedTitle(card.source.id, card.source.question, ui.locale)}
+                  </span>
+                {/if}
+                <span>{renderClue(card, ui.locale)}</span>
+                {#each matches.get(card.id) ?? [] as n (n)}
+                  <span class="match">{t('notebook.pairMatch', { n })}</span>
+                {/each}
+              </li>
             {/each}
-          </li>
-        {/each}
-      </ol>
-    {/if}
-  </section>
+          </ol>
+        {/if}
+      </section>
+    </div>
+  {/if}
 
   <button
     type="button"
@@ -131,6 +188,41 @@
 </main>
 
 <style>
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tab {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    border: 2px solid var(--outline);
+    background: transparent;
+    font-weight: 800;
+    text-align: center;
+  }
+  .tab[aria-selected='true'] {
+    border: 3px solid var(--accent);
+    background: var(--panel);
+  }
+  .count {
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .nb-panel,
+  .case {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+  }
+  .evidence li {
+    display: block;
+  }
   h1 {
     font-size: 1.875rem;
   }

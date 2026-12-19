@@ -6,6 +6,7 @@
   import Header from '../ui/Header.svelte'
   import Icon from '../ui/Icon.svelte'
   import { t, tn, ui } from '../locale.svelte.ts'
+  import { dailyLabel } from '../daily.ts'
 
   let { game, onstart }: { game: GameController; onstart: () => void } = $props()
   const view = $derived(game.view)
@@ -14,6 +15,12 @@
 <main class="screen">
   <Header />
   <span class="chip level">{t(`level.${view.level}`)}</span>
+  {#if game.daily}
+    <p class="daily">
+      <Icon name="calendar" size={20} />
+      {t('daily.title', { date: dailyLabel(game.daily, ui.locale) })}
+    </p>
+  {/if}
   <h1>{themeText('theme.title', ui.locale)}</h1>
   <p class="intro">{themeText('theme.intro', ui.locale)}</p>
 
@@ -71,6 +78,13 @@
 </main>
 
 <style>
+  .daily {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+  }
   h1 {
     font-size: 2rem;
   }
