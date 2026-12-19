@@ -43,6 +43,9 @@ export interface BotResult {
   readonly avgEnigmaWrongTries: number
   /** Partidas em que a equipe abriu pelo menos um enigma (resolveu ou pulou). */
   readonly enigmaGameRate: number
+  /** Prova do caso (v1.3), entre as vitórias: com o selo e com evidência para provar. */
+  readonly provedRate: number
+  readonly provableRate: number
 }
 
 export interface LevelResult {
@@ -89,6 +92,8 @@ function summarize(skill: BotSkill, outcomes: readonly GameOutcome[]): BotResult
     enigmaGameRate: outcomes.length
       ? outcomes.filter((o) => o.enigmasSolved + o.enigmasSkipped > 0).length / outcomes.length
       : 0,
+    provedRate: wins.length ? wins.filter((o) => o.proved).length / wins.length : 0,
+    provableRate: wins.length ? wins.filter((o) => o.provable).length / wins.length : 0,
   }
 }
 

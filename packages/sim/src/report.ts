@@ -25,6 +25,8 @@ export function toMarkdown(
   meta: ReportMeta,
   results: readonly LevelResult[],
   issues: readonly CheckIssue[],
+  /** Seção extra antes das metas (desafio do dia, v1.3). */
+  extra = '',
 ): string {
   const lines: string[] = []
   lines.push(`# Simulação: ${meta.label}`, '')
@@ -78,6 +80,17 @@ export function toMarkdown(
         )
       }
   }
+  // prova do caso (v1.3): o selo nunca muda vitória nem tempo; aqui só a frequência
+  lines.push('', '## Prova do caso', '')
+  lines.push(
+    'Entre as vitórias: com o selo "Caso provado" e com evidência na maleta para provar.',
+    '',
+  )
+  lines.push('| Nível | Bot | Vitórias com selo | Vitórias em que dava para provar |')
+  lines.push('| --- | --- | --- | --- |')
+  for (const r of results)
+    for (const b of r.bots)
+      lines.push(`| ${r.level} | ${b.skill} | ${pct(b.provedRate)} | ${pct(b.provableRate)} |`)
   lines.push('', '## Gerador', '')
   lines.push(
     '| Nível | Mistérios | Falhas | Tentativas por mistério | Custo mínimo médio | Folga (distribuição) | Tempo médio (ms) |',
@@ -91,6 +104,7 @@ export function toMarkdown(
       `| ${r.level} | ${r.mysteries} | ${r.generationFailures} | ${num(r.avgAttempts)} | ${num(r.avgMinCost)} | ${slack} | ${r.avgGenerationMs.toFixed(3)} |`,
     )
   }
+  if (extra) lines.push('', extra.trimEnd())
   lines.push('', '## Metas', '')
   if (issues.length === 0) lines.push('Todos os níveis dentro das metas.')
   else

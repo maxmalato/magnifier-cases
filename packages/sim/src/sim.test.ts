@@ -3,6 +3,14 @@ import { partyCake } from '@magnifier-cases/content'
 import { difficultyOf } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
 import { checkTargets } from './check.ts'
+import {
+  checkDaily,
+  dailyIssues,
+  dailyMarkdown,
+  datesFrom,
+  nextDate,
+  type DailyLevelResult,
+} from './daily.ts'
 import { FULL_RUN_SIZE } from './index.ts'
 import { playGame } from './play.ts'
 import { toMarkdown } from './report.ts'
@@ -101,5 +109,45 @@ describe('simulação', () => {
     expect(ci.low).toBeCloseTo(0.404, 2)
     expect(ci.high).toBeCloseTo(0.596, 2)
     expect(wilson(0, 0)).toEqual({ low: 0, high: 0 })
+  })
+})
+
+describe('v1.3: prova do caso e desafio do dia', () => {
+  it('o selo só vem com vitória e quando dava para provar; o aleatório nunca prova', () => {
+    const params = difficultyOf('apprentice')
+    for (let seed = 1; seed <= 30; seed++) {
+      const ideal = playGame(params, partyCake, seed, { skill: 'ideal', seed })
+      if (ideal.proved) expect(ideal.won && ideal.provable).toBe(true)
+      // o ideal prova sempre que a maleta tem as duas evidências da dupla certa
+      if (ideal.won && ideal.provable) expect(ideal.proved).toBe(true)
+      expect(playGame(params, partyCake, seed, { skill: 'random', seed }).proved).toBe(false)
+    }
+  })
+
+  it('passa os dias pelo calendário, com anos bissextos', () => {
+    expect(nextDate('2026-12-31')).toBe('2027-01-01')
+    expect(nextDate('2028-02-28')).toBe('2028-02-29')
+    expect(nextDate('2027-02-28')).toBe('2027-03-01')
+    expect(nextDate('2100-02-28')).toBe('2100-03-01')
+    expect(datesFrom('2026-12-30', 3)).toEqual(['2026-12-30', '2026-12-31', '2027-01-01'])
+    expect(new Set(datesFrom('2026-01-01', 366)).size).toBe(366)
+    expect(() => nextDate('2026-02-30')).toThrow(RangeError)
+  })
+
+  it('confere os desafios do dia e aponta o que sai da meta', () => {
+    const results = checkDaily({
+      theme: partyCake,
+      levels: ['apprentice', 'legend'],
+      from: '2026-12-19',
+      days: 20,
+    })
+    for (const r of results) {
+      expect(r.days).toBe(20)
+      expect(r.generationFailures + r.notUnique + r.belowSlack).toBe(0)
+    }
+    expect(dailyIssues(results).filter((i) => i.severity === 'error')).toEqual([])
+    const bad = { ...(results[0] as DailyLevelResult), notUnique: 1, maxGenerationMs: 80 }
+    expect(dailyIssues([bad]).map((i) => i.severity)).toEqual(['error', 'warning'])
+    expect(dailyMarkdown(results)).toContain('de 2026-12-19 a 2027-01-07')
   })
 })
