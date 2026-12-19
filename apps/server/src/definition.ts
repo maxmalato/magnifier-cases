@@ -5,6 +5,7 @@ import { partyCake } from '@magnifier-cases/content'
 import {
   activeSeatOf,
   actorsOf,
+  dailySeed,
   difficultyOf,
   endGame,
   newGame,
@@ -44,8 +45,15 @@ export const magnifierCases: GameDefinition<GameState, Action, GameEvent, RoomCo
     parseSuggestion,
     parseMark,
     maxSuggestionChangesPerTurn: roomParams.maxSuggestionChangesPerTurn,
+    // desafio do dia (v1.3): a semente sai da data e do nível (pública, exceção aprovada em
+    // 18/12/2026); sem ele, a semente sorteada pela sala (secreta)
     newGame: (config, seats, seed) =>
-      newGame({ params: difficultyOf(config.level), theme: partyCake, seats, seed }),
+      newGame({
+        params: difficultyOf(config.level),
+        theme: partyCake,
+        seats,
+        seed: config.daily ? dailySeed(config.daily, config.level) : seed,
+      }),
     transition(state, action, seat) {
       const result = transition(state, action, { seat })
       return result.ok
