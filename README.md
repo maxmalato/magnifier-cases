@@ -2,7 +2,7 @@
 
 [English version](README.en.md)
 
-Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser. Ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e algumas pistas só descartam quando ligadas a outra. Alguns lugares guardam a pista num bilhete rasgado ou numa caixa com cadeado de símbolos: a equipe monta ou abre para ler, ou pula gastando tempo.
+Jogo cooperativo de dedução para o navegador, para 2 a 6 jogadores (pessoas ou bots), de 20 a 30 minutos, para todas as idades (8+). No primeiro caso, o bolo da festa sumiu: a equipe investiga lugares, interroga suspeitos e acusa quem levou o bolo e onde ele está, antes das 18h. Todas as pistas são verdadeiras. Cada suspeito e cada lugar tem uma ficha com características (chapéu, óculos, grama, telhado…): as pistas falam dessas características, e a equipe cruza com as fichas e risca no caderno quem não pode ser. Ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e algumas pistas só descartam quando ligadas a outra. Alguns lugares guardam a pista num bilhete rasgado ou numa caixa com cadeado de símbolos: a equipe monta ou abre para ler, ou pula gastando tempo. As pistas que apontam o culpado ou o esconderijo viram evidências na maleta, e a equipe pode usá-las para provar o caso. No fim, a revelação conta a história do caso. Todo dia há um desafio do dia: o mesmo caso para todos, em cada nível.
 
 Roda em celular, tablet, desktop e Smart TV com navegador, como PWA. Quando sai uma versão nova, a tela inicial mostra o botão "Atualizar agora".
 
@@ -11,6 +11,8 @@ Roda em celular, tablet, desktop e Smart TV com navegador, como PWA. Quando sai 
 - **Um aparelho:** todos em volta de um tablet ou notebook.
 - **Mesa:** uma tela grande mostra o caderno e os celulares são o controle. Só em telas grandes (tablet, notebook, TV).
 - **Online:** sala com código, cada pessoa no seu aparelho.
+
+**Desafio do dia:** o botão na tela inicial (e no lobby, na sala online e na mesa) monta o caso da data, igual para todos em cada nível. Sem conta, ranking nem sequência de dias: o aparelho lembra só que vocês jogaram e o horário da vitória.
 
 Primeira vez? O botão **Como jogar** (ao lado do Som) abre uma partida de treino guiada, passo a passo.
 
@@ -34,7 +36,7 @@ Detalhes e medições em [`docs/quality-checklist.md`](docs/quality-checklist.md
 
 ## Situação
 
-Versão 1.2 (Etapa 10): enigmas. Alguns lugares guardam a pista num bilhete rasgado (montar os pedaços pela borda) ou numa caixa com cadeado de símbolos (completar as sequências). O mapa mostra onde há enigma; errar não gasta tempo, e "Pular enigma" gasta 30 minutos. Quem achou resolve; no online, os outros sugerem uma resposta, e na mesa a TV mostra o enigma. O "Como jogar" ensina a montar um bilhete. Ela segue a versão 1.1 (Etapa 9): ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e a partir do Investigador há pistas que só descartam quando ligadas a outra. E a versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado e a Etapa 8 (partidas reais) foi concluída. Próximas versões no `docs/ROADMAP.md`.
+Versão 1.3 (Etapa 11): maleta de evidências, desafio do dia e revelação em história. As pistas que apontam o culpado ou o esconderijo viram evidências na aba "Maleta", ao lado do caderno; na acusação, a equipe pode escolher uma evidência do suspeito e uma do lugar para ganhar o selo "Caso provado!" (provar nunca muda quem vence nem o tempo). A revelação conta o caso em frases curtas, uma por vez, com "Ver tudo". O "Como jogar" mostra a maleta. Ela segue a versão 1.2 (Etapa 10): enigmas. Alguns lugares guardam a pista num bilhete rasgado (montar os pedaços pela borda) ou numa caixa com cadeado de símbolos (completar as sequências). O mapa mostra onde há enigma; errar não gasta tempo, e "Pular enigma" gasta 30 minutos. Quem achou resolve; no online, os outros sugerem uma resposta, e na mesa a TV mostra o enigma. O "Como jogar" ensina a montar um bilhete. Ela segue a versão 1.1 (Etapa 9): ao interrogar, a equipe escolhe a pergunta ("Viu alguém?" ou "Onde você esteve hoje?"), e a partir do Investigador há pistas que só descartam quando ligadas a outra. E a versão 1.0, com a nova dinâmica dos mistérios (Etapa 7): fichas de características, pistas que falam dessas características, pistas-guia, caderno preenchido pela equipe (compartilhado no online e na mesa), limite de acusações no Perito e na Lenda e o "Como jogar" refeito. Os três modos funcionam (um aparelho, online e mesa, com a tela grande mostrando o jogo e os celulares como controle, que entram pelo código ou pelo QR code), e o jogo pode ser instalado e jogado sem internet no modo de um aparelho. O jogo está publicado e a Etapa 8 (partidas reais) foi concluída. Próximas versões no `docs/ROADMAP.md`.
 
 ## Como rodar
 
@@ -48,7 +50,7 @@ pnpm typecheck   # TypeScript estrito em todos os pacotes
 pnpm build       # site (Vite) e Worker (wrangler, sem publicar)
 pnpm e2e         # testes de ponta a ponta (Playwright + axe-core)
 pnpm simulate    # simulação com bots: 10.000 mistérios por nível e bot (fora do pnpm test)
-pnpm simulate:check  # simulação reduzida da CI: quebra se um nível sair da meta
+pnpm simulate:check  # simulação reduzida da CI: quebra se um nível sair da meta ou um desafio do dia falhar
 pnpm --filter @magnifier-cases/web dev      # site em desenvolvimento
 pnpm dev:online # compila o site e sobe o servidor local da Cloudflare: abra http://localhost:8787 (online e um aparelho)
 pnpm --filter @magnifier-cases/web perf     # medições de desempenho (CPU 6× e 3G; rode o build antes)

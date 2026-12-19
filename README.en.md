@@ -2,7 +2,7 @@
 
 [Versão em português](README.md)
 
-A cooperative deduction game for the browser, for 2 to 6 players (people or bots), 20 to 30 minutes, for all ages (8+). In the first case, the party cake has vanished: the team investigates places, questions suspects and accuses who took the cake and where it is hidden, before 6 PM. Every clue is true. Each suspect and each place has a card with traits (hat, glasses, grass, roof…): the clues talk about those traits, and the team matches them with the cards and crosses out in the notebook who it cannot be. When questioning, the team picks the question ("Did you see anyone?" or "Where were you today?"), and some clues only rule things out when linked to another one. Some places keep the clue on a torn note or in a box with a symbol lock: the team puts it together or opens it to read, or skips it and spends time.
+A cooperative deduction game for the browser, for 2 to 6 players (people or bots), 20 to 30 minutes, for all ages (8+). In the first case, the party cake has vanished: the team investigates places, questions suspects and accuses who took the cake and where it is hidden, before 6 PM. Every clue is true. Each suspect and each place has a card with traits (hat, glasses, grass, roof…): the clues talk about those traits, and the team matches them with the cards and crosses out in the notebook who it cannot be. When questioning, the team picks the question ("Did you see anyone?" or "Where were you today?"), and some clues only rule things out when linked to another one. Some places keep the clue on a torn note or in a box with a symbol lock: the team puts it together or opens it to read, or skips it and spends time. Clues that point to the culprit or the hiding place become evidence in the evidence case, and the team can use them to prove the case. At the end, the reveal tells the story of the case. Every day there is a daily challenge: the same case for everyone, at each level.
 
 It runs on phones, tablets, desktops and Smart TVs with a browser, as a PWA. When a new version is out, the home screen shows an "Update now" button.
 
@@ -11,6 +11,8 @@ It runs on phones, tablets, desktops and Smart TVs with a browser, as a PWA. Whe
 - **One device:** everyone gathers around a tablet or notebook.
 - **Table:** a large screen shows the notebook and phones act as controllers. Large screens only (tablet, notebook, TV).
 - **Online:** a room with a code, each person on their own device.
+
+**Daily challenge:** the button on the home screen (and in the lobby, the online room and the table) sets up the case for the date, the same for everyone at each level. No account, ranking or streak: the device only remembers that you played and the time you won.
 
 First time? The **How to play** button (next to Sound) opens a guided practice game, step by step.
 
@@ -34,7 +36,7 @@ Details and measurements in [`docs/quality-checklist.md`](docs/quality-checklist
 
 ## Status
 
-Version 1.2 (Stage 10): puzzles. Some places keep the clue on a torn note (put the pieces together by their edges) or in a box with a symbol lock (complete the sequences). The map shows where there is a puzzle; a wrong try costs no time, and "Skip puzzle" costs 30 minutes. Whoever found it solves it; online, the others suggest an answer, and on the table the TV shows the puzzle. "How to play" teaches how to put a note together. It builds on version 1.1 (Stage 9): when questioning, the team picks the question ("Did you see anyone?" or "Where were you today?"), and from Investigator on some clues only rule things out when linked to another one. And on version 1.0, with the new mystery dynamic (Stage 7): trait cards, clues that talk about those traits, leads, a notebook the team fills in (shared online and on the table), a limit of wrong accusations in Expert and Legend, and a new "How to play". All three modes work (one device, online and table, with the big screen showing the game and phones as controllers, joining by code or QR code), and the game can be installed and played offline in one-device mode. The game is published and Stage 8 (real games) is done. Next versions in `docs/ROADMAP.md` (in Portuguese).
+Version 1.3 (Stage 11): evidence case, daily challenge and the reveal told as a story. Clues that point to the culprit or the hiding place become evidence in the "Evidence case" tab, next to the notebook; when accusing, the team can pick one piece of evidence for the suspect and one for the place to earn the "Case proven!" seal (proving never changes who wins or the time). The reveal tells the case in short sentences, one at a time, with "Show all". "How to play" shows the evidence case. It builds on version 1.2 (Stage 10): puzzles. Some places keep the clue on a torn note (put the pieces together by their edges) or in a box with a symbol lock (complete the sequences). The map shows where there is a puzzle; a wrong try costs no time, and "Skip puzzle" costs 30 minutes. Whoever found it solves it; online, the others suggest an answer, and on the table the TV shows the puzzle. "How to play" teaches how to put a note together. It builds on version 1.1 (Stage 9): when questioning, the team picks the question ("Did you see anyone?" or "Where were you today?"), and from Investigator on some clues only rule things out when linked to another one. And on version 1.0, with the new mystery dynamic (Stage 7): trait cards, clues that talk about those traits, leads, a notebook the team fills in (shared online and on the table), a limit of wrong accusations in Expert and Legend, and a new "How to play". All three modes work (one device, online and table, with the big screen showing the game and phones as controllers, joining by code or QR code), and the game can be installed and played offline in one-device mode. The game is published and Stage 8 (real games) is done. Next versions in `docs/ROADMAP.md` (in Portuguese).
 
 ## How to run
 
@@ -48,7 +50,7 @@ pnpm typecheck   # strict TypeScript in every package
 pnpm build       # website (Vite) and Worker (wrangler, without publishing)
 pnpm e2e         # end-to-end tests (Playwright + axe-core)
 pnpm simulate    # bot simulation: 10,000 mysteries per level and bot (not part of pnpm test)
-pnpm simulate:check  # reduced CI simulation: fails if a level misses its target
+pnpm simulate:check  # reduced CI simulation: fails if a level misses its target or a daily challenge fails
 pnpm --filter @magnifier-cases/web dev      # website in development mode
 pnpm dev:online # builds the website and starts the local Cloudflare server: open http://localhost:8787 (online and one device)
 pnpm --filter @magnifier-cases/web perf     # performance measurements (6× CPU and 3G; build first)
