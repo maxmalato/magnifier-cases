@@ -37,7 +37,7 @@ async function crossOut(page: Page) {
 test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Como jogar' }).click()
-  await expect(coach(page).getByText('Passo 1 de 19')).toBeVisible()
+  await expect(coach(page).getByText('Passo 1 de 20')).toBeVisible()
   await expect(coach(page).getByText('Toda pista é verdadeira.', { exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Vez de Detetive' })).toBeVisible()
   // durante o treino, o botão "Como jogar" some e não há "Encerrar partida"
@@ -63,6 +63,14 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
   await expect(page.getByText('Chapéu ou boné').first()).toBeVisible()
   await interrogate(page)
   await crossOut(page)
+  // v1.3: a primeira evidência; o treino mostra a aba da maleta
+  await expect(
+    coach(page).getByText('Essa pista virou uma evidência!', { exact: false }),
+  ).toBeVisible()
+  await noViolations(page, 'treino: maleta destacada')
+  await guided(page, '[role="tab"]').filter({ hasText: 'Maleta' }).click()
+  await expect(page.getByRole('tabpanel')).toContainText('Marca de óculos')
+  await expect(page.getByRole('tab', { name: /Maleta/ })).toHaveAttribute('aria-selected', 'true')
   // volta a quem já respondeu: a pergunta feita fica com "Já perguntado"
   await expect(coach(page).getByText('de novo', { exact: false })).toBeVisible()
   await guided(page, '.btn').filter({ hasText: 'Voltar ao jogo' }).click()
@@ -109,7 +117,7 @@ test('o treino ensina uma partida inteira: pistas, fichas e caderno', async ({ p
     .click()
 
   await expect(page.locator('main').getByText('Mistério resolvido', { exact: true })).toBeVisible()
-  await expect(coach(page).getByText('Passo 19 de 19')).toBeVisible()
+  await expect(coach(page).getByText('Passo 20 de 20')).toBeVisible()
   await coach(page).getByRole('button', { name: 'Sair do treino' }).click()
   await expect(page.getByRole('button', { name: 'Jogar neste aparelho' })).toBeVisible()
 })

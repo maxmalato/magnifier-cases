@@ -172,6 +172,8 @@ const ptBR = {
   'tutorial.crossFirst':
     'Toquem em Abrir caderno. Cada um tem uma ficha. Risquem {list}: a ficha não combina com a pista.',
   'tutorial.cross': 'Abram o caderno e risquem {list}. A ficha não combina com a pista.',
+  'tutorial.case':
+    'Essa pista virou uma evidência! A Maleta guarda as pistas que apontam o culpado ou o esconderijo. Toquem em Maleta para ver.',
   'tutorial.move':
     'Voltem ao jogo. Para investigar um lugar, a equipe precisa estar lá. Toquem em Ir a outro lugar e escolham {place}.',
   'tutorial.investigate': 'Chegaram! Agora toquem em Investigar {place}.',
@@ -529,6 +531,8 @@ const en: Record<MessageKey, string> = {
   'tutorial.crossFirst':
     'Tap Open notebook. Everyone has a card. Cross out {list}: the card does not match the clue.',
   'tutorial.cross': 'Open the notebook and cross out {list}. The card does not match the clue.',
+  'tutorial.case':
+    'This clue is now evidence! The Evidence case keeps clues about the culprit or the hiding place. Tap Evidence case to see it.',
   'tutorial.move':
     'Go back to the game. To search a place, the team must be there. Tap Go somewhere else and choose {place}.',
   'tutorial.investigate': 'You made it! Now tap Search {place}.',

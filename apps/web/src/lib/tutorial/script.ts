@@ -9,6 +9,7 @@ import {
   difficultyOf,
   newGame,
   type Action,
+  evidenceDomain,
   type ClueCard,
   type DifficultyParams,
   type GameState,
@@ -28,6 +29,7 @@ export type StepKey =
   | 'readClue'
   | 'crossFirst'
   | 'cross'
+  | 'case'
   | 'move'
   | 'investigate'
   | 'enigma'
@@ -37,12 +39,13 @@ export type StepKey =
 /**
  * Um passo. `info`: o painel explica e a pessoa toca em Continuar. `act`: só a ação esperada é
  * aceita. `ok`: a pessoa lê a pista e toca em OK. `cross`: a pessoa risca no caderno os itens
- * que a pista descarta (cruzando com as fichas). `end`: a partida acabou.
+ * que a pista descarta (cruzando com as fichas). `tab`: a pessoa abre a aba da maleta (v1.3).
+ * `end`: a partida acabou.
  * `guide`: o que fica destacado na tela (valores de `guided` nos componentes).
  */
 export interface Step {
   readonly key: StepKey
-  readonly kind: 'info' | 'act' | 'ok' | 'cross' | 'end'
+  readonly kind: 'info' | 'act' | 'ok' | 'cross' | 'tab' | 'end'
   readonly action?: Action
   /** Itens a riscar (passo `cross`). */
   readonly marks?: readonly string[]
@@ -108,6 +111,13 @@ export function buildScript(state: GameState): Step[] {
   // o que cada pista descarta, na ordem em que o roteiro abre as cartas
   const opened: ClueCard[] = []
   let crossings = 0
+  /** v1.3: depois de riscar a primeira evidência, a aba da maleta. */
+  let caseShown = false
+  const caseStep = (card: ClueCard): Step[] => {
+    if (caseShown || evidenceDomain(card) === null) return []
+    caseShown = true
+    return [{ key: 'case', kind: 'tab', guide: ['case-tab'] }]
+  }
   const crossStep = (card: ClueCard): Step => {
     const before = candidatesOf(state.cast, opened)
     opened.push(card)
@@ -150,6 +160,7 @@ export function buildScript(state: GameState): Step[] {
       },
       { key: i === 0 ? 'readFirstClue' : 'readClue', kind: 'ok', guide: ['ok'] },
       crossStep(card),
+      ...caseStep(card),
     )
   })
   let at = state.teamAt
@@ -180,7 +191,7 @@ export function buildScript(state: GameState): Step[] {
         action: { type: 'solve', answer: [...card.enigma.answer] },
         guide: [...card.enigma.answer.map((i) => `piece:${i}`), 'enigma-check'],
       })
-    steps.push({ key: 'readClue', kind: 'ok', guide: ['ok'] }, crossStep(card))
+    steps.push({ key: 'readClue', kind: 'ok', guide: ['ok'] }, crossStep(card), ...caseStep(card))
   }
   const { culpritId, hideoutId } = state.solution
   steps.push(

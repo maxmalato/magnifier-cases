@@ -32,11 +32,17 @@
   const evidence = $derived(evidenceOf(view.opened))
   const tabs = ['notebook', 'case'] as const
 
+  function select(id: 'notebook' | 'case') {
+    tab = id
+    // treino: abrir a maleta avança o passo
+    if (id === 'case') game.openCase?.()
+  }
+
   /** Setas trocam de aba (padrão de abas do ARIA). */
   function tabKey(event: KeyboardEvent) {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
     event.preventDefault()
-    tab = tab === 'notebook' ? 'case' : 'notebook'
+    select(tab === 'notebook' ? 'case' : 'notebook')
     document.getElementById(`tab-${tab}`)?.focus()
   }
 
@@ -104,10 +110,11 @@
         role="tab"
         id={`tab-${id}`}
         class="tab"
+        class:guided={id === 'case' && game.guide?.includes('case-tab')}
         aria-selected={tab === id}
         aria-controls={`panel-${id}`}
         tabindex={tab === id ? 0 : -1}
-        onclick={() => (tab = id)}
+        onclick={() => select(id)}
         onkeydown={tabKey}
       >
         <Icon name={id === 'case' ? 'case' : 'book'} size={20} />
