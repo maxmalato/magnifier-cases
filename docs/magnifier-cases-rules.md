@@ -255,6 +255,7 @@ As taxas abaixo são **metas** a validar. Ainda não houve simulação: ela depe
 - **Bot casual na CI:** até ser calibrado com partidas reais (Etapa 8), a faixa do casual aparece como aviso e não quebra o build (`casualEnforced` nos dados das metas). Bot ideal, diferença ideal − aleatório e mistérios resolvíveis quebram o build.
 - **Primeira calibração (25/11/2026):** com os valores iniciais, o bot ideal ficou em 97%, 56%, 48% e 30% (metas: 98%, 90%, 75% e 55%) e a Lenda teve diferença ideal − aleatório de 16 pontos. Mudando só ações e custo da acusação errada (seção 7), o ideal ficou em 99%, 92%, 80% e 62%, com diferença de 30 a 48 pontos em todos os níveis. O casual ficou acima da faixa no Investigador (82%), no Perito (75%) e na Lenda (52%). Detalhes em `docs/simulation/`.
 - **Também medir:** taxa de rejeição do gerador (quantas tentativas por mistério válido), distribuição da folga, tempo para gerar um mistério e horário médio de resolução.
+- **v1.3:** a simulação mede, entre as vitórias, com que frequência a equipe tinha evidência para provar o caso e quantas vezes ganhou o selo (o bot ideal prova sempre que pode; o casual, às vezes; o aleatório, nunca). Ela também confere os desafios do dia dos próximos 365 dias nos 4 níveis: toda data gera um mistério com solução única e a folga do nível (na CI, quebra o build se falhar).
 
 ## 10. Papéis e habilidades (depois da v1)
 
