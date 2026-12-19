@@ -55,8 +55,13 @@ describe('história da revelação', () => {
             const lines = storyLines(reveal, phase, locale, '16:30')
             expect(lines.length).toBeGreaterThanOrEqual(3)
             expect(lines.length).toBeLessThanOrEqual(5)
-            // o tamanho das frases fica no teste de leitura (as listas contam como uma palavra)
+            // o tamanho dos modelos fica no teste de leitura (as listas contam como uma palavra)
             for (const line of lines) expect(line).not.toMatch(/[{}]/)
+            // a frase das provas tem no máximo duas evidências, então cabe em 12 palavras,
+            // contando como o teste de leitura (o ":" separa as frases)
+            const found = reveal.story.evidence.length > 0 ? lines.at(-2) : undefined
+            for (const part of found?.split(/(?<=[.:])\s+/) ?? [])
+              expect(part.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(12)
           }
         },
       ),
@@ -101,8 +106,8 @@ describe('história da revelação', () => {
       story: {
         ...reveal.story,
         evidence: [
-          { cardId: 'a', trait: 'bow', source: { type: 'place', id: 'school' } },
-          { cardId: 'b', trait: 'water', source: { type: 'place', id: 'school' } },
+          { cardId: 'a', trait: 'bow', domain: 'suspect', source: { type: 'place', id: 'school' } },
+          { cardId: 'b', trait: 'water', domain: 'place', source: { type: 'place', id: 'school' } },
         ],
       },
     }

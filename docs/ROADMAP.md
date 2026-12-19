@@ -22,7 +22,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 9 – v1.1: pistas que se combinam e escolha da pergunta | Concluída em 18/12/2026 | `v1.1` |
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
-| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Em andamento (proposta aprovada em 18/12/2026; passo 1 aprovado; passo 2 feito, em revisão) | `v1.3` |
+| 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Em andamento (proposta aprovada em 18/12/2026; passos 1 e 2 aprovados; passo 3 em andamento) | `v1.3` |
 
 ## Etapa 0 – Fundação
 
@@ -216,7 +216,7 @@ Proposta em `docs/v1.3-proposal.md`, aprovada pelo dono em 18/12/2026 (sete pont
 Andamento:
 
 - **Passo 1 (textos e desenhos):** aprovado pelo dono em 18/12/2026. Evidência de cada característica, motivos dos 10 suspeitos e frases da história em PT e EN (`packages/content`, com testes de marcadores e de leitura), textos da interface listados na proposta (seção 8) para o passo 4, e ícones novos (maleta, selo e calendário). A evidência usa o ícone da característica numa etiqueta.
-- **Passo 2 (motor e gerador):** feito, em revisão. Desafio do dia: `isDailyDate` e `dailySeed(date, level)` (o mesmo mistério com 2 ou 6 assentos; um ano de datas × 4 níveis sem semente repetida). Evidências (`evidenceDomain`, `evidenceOf`) e prova opcional na acusação (`accuse { proof? }`): `proofFits` na hora, sem olhar a solução (`invalid-proof` se não encaixa), e `proofHolds` só na revelação, para o selo (`Reveal.proved`). Fatos da história no `oracle` (rota do culpado e característica do esconderijo, escolhidas sem sortear, então as sementes antigas geram os mesmos mistérios) e na `Reveal.story` (rota sem o esconderijo, evidências que apontavam, pista que faltou). Frases montadas no conteúdo (`storyLines`). Testes de propriedade (a prova nunca muda fase, tempo nem acusação errada; a história só cita o culpado, o esconderijo e a rota) e de vazamento no motor e no servidor (história, prova e selo só depois do fim). Decisão registrada nas regras (seção 15).
+- **Passo 2 (motor e gerador):** aprovado pelo dono em 19/12/2026, com a história limitada a duas evidências (a primeira do culpado e a primeira do esconderijo). Desafio do dia: `isDailyDate` e `dailySeed(date, level)` (o mesmo mistério com 2 ou 6 assentos; um ano de datas × 4 níveis sem semente repetida). Evidências (`evidenceDomain`, `evidenceOf`) e prova opcional na acusação (`accuse { proof? }`): `proofFits` na hora, sem olhar a solução (`invalid-proof` se não encaixa), e `proofHolds` só na revelação, para o selo (`Reveal.proved`). Fatos da história no `oracle` (rota do culpado e característica do esconderijo, escolhidas sem sortear, então as sementes antigas geram os mesmos mistérios) e na `Reveal.story` (rota sem o esconderijo, até duas evidências que apontavam, pista que faltou). Frases montadas no conteúdo (`storyLines`). Testes de propriedade (a prova nunca muda fase, tempo nem acusação errada; a história só cita o culpado, o esconderijo e a rota) e de vazamento no motor e no servidor (história, prova e selo só depois do fim). Decisão registrada nas regras (seção 15).
 
 **Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
 

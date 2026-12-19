@@ -212,16 +212,28 @@ describe('história na revelação', () => {
           // a característica é mesmo do esconderijo
           const traits = testTheme.places.find((p) => p.id === hideoutId)?.traits ?? []
           if (story.hideoutTrait !== null) expect(traits).toContain(story.hideoutTrait)
-          // evidências: abertas, "tem" e apontando a solução, sem característica repetida
+          // evidências: abertas, "tem" e apontando a solução; no máximo uma de cada tipo, e
+          // a primeira aberta daquele tipo
           for (const e of story.evidence) {
             const card = state.cards.find((c) => c.id === e.cardId)
             expect(card?.opened).toBe(true)
             const domain = card && evidenceDomain(card)
             expect(domain).not.toBeNull()
+            expect(e.domain).toBe(domain)
             if (card)
               expect(includes(card, domain === 'suspect' ? culpritId : hideoutId)).toBe(true)
+            const first = state.cards
+              .filter(
+                (c) =>
+                  c.opened &&
+                  evidenceDomain(c) === e.domain &&
+                  includes(c, e.domain === 'suspect' ? culpritId : hideoutId),
+              )
+              .sort((a, b) => (a.openedAtAction ?? 0) - (b.openedAtAction ?? 0))[0]
+            expect(first?.id).toBe(e.cardId)
           }
-          expect(new Set(story.evidence.map((e) => e.trait)).size).toBe(story.evidence.length)
+          expect(story.evidence.length).toBeLessThanOrEqual(2)
+          expect(new Set(story.evidence.map((e) => e.domain)).size).toBe(story.evidence.length)
           // a pista que faltou é uma das que bastavam e ficou fechada
           if (story.missedSource) {
             const missed = state.cards.find(

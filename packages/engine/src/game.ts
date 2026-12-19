@@ -147,10 +147,11 @@ function storyOf(state: GameState): StoryFacts {
     .sort((a, b) => (a.openedAtAction ?? 0) - (b.openedAtAction ?? 0))
   for (const card of opened) {
     const domain = evidenceDomain(card)
-    if (!domain || !card.trait || evidence.some((e) => e.trait === card.trait?.id)) continue
+    // no máximo uma do culpado e uma do esconderijo (escolha do dono, 19/12/2026)
+    if (!domain || !card.trait || evidence.some((e) => e.domain === domain)) continue
     const ids = 'ids' in card.effect ? (card.effect.ids as readonly string[]) : []
     if (!ids.includes(domain === 'suspect' ? culpritId : hideoutId)) continue
-    evidence.push({ cardId: card.id, trait: card.trait.id, source: card.source })
+    evidence.push({ cardId: card.id, trait: card.trait.id, domain, source: card.source })
   }
   const missed = state.oracle.keyCardIds
     .map((id) => state.cards.find((c) => c.id === id))

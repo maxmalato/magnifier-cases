@@ -292,6 +292,8 @@ export interface Reveal {
 export interface StoryEvidence {
   readonly cardId: CardId
   readonly trait: string
+  /** Aponta o culpado (suspect) ou o esconderijo (place). */
+  readonly domain: 'suspect' | 'place'
   readonly source: CardSource
 }
 
@@ -300,7 +302,10 @@ export interface StoryFacts {
   /** Lugares por onde o culpado passou antes de esconder o bolo (sem o esconderijo). */
   readonly culpritRoute: readonly PlaceId[]
   readonly hideoutTrait: string | null
-  /** Evidências achadas que apontavam o culpado ou o esconderijo, na ordem em que abriram. */
+  /**
+   * Evidências achadas que apontavam a verdade, na ordem em que abriram: no máximo a primeira
+   * do culpado e a primeira do esconderijo (frase curta, como a prova do caso).
+   */
   readonly evidence: readonly StoryEvidence[]
   /** Origem da primeira pista que bastava e a equipe não abriu (null se abriu todas). */
   readonly missedSource: CardSource | null
