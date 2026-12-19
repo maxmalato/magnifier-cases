@@ -35,7 +35,7 @@ describe('tema camp-lantern', () => {
       ['birder-celeste', ['hat', 'glasses', 'binoculars']],
       ['rower-iara', ['boots', 'muddy', 'reach-high']],
       ['dog-farol', ['animal', 'bag', 'muddy']],
-      ['owl-lua', ['animal', 'glasses', 'reach-high']],
+      ['owl-pipoca', ['animal', 'glasses', 'reach-high']],
       ['photographer-kaua', ['glasses', 'bag', 'whistle']],
     ])
     expect(campLantern.places.map((p) => [p.id, p.traits])).toEqual([

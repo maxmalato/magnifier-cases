@@ -43,7 +43,7 @@ const suspects: readonly (readonly [string, 'm' | 'f', readonly SuspectTrait[]])
   ['birder-celeste', 'f', ['hat', 'glasses', 'binoculars']],
   ['rower-iara', 'f', ['boots', 'muddy', 'reach-high']],
   ['dog-farol', 'm', ['animal', 'bag', 'muddy']],
-  ['owl-lua', 'f', ['animal', 'glasses', 'reach-high']],
+  ['owl-pipoca', 'f', ['animal', 'glasses', 'reach-high']],
   ['photographer-kaua', 'm', ['glasses', 'bag', 'whistle']],
 ]
 
