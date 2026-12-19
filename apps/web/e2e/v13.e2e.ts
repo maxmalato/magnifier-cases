@@ -188,3 +188,82 @@ for (const colorScheme of ['light', 'dark'] as const) {
     )
   })
 }
+
+/** Aperta Tab até o foco chegar no alvo (no máximo `max` vezes). */
+async function tabTo(page: Page, target: ReturnType<Page['locator']>, max = 40) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  await expect(target).toBeFocused()
+}
+
+test('provar o caso e ver a história só com o teclado', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'teclado físico: desktop')
+  await startGame(page, 'apprentice', TWO_PEOPLE, { seed: PROOF_SEED })
+  await interrogate(page, 'mail-tiao', 'who')
+  await interrogate(page, 'skater-bia', 'where')
+  await tabTo(page, page.getByRole('button', { name: 'Acusar agora' }))
+  await page.keyboard.press('Enter')
+  for (const [set, name] of [
+    [0, 'Bia'],
+    [1, 'Feira'],
+  ] as const) {
+    await tabTo(page, page.locator('fieldset').nth(set).getByRole('button', { name, exact: true }))
+    await page.keyboard.press('Enter')
+  }
+  for (const [question, evidence] of [
+    ['Qual evidência mostra que foi a Bia?', /Marcas de rodinhas/],
+    ['Qual evidência mostra o bolo na Feira?', /Muito barulho/],
+  ] as const) {
+    const option = page
+      .getByRole('group', { name: question })
+      .getByRole('button', { name: evidence })
+    await tabTo(page, option)
+    // o foco fica visível (contorno desenhado)
+    expect(await option.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none')
+    await page.keyboard.press('Enter')
+    await expect(option).toHaveAttribute('aria-pressed', 'true')
+  }
+  await tabTo(page, page.getByRole('button', { name: 'Acusar a Bia na Feira' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Caso provado!')).toBeVisible()
+  await tabTo(page, page.getByRole('button', { name: 'Ver tudo' }))
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.story ol.lines li').last()).toContainText('A festa foi um sucesso!')
+})
+
+test.describe('tela estreita (320 px, zoom de 400%)', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('maleta, prova, história e desafio cabem sem rolagem lateral', async ({ page }) => {
+    const noSideScroll = async (where: string) =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        where,
+      ).toBeLessThanOrEqual(320)
+    await page.goto(`/?today=${DATE}&botDelay=0`)
+    await page.getByRole('button', { name: 'Desafio do dia' }).click()
+    await noSideScroll('lobby com desafio')
+    await startGame(page, 'apprentice', TWO_PEOPLE, { seed: PROOF_SEED })
+    await interrogate(page, 'mail-tiao', 'who')
+    await interrogate(page, 'skater-bia', 'where')
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await page.getByRole('tab', { name: /Maleta/ }).click()
+    await noSideScroll('maleta')
+    await page.getByRole('button', { name: 'Voltar ao jogo' }).click()
+    await page.getByRole('button', { name: 'Acusar agora' }).click()
+    await page.locator('fieldset').nth(0).getByRole('button', { name: 'Bia', exact: true }).click()
+    await page
+      .locator('fieldset')
+      .nth(1)
+      .getByRole('button', { name: 'Feira', exact: true })
+      .click()
+    await noSideScroll('provar o caso')
+    await page.getByRole('button', { name: /Marcas de rodinhas/ }).click()
+    await page.getByRole('button', { name: /Muito barulho/ }).click()
+    await page.getByRole('button', { name: 'Acusar a Bia na Feira' }).click()
+    await page.locator('.story').getByRole('button', { name: 'Ver tudo' }).click()
+    await noSideScroll('revelação com história')
+  })
+})
