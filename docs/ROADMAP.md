@@ -232,6 +232,8 @@ Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pont
 - Escolha do caso no lobby, na sala online e na mesa; desafio do dia por caso.
 - O tema deixa de estar fixo no código (interface, servidor, formatadores, simulação).
 
+**Passo 1 (conteúdo), em revisão:** fichas dos 10 suspeitos e 10 lugares, 16 características (9 novas), 20 modelos de pista, evidências, motivos, história e símbolos do cadeado, em PT e EN (`packages/content/src/camp-lantern/`). Testes de leitura e de consistência para os dois casos. Desenhos novos das características e dos símbolos. O conteúdo ainda não está ligado ao jogo; isso é o passo 2.
+
 **Pronto quando:** o acampamento cumprir as metas de vitória na simulação, os desafios do dia dos dois casos estiverem conferidos, os testes (unidade, propriedades, ponta a ponta e acessibilidade) passarem e o dono revisar.
 
 ## Depois da v1
