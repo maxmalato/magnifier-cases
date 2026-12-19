@@ -23,6 +23,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
 | 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Concluída em 19/12/2026 | `v1.3` |
+| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Proposta em revisão (`docs/v1.4-proposal.md`) | `v1.4` |
 
 ## Etapa 0 – Fundação
 
@@ -222,6 +223,16 @@ Andamento:
 - **Passo 5 (Como jogar e fechamento):** aprovado pelo dono em 19/12/2026. O treino ganhou um passo (20 no total): logo depois de riscar a primeira evidência (os óculos, da pergunta ao Vovô Nando), o painel diz "Essa pista virou uma evidência!" e destaca a aba "Maleta"; abrir a aba avança o passo. A acusação do treino continua sem a prova, para ensinar primeiro a acusação básica. E2E novos: prova e história só com o teclado, e maleta, prova, história e desafio em 320 px. E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 115 KB, meta de 150 KB; `docs/quality-checklist.md`). READMEs em PT e EN com a v1.3. Texto novo, para revisão: o painel do treino na maleta (`tutorial.case`), nos dois idiomas.
 
 **Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+## Etapa 12 – v1.4: caso novo "A lanterna do acampamento sumiu"
+
+Proposta em `docs/v1.4-proposal.md`, em revisão pelo dono. Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
+
+- Caso novo com outro elenco, lugares, características, pistas e história; mesmas regras, níveis e relógio.
+- Escolha do caso no lobby, na sala online e na mesa; desafio do dia por caso.
+- O tema deixa de estar fixo no código (interface, servidor, formatadores, simulação).
+
+**Pronto quando:** o acampamento cumprir as metas de vitória na simulação, os desafios do dia dos dois casos estiverem conferidos, os testes (unidade, propriedades, ponta a ponta e acessibilidade) passarem e o dono revisar.
 
 ## Depois da v1
 
