@@ -23,7 +23,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
 | 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Concluída em 19/12/2026 | `v1.3` |
-| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Proposta em revisão (`docs/v1.4-proposal.md`) | `v1.4` |
+| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Em andamento (proposta aprovada em 19/12/2026) | `v1.4` |
 
 ## Etapa 0 – Fundação
 
@@ -226,7 +226,7 @@ Andamento:
 
 ## Etapa 12 – v1.4: caso novo "A lanterna do acampamento sumiu"
 
-Proposta em `docs/v1.4-proposal.md`, em revisão pelo dono. Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
+Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pontos com as recomendações). Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
 
 - Caso novo com outro elenco, lugares, características, pistas e história; mesmas regras, níveis e relógio.
 - Escolha do caso no lobby, na sala online e na mesa; desafio do dia por caso.
