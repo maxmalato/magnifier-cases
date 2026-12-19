@@ -8,7 +8,8 @@
     "missPairRate": 0.25,
     "noteSolveRate": 0.8,
     "lockSolveRate": 0.7,
-    "enigmaGiveUpAfter": 2
+    "enigmaGiveUpAfter": 2,
+    "proveRate": 0.5
   },
   "random": {
     "accuseMaxPairs": 2

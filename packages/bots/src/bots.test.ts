@@ -21,6 +21,7 @@ import {
   enigmaAt,
   expectedAfter,
   guessingIsSafe,
+  proofFor,
   suggest,
 } from './index.ts'
 import { testTheme, withEnigmas } from '@magnifier-cases/engine/testing'
@@ -318,5 +319,82 @@ describe('bots e enigmas (v1.2)', () => {
       expect(botDecision(tight, pending.activeSeat, { skill, seed: 1 })?.reason).toBe(
         'enigma-solve',
       )
+  })
+})
+
+describe('prova do caso (v1.3)', () => {
+  /** Joga com o bot até a acusação; devolve a visão e a jogada de acusar (ou null). */
+  function untilAccuse(skill: (typeof botSkills)[number], seed: number, botSeed: number) {
+    let state = start('apprentice', seed)
+    for (let step = 0; step < 60 && state.phase === 'playing'; step++) {
+      const seat = state.activeSeat
+      const view = viewFor(state, seat)
+      const action = botMove(view, seat, { skill, seed: botSeed })
+      if (action.type === 'accuse') return { state, view, action }
+      const result = transition(state, action, { seat })
+      if (!result.ok) throw new Error(result.reason)
+      state = result.state
+    }
+    return null
+  }
+
+  it('a prova sai só das cartas abertas e o motor sempre aceita', () => {
+    fc.assert(
+      fc.property(
+        fc.constantFrom(...botSkills),
+        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+        (skill, seed, botSeed) => {
+          const found = untilAccuse(skill, seed, botSeed)
+          if (!found) return
+          const { state, view, action } = found
+          if (action.type !== 'accuse') return
+          if (action.proof) {
+            const ids = view.opened.map((c) => c.id)
+            expect(ids).toContain(action.proof.suspectCardId)
+            expect(ids).toContain(action.proof.placeCardId)
+          }
+          expect(transition(state, action, { seat: state.activeSeat }).ok).toBe(true)
+        },
+      ),
+      { numRuns: 80 },
+    )
+  })
+
+  it('o ideal prova sempre que a maleta tem as duas evidências; o aleatório nunca', () => {
+    let proved = 0
+    for (let seed = 1; seed <= 150; seed++) {
+      const ideal = untilAccuse('ideal', seed, 7)
+      if (ideal?.action.type === 'accuse') {
+        const { suspectId, placeId } = ideal.action
+        const proof = proofFor(ideal.view, suspectId, placeId)
+        expect(ideal.action.proof ?? null).toEqual(proof)
+        if (proof) proved++
+      }
+      const random = untilAccuse('random', seed, 7)
+      if (random?.action.type === 'accuse') expect(random.action.proof).toBeUndefined()
+    }
+    expect(proved).toBeGreaterThan(0)
+  })
+
+  it('provar nunca muda a jogada do casual, só acrescenta a prova', () => {
+    const noProof = BotParamsSchema.parse({
+      ...botParams,
+      casual: { ...botParams.casual, proveRate: 0 },
+    })
+    for (let seed = 1; seed <= 60; seed++) {
+      let state = start('investigator', seed)
+      for (let step = 0; step < 60 && state.phase === 'playing'; step++) {
+        const seat = state.activeSeat
+        const view = viewFor(state, seat)
+        const a = botMove(view, seat, { skill: 'casual', seed })
+        const b = botMove(view, seat, { skill: 'casual', seed, params: noProof })
+        const { proof: _proof, ...withoutProof } = a as Action & { proof?: unknown }
+        expect(withoutProof).toEqual(b)
+        const result = transition(state, a, { seat })
+        if (!result.ok) throw new Error(result.reason)
+        state = result.state
+      }
+    }
   })
 })

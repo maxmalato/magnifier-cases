@@ -10,6 +10,7 @@ import {
   idealMove,
   randomEnigma,
   randomMove,
+  withProof,
   type Decision,
 } from './policies.ts'
 
@@ -54,10 +55,16 @@ export function botDecision(view: PublicView, _seat: SeatId, options: BotOptions
   }
   const rng = createRng(turnSeed)
   switch (options.skill) {
-    case 'ideal':
-      return idealMove(view)
-    case 'casual':
-      return casualMove(view, rng, params.casual)
+    case 'ideal': {
+      const decision = idealMove(view)
+      return decision && withProof(view, decision)
+    }
+    case 'casual': {
+      const decision = casualMove(view, rng, params.casual)
+      // sequência própria para a prova (v1.3): as jogadas do casual não mudam
+      const prove = createRng(decisionSeed(turnSeed, 2000)).next() < params.casual.proveRate
+      return decision && prove ? withProof(view, decision) : decision
+    }
     case 'random':
       return randomMove(view, rng, params.random)
   }
@@ -87,4 +94,4 @@ export {
   openPairs,
   type Pair,
 } from './belief.ts'
-export type { Decision } from './policies.ts'
+export { proofFor, type Decision } from './policies.ts'
