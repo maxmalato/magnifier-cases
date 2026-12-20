@@ -36,6 +36,9 @@ describe('newGame', () => {
     expect(state.activeSeat).toBe('seat-1')
     expect(state.phase).toBe('playing')
     expect(state.cards.every((c) => !c.opened)).toBe(true)
+    // v1.4: o caso vem do tema e é público (a visão diz qual é)
+    expect(state.themeId).toBe(testTheme.id)
+    expect(viewFor(state).themeId).toBe(testTheme.id)
   })
 
   it('recusa assentos vazios ou repetidos', () => {

@@ -86,6 +86,17 @@ describe('desafio do dia', () => {
     expect(seeds.size).toBe(12 * 28 * levelIds.length)
   })
 
+  it('v1.4: sem caso, a semente é a mesma da v1.3; cada caso tem a sua', () => {
+    // números da v1.3 (antes de o caso entrar na conta): o desafio do bolo não muda
+    expect(dailySeed('2026-12-18', 'expert')).toBe(1885328904)
+    expect(dailySeed('2026-12-19', 'apprentice')).toBe(4150715473)
+    const plain = dailySeed('2026-12-19', 'apprentice')
+    const camp = dailySeed('2026-12-19', 'apprentice', 'camp-lantern')
+    expect(camp).toBe(dailySeed('2026-12-19', 'apprentice', 'camp-lantern'))
+    expect(camp).not.toBe(plain)
+    expect(dailySeed('2026-12-19', 'apprentice', 'other-case')).not.toBe(camp)
+  })
+
   it('o mistério do dia é o mesmo com qualquer equipe (2 ou 6 assentos)', () => {
     fc.assert(
       fc.property(
