@@ -201,3 +201,26 @@ test('desafio do dia na mesa: o celular que comanda liga, a mesa mostra', async 
   await anaContext.close()
   await tvContext.close()
 })
+
+test('caso na mesa (v1.4): o celular que comanda escolhe, a mesa mostra o título', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const tvContext = await browser.newContext(TV)
+  const tv = await tvContext.newPage()
+  await tv.goto('/')
+  await tv.getByRole('button', { name: 'Abrir a mesa (tela grande)' }).click()
+  const code = (await tv.locator('.code').innerText()).replace('·', '')
+  await expect(tv.getByText('O bolo da festa sumiu!')).toBeVisible()
+  const { page: ana, context: anaContext } = await phone(browser, code, 'Ana')
+  await expect(tv.locator('.players .chip', { hasText: 'Ana' })).toBeVisible()
+  await ana.getByRole('radio', { name: /^A lanterna do acampamento sumiu/ }).check()
+  await expect(tv.getByText('A lanterna do acampamento sumiu!')).toBeVisible()
+  await noViolations(tv, 'lobby da mesa com o caso do acampamento')
+  const { context: brunoContext } = await phone(browser, code, 'Bruno')
+  await expect(tv.locator('.players .chip', { hasText: 'Bruno' })).toBeVisible()
+  await ana.getByRole('button', { name: 'Começar a partida' }).click()
+  await expect(tv.getByText(/Clareira/).first()).toBeVisible()
+  await expect(tv.getByText(/festa|bolo|Praça/)).toHaveCount(0)
+  await Promise.all([tvContext.close(), anaContext.close(), brunoContext.close()])
+})

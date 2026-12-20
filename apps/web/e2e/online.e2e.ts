@@ -268,7 +268,7 @@ test('caso do acampamento (v1.4): a sala criada com o caso mostra os nomes e a h
   request,
 }) => {
   test.setTimeout(120_000)
-  // a escolha do caso no lobby chega no passo 4; aqui a sala nasce com o caso pela API
+  // aqui a sala nasce com o caso pela API (o teste seguinte escolhe pelo lobby)
   const created = await request.post('/api/rooms', {
     data: { config: { level: 'apprentice', theme: 'camp-lantern' } },
   })
@@ -290,4 +290,43 @@ test('caso do acampamento (v1.4): a sala criada com o caso mostra os nomes e a h
   await accuseUntilEnd([ana, bruno], async () => (await ana.getByText(end).count()) > 0)
   await expect(bruno.getByText(/lanterna/).first()).toBeVisible()
   await context.close()
+})
+
+test('escolher o caso no lobby online (v1.4): quem criou escolhe, quem entrou vê e não muda', async ({
+  page: ana,
+  browser,
+}) => {
+  test.setTimeout(90_000)
+  const code = await createRoom(ana, 'Ana')
+  const { page: bruno, context } = await joinRoom(browser, code, 'Bruno')
+  const camp = (page: Page) => page.getByRole('radio', { name: /^A lanterna do acampamento sumiu/ })
+  await expect(camp(bruno)).toBeDisabled()
+  await camp(ana).check()
+  await expect(camp(ana)).toBeChecked()
+  await expect(camp(bruno)).toBeChecked()
+  for (const [page, where] of [
+    [ana, 'lobby online com o caso (quem criou)'],
+    [bruno, 'lobby online com o caso (convidado)'],
+  ] as const) {
+    await settle(page)
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations, where).toEqual([])
+    await expectTargets(page, where)
+  }
+  await ana.getByRole('button', { name: 'Começar a partida' }).click()
+  for (const page of [ana, bruno]) {
+    await expect(page.getByText(/Clareira/).first()).toBeVisible()
+    await expect(page.getByText(/festa|bolo|Praça/)).toHaveCount(0)
+  }
+  await context.close()
+})
+
+test('criar sala já com o caso do acampamento (v1.4)', async ({ page: ana }) => {
+  await ana.goto('/')
+  await ana.getByRole('button', { name: 'Criar sala online' }).click()
+  await ana.getByRole('radio', { name: /^A lanterna do acampamento sumiu/ }).check()
+  await ana.getByLabel('Apelido').fill('Ana')
+  await ana.getByRole('button', { name: 'Criar sala', exact: true }).click()
+  await expect(ana.locator('.code')).toBeVisible()
+  await expect(ana.getByRole('radio', { name: /^A lanterna do acampamento sumiu/ })).toBeChecked()
 })
