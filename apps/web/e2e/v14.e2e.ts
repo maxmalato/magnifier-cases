@@ -1,6 +1,6 @@
 // v1.4 (docs/v1.4-proposal.md): escolha do caso no lobby deste aparelho, lembrada no aparelho;
 // título, relógio e nomes do acampamento nas telas; desafio do dia por caso. Acessibilidade
-// (axe-core nos temas claro e escuro, alvos de 44 px) no lobby e no briefing.
+// (axe-core nos temas claro e escuro, alvos de 44 px, teclado e 320 px) no lobby e nas telas.
 import AxeBuilder from '@axe-core/playwright'
 import { themeDailySeed, themeKit, themes } from '@magnifier-cases/content'
 import { difficultyOf, newGame } from '@magnifier-cases/engine'
@@ -108,4 +108,57 @@ test('desafio do dia por caso: cada caso tem o seu mistério e o seu "jogado"', 
   await expect(page.getByText('Vocês já jogaram este desafio.')).toHaveCount(0)
   const stored = await page.evaluate(() => localStorage.getItem('magnifier-cases:daily'))
   expect(stored).toBe(`{"${DATE}|apprentice|camp-lantern":{"solvedAt":null}}`)
+})
+
+test('escolher o caso só com o teclado (setas no grupo de rádios)', async ({ page }) => {
+  await page.goto('/?seed=7&botDelay=0')
+  await page.getByRole('button', { name: 'Jogar neste aparelho' }).click()
+  const cake = caseRadio(page, 'O bolo da festa sumiu!')
+  const lantern = caseRadio(page, 'A lanterna do acampamento sumiu!')
+  await cake.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(lantern).toBeChecked()
+  await expect(lantern).toBeFocused()
+  // o cartão escolhido mostra o contorno de foco
+  const outline = await page
+    .locator('label', { has: lantern })
+    .evaluate((el) => getComputedStyle(el).outlineStyle)
+  expect(outline).not.toBe('none')
+  await page.keyboard.press('ArrowUp')
+  await expect(cake).toBeChecked()
+})
+
+test.describe('tela estreita (320 px, zoom de 400%)', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+
+  test('escolha do caso e telas do acampamento cabem sem rolagem lateral', async ({ page }) => {
+    const noSideScroll = async (where: string) =>
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        where,
+      ).toBeLessThanOrEqual(320)
+    await page.goto('/?seed=7&botDelay=0')
+    await page.getByRole('button', { name: 'Jogar neste aparelho' }).click()
+    await caseRadio(page, 'A lanterna do acampamento sumiu!').check()
+    await noSideScroll('lobby com a escolha do caso')
+    await page.locator('.seat').nth(0).getByLabel('Apelido').fill('Ana')
+    await page.getByRole('button', { name: 'Montar o mistério' }).click()
+    await expect(
+      page.getByRole('heading', { name: 'A lanterna do acampamento sumiu!' }),
+    ).toBeVisible()
+    await noSideScroll('briefing do acampamento')
+    await page.getByRole('button', { name: 'Começar a investigação' }).click()
+    await expect(page.getByText(/até a caminhada das 18:00/).first()).toBeVisible()
+    await noSideScroll('vez no acampamento')
+    await page.getByRole('button', { name: 'Interrogar alguém' }).click()
+    await noSideScroll('escolher suspeito no acampamento')
+    await page.getByRole('button', { name: 'Voltar' }).first().click()
+    await page.getByRole('button', { name: 'Abrir caderno' }).click()
+    await noSideScroll('caderno do acampamento')
+    await page.getByRole('button', { name: 'Voltar ao jogo' }).click()
+    await page.getByRole('button', { name: 'Encerrar partida' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Encerrar', exact: true }).click()
+    await expect(page.getByText('A lanterna do acampamento sumiu!')).toBeVisible()
+    await noSideScroll('revelação do acampamento')
+  })
 })
