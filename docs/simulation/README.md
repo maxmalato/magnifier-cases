@@ -7,8 +7,9 @@ Relatórios da simulação em lote com bots (regras, seção 9; spec, seção 11
 ```bash
 pnpm simulate                                          # 10.000 mistérios por nível e por bot
 pnpm simulate --runs 2000 --levels expert,legend       # parcial
+pnpm simulate --theme camp-lantern                     # outro caso (v1.4; padrão: party-cake)
 pnpm --filter @magnifier-cases/sim simulate --out ../../docs/simulation/AAAA-MM-DD-nome --label "Título"
-pnpm simulate:check                                    # versão da CI (2.000), quebra fora da meta
+pnpm simulate:check                                    # versão da CI (2.000, nos dois casos), quebra fora da meta
 ```
 
 As sementes são fixas (`--seed`, padrão 1): a mesma versão do código e dos dados dá sempre o mesmo resultado. Os três bots jogam os mesmos mistérios. Só o tempo de geração varia com a máquina.
@@ -27,6 +28,28 @@ Onde ficam os números:
 | `2026-11-25-calibration` | Primeira calibração (só ações e custo da acusação errada). |
 | `2026-12-14-new-dynamics` | Nova dinâmica (Etapa 7): indícios por característica, pistas-guia, caderno por nível e limite de acusações no Perito e na Lenda. |
 | `2026-12-17-v1-1` | v1.1 (Etapa 9): duas perguntas por suspeito e pistas que se combinam, com a Lenda recalibrada. |
+| `2026-12-18-v1-2-enigmas` | v1.2 (Etapa 10): enigmas (bilhete rasgado e cadeado de símbolos). |
+| `2026-12-19-v1-3-proof-daily` | v1.3 (Etapa 11): prova do caso e desafio do dia, no caso do bolo. |
+| `2026-12-20-v1-4-camp` | v1.4 (Etapa 12): o caso do acampamento, com os mesmos níveis, e o desafio do dia dele. |
+
+## Resumo da v1.4 (20/12/2026)
+
+Critério da proposta: o acampamento usa as mesmas regras, níveis e relógio do bolo, então deve cumprir as mesmas metas e ficar perto do bolo. Nenhum valor mudou: a simulação só confere o caso novo.
+
+10.000 mistérios por nível e por bot, as mesmas sementes. Taxa de vitória (bolo na v1.3 → acampamento):
+
+| Nível | Ideal | Casual | Aleatório | Ideal − aleatório (acampamento) |
+| --- | --- | --- | --- | --- |
+| Aprendiz | 99,5% → 99,6% | 97,5% → 97,8% | 63,5% → 63,2% | 36,3 pontos |
+| Investigador | 92,0% → 92,5% | 87,4% → 86,1% | 38,7% → 38,3% | 54,2 pontos |
+| Perito | 88,1% → 88,3% | 81,2% → 81,6% | 43,3% → 42,0% | 46,3 pontos |
+| Lenda | 62,0% → 62,6% | 49,5% → 48,6% | 20,5% → 21,0% | 41,6 pontos |
+
+- **Metas:** o bot ideal e a diferença ideal − aleatório cumprem as metas em todos os níveis. A faixa do bot casual continua só aviso, como no bolo (fica acima da faixa nos dois casos).
+- **Gerador:** nenhuma falha; de 1,35 a 1,88 tentativas por mistério e até 0,16 ms em média, como no bolo.
+- **Prova do caso:** vitórias com selo do bot ideal de 10,4% (Aprendiz) a 49,9% (Lenda), perto do bolo.
+- **Desafio do dia:** 365 datas × 4 níveis em cada caso (de 20/12/2026 a 19/12/2027). Nos dois casos, todo desafio gera o mistério, com solução única, a folga do nível e sem repetir entre datas; a geração mais lenta levou 2,7 ms. O bolo mantém as sementes da v1.3.
+- **CI:** `pnpm simulate:check` passou a conferir os dois casos (2.000 mistérios por nível e bot e 365 desafios do dia em cada um, cerca de 14 s por caso).
 
 ## Resumo da v1.1 (17/12/2026)
 
