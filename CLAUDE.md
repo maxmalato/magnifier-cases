@@ -63,7 +63,7 @@ pnpm typecheck
 pnpm build
 pnpm e2e                                      # Playwright + axe-core (apps/web)
 pnpm simulate                                 # simulação com bots (fora do pnpm test)
-pnpm simulate:check                           # simulação reduzida da CI (quebra fora da meta)
+pnpm simulate:check                           # simulação reduzida da CI, nos dois casos (quebra fora da meta)
 pnpm --filter @magnifier-cases/web dev        # site em desenvolvimento
 pnpm --filter @magnifier-cases/server dev     # servidor local da Cloudflare (exige apps/web/dist: rode o build antes)
 pnpm dev:online                               # build do site + servidor local: http://localhost:8787

@@ -51,7 +51,7 @@ pnpm build       # website (Vite) and Worker (wrangler, without publishing)
 pnpm e2e         # end-to-end tests (Playwright + axe-core)
 pnpm simulate    # bot simulation: 10,000 mysteries per level and bot (not part of pnpm test)
 pnpm simulate --theme camp-lantern  # the same simulation for the camp case (v1.4)
-pnpm simulate:check  # reduced CI simulation: fails if a level misses its target or a daily challenge fails
+pnpm simulate:check  # reduced CI simulation, for both cases: fails if a level misses its target or a daily challenge fails
 pnpm --filter @magnifier-cases/web dev      # website in development mode
 pnpm dev:online # builds the website and starts the local Cloudflare server: open http://localhost:8787 (online and one device)
 pnpm --filter @magnifier-cases/web perf     # performance measurements (6× CPU and 3G; build first)
