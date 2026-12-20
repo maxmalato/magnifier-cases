@@ -23,7 +23,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
 | 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Concluída em 19/12/2026 | `v1.3` |
-| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Em andamento (proposta aprovada em 19/12/2026) | `v1.4` |
+| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Concluída em 20/12/2026 | `v1.4` |
 
 ## Etapa 0 – Fundação
 
@@ -226,7 +226,7 @@ Andamento:
 
 ## Etapa 12 – v1.4: caso novo "A lanterna do acampamento sumiu"
 
-Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pontos com as recomendações). Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
+Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pontos com as recomendações). Concluída em 20/12/2026, com a revisão do dono, o merge na `main` e a release `v1.4` (tag no commit do merge). Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
 
 - Caso novo com outro elenco, lugares, características, pistas e história; mesmas regras, níveis e relógio.
 - Escolha do caso no lobby, na sala online e na mesa; desafio do dia por caso.
@@ -240,7 +240,7 @@ Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pont
 
 **Passo 4 (interface), aprovado em 20/12/2026, com os textos novos:** escolha do caso em cartões ("Caso", com o título e uma frase de cada caso) no lobby de um aparelho, na criação da sala online e no lobby online (só quem comanda muda; os outros veem a escolha). Na mesa, o celular que comanda escolhe, e a tela grande mostra o título do caso. O aparelho lembra o último caso (`localStorage`, `magnifier-cases:case`, só o id). O briefing, o relógio, a mesa e a revelação usam o título e os textos do caso; a revelação mostra o título do caso. Desafio do dia por caso: cada caso tem o seu mistério e o seu "Vocês já jogaram este desafio." (a chave guardada ganha o caso; a do bolo segue igual à da v1.3, para não perder o que já foi jogado). Frase de cada caso (`theme.pitch`) nos dados, em PT e EN. Testes: `case-choice.ts`, `daily.ts` com o caso, e ponta a ponta (escolher o acampamento e jogar com os nomes dele, a escolha lembrada depois de recarregar, desafio do dia por caso, lobby online com quem comanda e quem entrou, sala criada já com o caso, mesa com o título; axe nos temas claro e escuro e alvos de 44 px).
 
-**Passo 5 (fechamento), em revisão:** E2E novos: escolher o caso só com o teclado (setas no grupo de rádios, contorno de foco) e telas do acampamento em 320 px (lobby com a escolha, briefing, vez, escolher suspeito, caderno e revelação). E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 125 KB, meta de 150 KB; abaixo dos 130 KB que pediriam carregar o caso só quando precisar; `docs/quality-checklist.md`). READMEs em PT e EN com a seção "Casos" e a v1.4. A versão mostrada na tela inicial passou para 1.4.0 (estava em 1.2.1 desde a v1.2.1).
+**Passo 5 (fechamento), aprovado em 20/12/2026:** E2E novos: escolher o caso só com o teclado (setas no grupo de rádios, contorno de foco) e telas do acampamento em 320 px (lobby com a escolha, briefing, vez, escolher suspeito, caderno e revelação). E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 125 KB, meta de 150 KB; abaixo dos 130 KB que pediriam carregar o caso só quando precisar; `docs/quality-checklist.md`). READMEs em PT e EN com a seção "Casos" e a v1.4. A versão mostrada na tela inicial passou para 1.4.0 (estava em 1.2.1 desde a v1.2.1).
 
 **Pronto quando:** o acampamento cumprir as metas de vitória na simulação, os desafios do dia dos dois casos estiverem conferidos, os testes (unidade, propriedades, ponta a ponta e acessibilidade) passarem e o dono revisar.
 
