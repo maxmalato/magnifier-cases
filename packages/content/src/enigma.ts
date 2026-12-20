@@ -3,13 +3,11 @@
 // e dá nome aos símbolos.
 import type { Locale } from './i18n.ts'
 import { themeText } from './format.ts'
-import type { EnigmaSymbol } from './party-cake/symbols.ts'
+import type { ThemeContent } from './themes.ts'
 
-export { enigmaSymbols, type EnigmaSymbol } from './party-cake/symbols.ts'
-
-/** Nome do símbolo no idioma pedido ("Estrela", "Star"). */
-export const symbolName = (symbol: EnigmaSymbol, locale: Locale): string =>
-  themeText(`symbol.${symbol}`, locale)
+/** Nome do símbolo no idioma pedido ("Estrela", "Star"); os símbolos vêm do caso. */
+export const symbolName = (theme: ThemeContent, symbol: string, locale: Locale): string =>
+  themeText(theme, `symbol.${symbol}`, locale)
 
 /**
  * Corta o texto da pista em `parts` pedaços para o bilhete rasgado, sempre entre palavras e com

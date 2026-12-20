@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { titleOf } from '@magnifier-cases/content'
   import type { GameController } from '../game/controller.ts'
   import Header from '../ui/Header.svelte'
   import { crossedIds, isManual } from '../notebook.ts'
   import { t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { titleOf } = useTheme()
 
   let {
     game,

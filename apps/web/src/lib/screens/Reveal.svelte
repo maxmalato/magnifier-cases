@@ -6,7 +6,6 @@
   // movimento", todas de uma vez). O leitor de tela lê o bloco inteiro de uma vez, sem anunciar
   // frase a frase. O selo "Caso provado" aparece se a equipe provou. No desafio do dia, o
   // aparelho lembra que jogaram (e o horário da vitória).
-  import { formatList, nameOf, renderClue, storyLines, themeText } from '@magnifier-cases/content'
   import { onDestroy, untrack } from 'svelte'
   import { dailyLabel, rememberDaily } from '../daily.ts'
   import type { GameController } from '../game/controller.ts'
@@ -15,6 +14,10 @@
   import Icon from '../ui/Icon.svelte'
   import { t, ui } from '../locale.svelte.ts'
   import { endTitleKey } from '../text.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { formatList, nameOf, renderClue, storyLines, themeText } = useTheme()
 
   /** Tempo entre uma frase e a próxima (ms). */
   const LINE_MS = 1400

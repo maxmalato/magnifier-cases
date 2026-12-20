@@ -9,6 +9,11 @@ const ptBR: Texts = {
   'theme.intro':
     'Alguém levou a grande lanterna e escondeu no acampamento. Descubram quem pegou e onde está antes de escurecer.',
   'theme.accuseQuestion': 'Quem pegou a lanterna? E onde está?',
+  // v1.4: relógio e prova (antes nos textos da interface). {start}, {deadline} e {n} são valores
+  'theme.clockTitle': 'Começa às {start}, caminhada às {deadline}',
+  'theme.clockLeft.one': 'Resta 1 ação até a caminhada das {deadline}',
+  'theme.clockLeft.other': 'Restam {n} ações até a caminhada das {deadline}',
+  'theme.provePlace': 'Qual evidência mostra a lanterna {place|in}?',
   // as duas perguntas do interrogatório (v1.1)
   'theme.question.who': 'Viu alguém?',
   'theme.question.whoHint': 'A resposta pode falar de quem levou a lanterna.',
@@ -101,6 +106,11 @@ const en: Texts = {
   'theme.intro':
     'Someone took the big lantern and hid it somewhere in the camp. Find out who took it and where it is before dark.',
   'theme.accuseQuestion': 'Who took the lantern? And where is it?',
+  // v1.4: relógio e prova (antes nos textos da interface). {start}, {deadline} e {n} são valores
+  'theme.clockTitle': 'Starts at {start}, star hike at {deadline}',
+  'theme.clockLeft.one': '1 action left until the {deadline} star hike',
+  'theme.clockLeft.other': '{n} actions left until the {deadline} star hike',
+  'theme.provePlace': 'Which evidence shows the lantern {place|in}?',
   // the two interrogation questions (v1.1)
   'theme.question.who': 'Did you see anyone?',
   'theme.question.whoHint': 'The answer may be about who took the lantern.',

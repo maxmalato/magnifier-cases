@@ -1,11 +1,14 @@
 <script lang="ts">
   // Acusação errada: diz só que a dupla está errada, sem dizer qual metade, e quanto custou.
-  import { formatItem } from '@magnifier-cases/content'
   import type { GameController, Overlay } from '../game/controller.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Header from '../ui/Header.svelte'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
   import { wrongAccusationsLeft } from '../notebook.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { formatItem } = useTheme()
 
   let {
     game,

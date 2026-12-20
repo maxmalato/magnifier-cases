@@ -1,13 +1,17 @@
 <script lang="ts">
   // v1.1: escolha da pergunta do interrogatório. Cada pergunta é uma pista diferente; a que já
   // foi feita fica com a tarja "Já perguntado".
-  import { nameOf, titleOf } from '@magnifier-cases/content'
   import { questions, type Question } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import Avatar from '../ui/Avatar.svelte'
   import Header from '../ui/Header.svelte'
   import { askParams, questionHint, questionText } from '../text.ts'
   import { t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { nameOf, titleOf } = kit
 
   let {
     game,
@@ -35,7 +39,7 @@
     <Avatar name={nameOf(suspectId, ui.locale)} />
     <span class="label">{titleOf(suspectId, ui.locale)}</span>
   </div>
-  <h1>{t('choose.questionTitle', askParams(suspectId, 'who', ui.locale))}</h1>
+  <h1>{t('choose.questionTitle', askParams(kit, suspectId, 'who', ui.locale))}</h1>
   <ul class="list">
     {#each questions as question (question)}
       <li>
@@ -47,8 +51,8 @@
           onclick={() => onpick(question)}
         >
           <span class="text">
-            <span class="title">{questionText(question, ui.locale)}</span>
-            <span class="sub">{questionHint(question, ui.locale)}</span>
+            <span class="title">{questionText(kit, question, ui.locale)}</span>
+            <span class="sub">{questionHint(kit, question, ui.locale)}</span>
           </span>
           {#if !open(question)}
             <span class="badge">{t('choose.questionAsked')}</span>

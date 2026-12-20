@@ -1,9 +1,12 @@
 <script lang="ts">
   // Barra de ações: um segmento por ação do nível (vem dos dados, nunca fixo em 8).
-  import { tn } from '../locale.svelte.ts'
+  import { ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
 
   let { total, left, deadline }: { total: number; left: number; deadline: string } = $props()
   const used = $derived(Math.max(0, total - left))
+  // v1.4: o evento do fim do relógio é do caso ("festa", "caminhada")
+  const { themeText } = useTheme()
 </script>
 
 <div class="segments">
@@ -12,7 +15,14 @@
       <span class="seg" class:used={i < used}></span>
     {/each}
   </div>
-  <span class="text">{tn('clock.left', left, { deadline })}</span>
+  <span class="text">
+    {themeText(
+      `theme.clockLeft.${left === 1 ? 'one' : 'other'}`,
+      ui.locale,
+      {},
+      { n: left, deadline },
+    )}
+  </span>
 </div>
 
 <style>

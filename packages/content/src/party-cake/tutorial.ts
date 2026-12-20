@@ -11,7 +11,14 @@
 // pedaços aparecem embaralhados (B, A, C na leitura) e as bordas se encaixam.
 import type { Enigma, LevelId } from '@magnifier-cases/engine'
 
-export const tutorial: { readonly level: LevelId; readonly seed: number; readonly note: Enigma } = {
+/** O treino é sempre no caso original, o bolo (v1.4, decisão de 19/12/2026). */
+export const tutorial: {
+  readonly themeId: 'party-cake'
+  readonly level: LevelId
+  readonly seed: number
+  readonly note: Enigma
+} = {
+  themeId: 'party-cake',
   level: 'apprentice',
   seed: 510,
   note: {

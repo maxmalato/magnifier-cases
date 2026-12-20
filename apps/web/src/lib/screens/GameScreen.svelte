@@ -2,7 +2,6 @@
   // Conduz a partida: vez de alguém, escolhas, confirmação, telas de resultado e revelação. Vale
   // para a partida deste aparelho e para a online; no online, fora da própria vez, as escolhas
   // viram sugestões (opinar).
-  import { formatItem } from '@magnifier-cases/content'
   import type { Action, Proof, Question } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ConfirmDialog from '../ui/ConfirmDialog.svelte'
@@ -19,6 +18,11 @@
   import WrongResult from './WrongResult.svelte'
   import { askParams } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatItem } = kit
 
   let {
     game,
@@ -70,7 +74,7 @@
     const loc = ui.locale
     switch (action.type) {
       case 'interrogate':
-        return t('confirm.interrogate', askParams(action.suspectId, action.question, loc))
+        return t('confirm.interrogate', askParams(kit, action.suspectId, action.question, loc))
       case 'investigate':
         return t('confirm.investigate', { place: formatItem(game.view.teamAt, loc) })
       case 'move':

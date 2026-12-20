@@ -1,5 +1,5 @@
 import { botSkills } from '@magnifier-cases/bots'
-import { partyCake } from '@magnifier-cases/content'
+import { themeIds, themes } from '@magnifier-cases/content'
 import { difficultyOf } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
 import { checkTargets } from './check.ts'
@@ -17,6 +17,8 @@ import { toMarkdown } from './report.ts'
 import { simulate, type LevelResult } from './runner.ts'
 import { wilson } from './stats.ts'
 import { targets } from './targets.ts'
+
+const partyCake = themes['party-cake'].pack
 
 describe('simulação', () => {
   it('usa 10.000 mistérios por nível e por bot no protocolo completo', () => {
@@ -73,7 +75,11 @@ describe('simulação', () => {
     )
     expect(issues.find((i) => i.message.includes('ideal'))?.severity).toBe('error')
     expect(
-      toMarkdown({ label: 'teste', runs: 20, baseSeed: 1, engine: 'x' }, fake, issues),
+      toMarkdown(
+        { label: 'teste', theme: 'party-cake', runs: 20, baseSeed: 1, engine: 'x' },
+        fake,
+        issues,
+      ),
     ).toContain('## Metas')
   })
 
@@ -96,7 +102,11 @@ describe('simulação', () => {
       runs: 20,
       baseSeed: 1,
     })
-    const md = toMarkdown({ label: 'teste', runs: 20, baseSeed: 1, engine: 'x' }, results, [])
+    const md = toMarkdown(
+      { label: 'teste', theme: 'party-cake', runs: 20, baseSeed: 1, engine: 'x' },
+      results,
+      [],
+    )
     expect(md).toContain('## Enigmas')
   })
 
@@ -134,9 +144,9 @@ describe('v1.3: prova do caso e desafio do dia', () => {
     expect(() => nextDate('2026-02-30')).toThrow(RangeError)
   })
 
-  it('confere os desafios do dia e aponta o que sai da meta', () => {
+  it.each(themeIds)('confere os desafios do dia e aponta o que sai da meta (%s)', (id) => {
     const results = checkDaily({
-      theme: partyCake,
+      theme: themes[id].pack,
       levels: ['apprentice', 'legend'],
       from: '2026-12-19',
       days: 20,

@@ -261,3 +261,33 @@ test('desafio do dia online: quem criou liga, todos veem o mesmo desafio', async
   await expect(bruno.getByText(/Desafio de \d/)).toHaveCount(0)
   await context.close()
 })
+
+test('caso do acampamento (v1.4): a sala criada com o caso mostra os nomes e a história dele', async ({
+  page: ana,
+  browser,
+  request,
+}) => {
+  test.setTimeout(120_000)
+  // a escolha do caso no lobby chega no passo 4; aqui a sala nasce com o caso pela API
+  const created = await request.post('/api/rooms', {
+    data: { config: { level: 'apprentice', theme: 'camp-lantern' } },
+  })
+  expect(created.status()).toBe(201)
+  const { code } = (await created.json()) as { code: string }
+  await ana.goto(`/?sala=${code}`)
+  await ana.getByLabel('Apelido').fill('Ana')
+  await ana.getByRole('button', { name: 'Entrar', exact: true }).click()
+  const { page: bruno, context } = await joinRoom(browser, code, 'Bruno')
+  await ana.getByRole('button', { name: 'Começar a partida' }).click()
+  await expect(ana.getByRole('heading', { name: 'Vez de Ana' })).toBeVisible()
+  // a equipe começa na Clareira e o relógio fala da caminhada, nos dois aparelhos
+  for (const page of [ana, bruno]) {
+    await expect(page.getByText(/Clareira/).first()).toBeVisible()
+    await expect(page.getByText(/até a caminhada das 18:00/).first()).toBeVisible()
+    await expect(page.getByText(/festa|bolo|Praça/)).toHaveCount(0)
+  }
+  const end = /Mistério resolvido|Tempo esgotado/
+  await accuseUntilEnd([ana, bruno], async () => (await ana.getByText(end).count()) > 0)
+  await expect(bruno.getByText(/lanterna/).first()).toBeVisible()
+  await context.close()
+})

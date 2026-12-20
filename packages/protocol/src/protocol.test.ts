@@ -36,6 +36,20 @@ describe('protocolo', () => {
     expect(parseRoomConfig({ level: 'legend', daily: '2026-02-30' })).toBeNull()
     expect(parseRoomConfig({ level: 'legend', daily: '19/12/2026' })).toBeNull()
     expect(parseRoomConfig({ level: 'legend', daily: 20261219 })).toBeNull()
+    // caso (v1.4): só o formato do id; o servidor confere se o caso existe
+    expect(parseRoomConfig({ level: 'expert', theme: 'camp-lantern' })).toEqual({
+      level: 'expert',
+      theme: 'camp-lantern',
+    })
+    expect(parseRoomConfig({ level: 'expert', daily: '2026-12-19', theme: 'party-cake' })).toEqual({
+      level: 'expert',
+      daily: '2026-12-19',
+      theme: 'party-cake',
+    })
+    expect(parseRoomConfig({ level: 'expert', theme: 'Camp Lantern' })).toBeNull()
+    expect(parseRoomConfig({ level: 'expert', theme: '' })).toBeNull()
+    expect(parseRoomConfig({ level: 'expert', theme: 'x'.repeat(40) })).toBeNull()
+    expect(parseRoomConfig({ level: 'expert', theme: 7 })).toBeNull()
   })
 
   it('aceita a data do desafio só de ontem, hoje ou amanhã (UTC)', () => {

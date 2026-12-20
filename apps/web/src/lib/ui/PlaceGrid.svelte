@@ -1,11 +1,14 @@
 <script lang="ts">
   // Mapa do bairro: grade com os lugares do nível e a Praça. Só visual (sem vizinhança): ir de
   // qualquer lugar a qualquer lugar custa o mesmo. 3 colunas até 9 células; 4 com 10 lugares.
-  import { nameOf } from '@magnifier-cases/content'
   import type { PublicView } from '@magnifier-cases/engine'
   import { t, ui } from '../locale.svelte.ts'
   import { isManual } from '../notebook.ts'
   import Icon from './Icon.svelte'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { nameOf } = useTheme()
 
   let {
     view,

@@ -1,4 +1,4 @@
-import { partyCake } from '@magnifier-cases/content'
+import { themes } from '@magnifier-cases/content'
 import { difficultyOf, legalActions, solvePuzzle } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
 import { LocalGame, type Seat } from './local-game.svelte.ts'
@@ -25,7 +25,7 @@ function manualClock() {
 function game(seats: Seat[] = people, seed = 42, clock = manualClock()) {
   const g = new LocalGame({
     params: difficultyOf('apprentice'),
-    theme: partyCake,
+    theme: themes['party-cake'].pack,
     seats,
     seed,
     botSeed: 7,

@@ -9,10 +9,11 @@
 //   --daily         confere também os desafios do dia (v1.3)
 //   --days N        datas conferidas por nível (padrão: 365)
 //   --from data     primeira data, AAAA-MM-DD (padrão: hoje, no calendário UTC)
+//   --theme id      caso simulado (padrão: party-cake; v1.4: camp-lantern)
 import { writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { botSkills, type BotSkill } from '@magnifier-cases/bots'
-import { partyCake } from '@magnifier-cases/content'
+import { defaultThemeId, isThemeId, themeIds, themes } from '@magnifier-cases/content'
 import { ENGINE_ID, levelIds, type LevelId } from '@magnifier-cases/engine'
 import { checkTargets } from './check.ts'
 import { checkDaily, dailyIssues, dailyMarkdown } from './daily.ts'
@@ -32,6 +33,7 @@ const { values } = parseArgs({
     daily: { type: 'boolean', default: false },
     days: { type: 'string' },
     from: { type: 'string' },
+    theme: { type: 'string' },
   },
 })
 
@@ -50,11 +52,14 @@ if (!Number.isInteger(runs) || runs < 1) throw new Error('--runs precisa ser um 
 if (!Number.isInteger(baseSeed) || baseSeed < 0)
   throw new Error('--seed precisa ser um inteiro ≥ 0')
 
+const themeId = values.theme ?? defaultThemeId
+if (!isThemeId(themeId)) throw new Error(`--theme precisa ser um destes: ${themeIds.join(', ')}`)
+const theme = themes[themeId].pack
 const levels = list<LevelId>(values.levels, levelIds)
 const skills = list<BotSkill>(values.skills, botSkills)
 const started = performance.now()
 const results = simulate({
-  theme: partyCake,
+  theme,
   levels,
   skills,
   runs,
@@ -65,7 +70,7 @@ const days = Number(values.days ?? 365)
 if (!Number.isInteger(days) || days < 1) throw new Error('--days precisa ser um inteiro positivo')
 const daily = values.daily
   ? checkDaily({
-      theme: partyCake,
+      theme,
       levels,
       from: values.from ?? new Date().toISOString().slice(0, 10),
       days,
@@ -73,7 +78,13 @@ const daily = values.daily
     })
   : []
 const issues = [...checkTargets(results), ...dailyIssues(daily)]
-const meta = { label: values.label ?? 'simulação', runs, baseSeed, engine: ENGINE_ID }
+const meta = {
+  label: values.label ?? 'simulação',
+  theme: themeId,
+  runs,
+  baseSeed,
+  engine: ENGINE_ID,
+}
 const markdown = toMarkdown(meta, results, issues, dailyMarkdown(daily))
 console.log(markdown)
 console.log(`Tempo total: ${((performance.now() - started) / 1000).toFixed(1)} s`)

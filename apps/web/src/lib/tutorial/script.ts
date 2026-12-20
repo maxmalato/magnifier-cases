@@ -3,7 +3,7 @@
 // (o oráculo): interrogar quem tem as pistas-chave, ir ao lugar da pista-chave, investigar e
 // acusar a resposta. No modo de um aparelho o segredo já vive no aparelho (jogo cooperativo); as
 // telas continuam desenhadas só com a PublicView.
-import { partyCake, tutorial } from '@magnifier-cases/content'
+import { themes, tutorial } from '@magnifier-cases/content'
 import {
   candidatesOf,
   difficultyOf,
@@ -79,7 +79,7 @@ export function tutorialParams(): DifficultyParams {
 export function tutorialState(): GameState {
   const state = newGame({
     params: tutorialParams(),
-    theme: partyCake,
+    theme: themes[tutorial.themeId].pack,
     seats: [TUTORIAL_SEAT],
     seed: tutorial.seed,
   })

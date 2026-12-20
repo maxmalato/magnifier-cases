@@ -2,13 +2,15 @@
 // com o gerador do motor (todas as cartas geradas viram texto sem sobra de marcador).
 import { difficulties, generateMystery, type ClueCard } from '@magnifier-cases/engine'
 import { describe, expect, it } from 'vitest'
-import { nameOf, renderClue } from './format.ts'
+import { themeKit } from './kit.ts'
 import { locales } from './i18n.ts'
 import { clueTexts } from './party-cake/texts.ts'
 import { partyCake } from './party-cake/theme.ts'
 import { themeTexts } from './party-cake/ui.ts'
 
 /** Textos da nova dinâmica (docs/new-dynamics.md): indícios de cada característica e pistas-guia. */
+const { nameOf, renderClue } = themeKit('party-cake')
+
 const traitClueKeys = [
   ...partyCake.traits.flatMap((t) =>
     ['has', 'lacks'].flatMap((p) => [

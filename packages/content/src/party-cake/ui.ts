@@ -9,6 +9,11 @@ const ptBR: Texts = {
   'theme.intro':
     'Alguém levou o bolo de cenoura e escondeu no bairro. Descubram quem pegou e onde está antes da festa.',
   'theme.accuseQuestion': 'Quem pegou o bolo? E onde está?',
+  // v1.4: relógio e prova (antes nos textos da interface). {start}, {deadline} e {n} são valores
+  'theme.clockTitle': 'Começa às {start}, festa às {deadline}',
+  'theme.clockLeft.one': 'Resta 1 ação até a festa das {deadline}',
+  'theme.clockLeft.other': 'Restam {n} ações até a festa das {deadline}',
+  'theme.provePlace': 'Qual evidência mostra o bolo {place|in}?',
   // v1.1: as duas perguntas do interrogatório
   'theme.question.who': 'Viu alguém?',
   'theme.question.whoHint': 'A resposta pode falar de quem levou o bolo.',
@@ -104,6 +109,11 @@ const en: Texts = {
   'theme.intro':
     'Someone took the carrot cake and hid it somewhere in the neighborhood. Find out who took it and where it is before the party.',
   'theme.accuseQuestion': 'Who took the cake? And where is it?',
+  // v1.4: relógio e prova (antes nos textos da interface). {start}, {deadline} e {n} são valores
+  'theme.clockTitle': 'Starts at {start}, party at {deadline}',
+  'theme.clockLeft.one': '1 action left until the {deadline} party',
+  'theme.clockLeft.other': '{n} actions left until the {deadline} party',
+  'theme.provePlace': 'Which evidence shows the cake {place|in}?',
   // v1.1: the two interrogation questions
   'theme.question.who': 'Did you see anyone?',
   'theme.question.whoHint': 'The answer may be about who took the cake.',

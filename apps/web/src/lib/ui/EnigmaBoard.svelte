@@ -7,6 +7,10 @@
   import { t, ui } from '../locale.svelte.ts'
   import { pieceLetter, symbolText } from '../text.ts'
   import Icon from './Icon.svelte'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
 
   let {
     puzzle,
@@ -144,13 +148,13 @@
             <ul class="sequence">
               {#each wheel.sequence as id, k (k)}
                 <li class="chip">
-                  <Icon name={symbolIcon(id)} size={20} />{symbolText(id, ui.locale)}
+                  <Icon name={symbolIcon(id)} size={20} />{symbolText(kit, id, ui.locale)}
                 </li>
               {/each}
               <li class="chip next" class:filled={chosen >= 0}>
                 {#if chosen >= 0 && wheel.options[chosen]}
                   {@const id = wheel.options[chosen]}
-                  <Icon name={symbolIcon(id)} size={20} />{symbolText(id, ui.locale)}
+                  <Icon name={symbolIcon(id)} size={20} />{symbolText(kit, id, ui.locale)}
                 {:else}
                   <span aria-hidden="true">?</span>
                 {/if}
@@ -165,7 +169,7 @@
                   onclick={() => onoption?.(w, o)}
                 >
                   <Icon name={symbolIcon(id)} size={24} />
-                  {symbolText(id, ui.locale)}
+                  {symbolText(kit, id, ui.locale)}
                 </button>
               {/each}
             </div>

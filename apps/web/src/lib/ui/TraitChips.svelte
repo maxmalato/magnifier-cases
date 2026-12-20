@@ -1,17 +1,22 @@
 <script lang="ts">
   // Ficha de um suspeito ou lugar: as características, cada uma com ícone e nome (nunca só o
-  // ícone nem só a cor). Vem do tema (packages/content), igual para todos os aparelhos.
-  import { partyCake, themeText } from '@magnifier-cases/content'
+  // ícone nem só a cor). Vem do caso da partida (packages/content), igual para todos os aparelhos.
   import { ui } from '../locale.svelte.ts'
   import Icon from './Icon.svelte'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: fichas e nomes do caso da partida
+  const kit = useTheme()
 
   let { id, compact = false }: { id: string; compact?: boolean } = $props()
 
-  const item = $derived([...partyCake.suspects, ...partyCake.places].find((i) => i.id === id))
+  const item = $derived(
+    [...kit.content.pack.suspects, ...kit.content.pack.places].find((i) => i.id === id),
+  )
   const traits = $derived(
     (item?.traits ?? []).flatMap((traitId) => {
-      const trait = partyCake.traits.find((t) => t.id === traitId)
-      return trait ? [{ id: trait.id, name: themeText(trait.nameKey, ui.locale) }] : []
+      const trait = kit.content.pack.traits.find((t) => t.id === traitId)
+      return trait ? [{ id: trait.id, name: kit.themeText(trait.nameKey, ui.locale) }] : []
     }),
   )
   type IconName = Parameters<typeof Icon>[1]['name']

@@ -2,7 +2,8 @@
 // Durable Object da sala. O próprio Worker serve o site (apps/web/dist); só /api/* chega aqui.
 // Nenhuma resposta leva dado da partida: o servidor só envia PublicView, pela sala.
 import { codeFromBytes, normalizeCode, RateLimiter } from '@magnifier-cases/kit'
-import { parseRoomConfig, PROTOCOL_ID, roomConfigAllowed } from '@magnifier-cases/protocol'
+import { PROTOCOL_ID, roomConfigAllowed } from '@magnifier-cases/protocol'
+import { magnifierCases } from './definition.ts'
 import { hashToken, newToken } from './tokens.ts'
 
 export { Room } from './room.ts'
@@ -45,7 +46,7 @@ export default {
 
     if (path === '/api/health') return json({ ok: true, protocol: PROTOCOL_ID })
 
-    // criar sala: POST /api/rooms { config: { level, daily? }, table?: true }
+    // criar sala: POST /api/rooms { config: { level, daily?, theme? }, table?: true }
     // Com table, quem cria é a mesa (tela grande): recebe o token dela, que só ela conhece.
     if (path === '/api/rooms') {
       if (request.method !== 'POST') return json({ error: 'methodNotAllowed' }, 405)
@@ -55,7 +56,8 @@ export default {
         config?: unknown
         table?: unknown
       } | null
-      const config = parseRoomConfig(body?.config)
+      // a definição do jogo confere também se o caso existe (v1.4)
+      const config = magnifierCases.parseConfig(body?.config)
       // desafio do dia (v1.3): a data do aparelho só vale de ontem a amanhã (UTC)
       if (!config || !roomConfigAllowed(config, now)) return json({ error: 'invalidConfig' }, 400)
       const tableToken = body?.table === true ? newToken() : null

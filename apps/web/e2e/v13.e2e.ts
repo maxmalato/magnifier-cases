@@ -2,7 +2,7 @@
 // história (com "Ver tudo" e o selo) e desafio do dia no modo de um aparelho. Acessibilidade
 // (axe-core nos temas claro e escuro, alvos de 44 px) nas telas novas.
 import AxeBuilder from '@axe-core/playwright'
-import { partyCake } from '@magnifier-cases/content'
+import { themes } from '@magnifier-cases/content'
 import { dailySeed, difficultyOf, newGame } from '@magnifier-cases/engine'
 import { expect, test, type Page } from '@playwright/test'
 import { expectTargets, settle, shortName, startGame, type Player } from './helpers.ts'
@@ -142,7 +142,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     const expected = newGame({
       params: difficultyOf('apprentice'),
-      theme: partyCake,
+      theme: themes['party-cake'].pack,
       seats: ['seat-1', 'seat-2'],
       seed: dailySeed(DATE, 'apprentice'),
     })
