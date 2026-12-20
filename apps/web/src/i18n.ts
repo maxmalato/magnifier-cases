@@ -22,6 +22,7 @@ const ptBR = {
   'home.playLocalHint': 'De 2 a 6 detetives em volta da mesma tela. Bots completam a equipe.',
 
   'lobby.title': 'Montar a equipe',
+  'lobby.case': 'Caso',
   'lobby.level': 'Nível',
   'lobby.levelInfo': '{suspects} suspeitos · {places} lugares · começa às {start}',
   'lobby.seats': 'Detetives',
@@ -376,6 +377,7 @@ const en: Record<MessageKey, string> = {
   'home.playLocalHint': '2 to 6 detectives around the same screen. Bots fill the team.',
 
   'lobby.title': 'Build the team',
+  'lobby.case': 'Case',
   'lobby.level': 'Level',
   'lobby.levelInfo': '{suspects} suspects · {places} places · starts at {start}',
   'lobby.seats': 'Detectives',

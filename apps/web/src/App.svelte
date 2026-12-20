@@ -1,7 +1,7 @@
 <script lang="ts">
   // Início → (um aparelho) montar a equipe → novo mistério → partida;
   //        → (online) criar ou entrar na sala → lobby online → partida.
-  import { defaultThemeId, themeDailySeed, themes, type ThemeId } from '@magnifier-cases/content'
+  import { themeDailySeed, themes, type ThemeId } from '@magnifier-cases/content'
   import { canShowTable, difficultyOf, isDailyDate, type LevelId } from '@magnifier-cases/engine'
   import { localDate } from './lib/daily.ts'
   import { LocalGame, type Seat } from './lib/game/local-game.svelte.ts'
@@ -22,6 +22,7 @@
   import { howToPlay } from './lib/tutorial/launcher.svelte.ts'
   import { TutorialGame } from './lib/tutorial/tutorial-game.svelte.ts'
   import { provideTheme } from './lib/theme.ts'
+  import { savedCase } from './lib/case-choice.ts'
   import { untrack } from 'svelte'
   import type { MessageKey } from './i18n.ts'
 
@@ -45,8 +46,8 @@
   ])
   /** Desafio do dia (v1.3): a data escolhida no lobby, ou null na partida comum. */
   let daily = $state<string | null>(null)
-  /** v1.4: o caso da partida neste aparelho (a escolha no lobby entra no passo 4). */
-  let themeId = $state<ThemeId>(defaultThemeId)
+  /** v1.4: o caso da partida neste aparelho; começa no último escolhido. */
+  let themeId = $state<ThemeId>(savedCase())
   let game = $state<LocalGame | null>(null)
   let online = $state<OnlineGame | null>(null)
   let saved = $state(savedRoom())
@@ -114,7 +115,7 @@
 
   async function openTable() {
     try {
-      const { code, token } = await createTableRoom({ level: 'apprentice' })
+      const { code, token } = await createTableRoom({ level: 'apprentice', theme: savedCase() })
       enterRoom(code, { token })
     } catch {
       // sem servidor: fica na tela inicial
@@ -200,6 +201,7 @@
   />
 {:else if screen === 'lobby'}
   <Lobby
+    bind:theme={themeId}
     bind:level
     bind:seats
     bind:daily

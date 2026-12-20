@@ -17,7 +17,8 @@
   import { useTheme } from '../theme.ts'
 
   // v1.4: nomes e textos do caso da partida
-  const { formatList, nameOf, renderClue, storyLines, themeText } = useTheme()
+  const kit = useTheme()
+  const { formatList, nameOf, renderClue, storyLines, themeText } = kit
 
   /** Tempo entre uma frase e a próxima (ms). */
   const LINE_MS = 1400
@@ -62,7 +63,7 @@
   // desafio do dia: o aparelho lembra que jogaram (uma vez, ao abrir a revelação)
   $effect(() => {
     untrack(() => {
-      if (game.daily) rememberDaily(game.daily, view.level, won ? view.clock : null)
+      if (game.daily) rememberDaily(game.daily, view.level, kit.id, won ? view.clock : null)
     })
   })
 </script>
@@ -72,6 +73,7 @@
   {#if reveal}
     <div class="top anim-pop" role="status" aria-live="polite">
       <Avatar name={nameOf(reveal.solution.culpritId, ui.locale)} size={96} />
+      <span class="case-title">{themeText('theme.title', ui.locale)}</span>
       {#if game.daily}
         <span class="daily">
           <Icon name="calendar" size={18} />
@@ -216,6 +218,11 @@
   .no-blame {
     margin: 0;
     text-align: center;
+    color: var(--text-muted);
+  }
+  .case-title {
+    font-size: 0.875rem;
+    font-weight: 700;
     color: var(--text-muted);
   }
   .daily {

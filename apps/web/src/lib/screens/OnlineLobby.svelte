@@ -1,6 +1,7 @@
 <script lang="ts">
   // Lobby online: código da sala para mostrar aos outros, detetives conectados, bots e nível.
-  // Só quem comanda a sala muda o nível, adiciona bots e começa a partida.
+  // Só quem comanda a sala muda o caso (v1.4) e o nível, adiciona bots e começa a partida.
+  import { themeIdOr } from '@magnifier-cases/content'
   import { difficulties, levelIds, startTime } from '@magnifier-cases/engine'
   import { formatCode } from '@magnifier-cases/kit'
   import Header from '../ui/Header.svelte'
@@ -10,6 +11,8 @@
   import { levelKey } from '../text.ts'
   import { dailyLabel, dailyRecord, localDate } from '../daily.ts'
   import Icon from '../ui/Icon.svelte'
+  import CaseChoice from '../ui/CaseChoice.svelte'
+  import { rememberCase } from '../case-choice.ts'
   import { t, ui } from '../locale.svelte.ts'
   import type { MessageKey } from '../../i18n.ts'
 
@@ -20,7 +23,9 @@
   const hostName = $derived(room?.seats.find((s) => s.seat === room.host)?.name ?? '')
   /** Desafio do dia (v1.3): a data da sala e o que este aparelho lembra dele. */
   const daily = $derived(room?.config.daily ?? null)
-  const played = $derived(daily && room ? dailyRecord(daily, room.config.level) : null)
+  /** v1.4: o caso da sala (sem caso, o original). */
+  const theme = $derived(themeIdOr(room?.config.theme))
+  const played = $derived(daily && room ? dailyRecord(daily, room.config.level, theme) : null)
   const errorText = $derived.by(() => {
     if (!game.error) return null
     const known = ['notEnoughSeats', 'someoneAway', 'roomFull', 'tooManyRequests']
@@ -80,6 +85,15 @@
         </button>
       {/if}
     </section>
+
+    <CaseChoice
+      value={theme}
+      disabled={!game.isHost}
+      onpick={(id) => {
+        game.setCase(id)
+        rememberCase(id)
+      }}
+    />
 
     <fieldset>
       <legend class="label">{t('lobby.level')}</legend>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  // Criar sala (apelido + nível) ou entrar com código (código + apelido).
+  // Criar sala (apelido, caso e nível) ou entrar com código (código + apelido).
   import { difficulties, levelIds, startTime, type LevelId } from '@magnifier-cases/engine'
   import { formatCode, MAX_NAME_LENGTH, normalizeCode } from '@magnifier-cases/kit'
   import Header from '../ui/Header.svelte'
@@ -9,6 +9,8 @@
   import { levelKey } from '../text.ts'
   import { localDate } from '../daily.ts'
   import Icon from '../ui/Icon.svelte'
+  import CaseChoice from '../ui/CaseChoice.svelte'
+  import { rememberCase, savedCase } from '../case-choice.ts'
   import { t } from '../locale.svelte.ts'
   import type { MessageKey } from '../../i18n.ts'
 
@@ -28,6 +30,8 @@
   // o código do convite só preenche o campo no começo; depois a pessoa pode editar
   let code = $state(untrack(() => (initialCode ? formatCode(initialCode) : '')))
   let level = $state<LevelId>('apprentice')
+  /** v1.4: o caso da sala; começa no último escolhido neste aparelho. */
+  let theme = $state(savedCase())
   /** Desafio do dia (v1.3): a sala usa a data deste aparelho. */
   let daily = $state(false)
   let busy = $state(false)
@@ -57,7 +61,10 @@
     busy = true
     try {
       if (mode === 'create') {
-        onready(await createRoom(daily ? { level, daily: localDate() } : { level }), nickname)
+        onready(
+          await createRoom({ level, theme, ...(daily ? { daily: localDate() } : {}) }),
+          nickname,
+        )
       } else {
         const normalized = normalizeCode(code)
         if (!normalized) throw new ApiError('invalidCode')
@@ -104,6 +111,13 @@
     </label>
     <p id="nick-help" class="help">{t('lobby.nicknameHelp')}</p>
     {#if mode === 'create'}
+      <CaseChoice
+        value={theme}
+        onpick={(id) => {
+          theme = id
+          rememberCase(id)
+        }}
+      />
       <fieldset>
         <legend class="label">{t('lobby.level')}</legend>
         <div class="levels">
