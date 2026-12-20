@@ -234,6 +234,8 @@ Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pont
 
 **Passo 1 (conteúdo), aprovado em 19/12/2026:** fichas dos 10 suspeitos e 10 lugares, 16 características (9 novas), 20 modelos de pista, evidências, motivos, história e símbolos do cadeado, em PT e EN (`packages/content/src/camp-lantern/`). Testes de leitura e de consistência para os dois casos. Desenhos novos das características e dos símbolos. A coruja passou a se chamar Pipoca, para não repetir o símbolo Lua do cadeado. O conteúdo ainda não está ligado ao jogo; isso é o passo 2.
 
+**Passo 2 (tema como dado), em revisão:** registro dos casos em `packages/content` (`themes`, `themeKit`); `themeId` no estado e na `PublicView`; formatadores, história e símbolos por caso; `dailySeed` com o caso (o bolo com a semente de antes); `RoomConfig.theme` no protocolo e no servidor (caso desconhecido é recusado); `--theme` na simulação; a interface recebe o caso pelo contexto do Svelte. Os textos da interface que falavam da festa e do bolo (título do relógio, "restam N ações até…" e a pergunta da prova) passaram para os dados de cada caso. Testes: registro, desafio do dia por caso, história e pistas nos dois casos, salas e vazamento nos dois casos, e uma partida online do acampamento de ponta a ponta. Nada muda no que se vê no caso do bolo.
+
 **Pronto quando:** o acampamento cumprir as metas de vitória na simulação, os desafios do dia dos dois casos estiverem conferidos, os testes (unidade, propriedades, ponta a ponta e acessibilidade) passarem e o dono revisar.
 
 ## Depois da v1

@@ -50,6 +50,7 @@ pnpm typecheck   # TypeScript estrito em todos os pacotes
 pnpm build       # site (Vite) e Worker (wrangler, sem publicar)
 pnpm e2e         # testes de ponta a ponta (Playwright + axe-core)
 pnpm simulate    # simulação com bots: 10.000 mistérios por nível e bot (fora do pnpm test)
+pnpm simulate --theme camp-lantern  # a mesma simulação no caso do acampamento (v1.4)
 pnpm simulate:check  # simulação reduzida da CI: quebra se um nível sair da meta ou um desafio do dia falhar
 pnpm --filter @magnifier-cases/web dev      # site em desenvolvimento
 pnpm dev:online # compila o site e sobe o servidor local da Cloudflare: abra http://localhost:8787 (online e um aparelho)
