@@ -6,6 +6,8 @@ type Texts = Readonly<Record<string, string>>
 
 const ptBR: Texts = {
   'theme.title': 'O bolo da festa sumiu!',
+  // v1.4: a frase do caso na escolha do lobby
+  'theme.pitch': 'Uma festa no bairro, com padaria, escola e feira.',
   'theme.intro':
     'Alguém levou o bolo de cenoura e escondeu no bairro. Descubram quem pegou e onde está antes da festa.',
   'theme.accuseQuestion': 'Quem pegou o bolo? E onde está?',
@@ -106,6 +108,7 @@ const ptBR: Texts = {
 
 const en: Texts = {
   'theme.title': 'The party cake is gone!',
+  'theme.pitch': 'A neighborhood party, with a bakery, a school and a fair.',
   'theme.intro':
     'Someone took the carrot cake and hid it somewhere in the neighborhood. Find out who took it and where it is before the party.',
   'theme.accuseQuestion': 'Who took the cake? And where is it?',
