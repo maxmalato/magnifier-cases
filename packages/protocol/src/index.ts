@@ -29,6 +29,12 @@ export interface RoomConfig {
    * de `dailySeed(data, nível)`; sem ela, a semente é sorteada pelo servidor (secreta).
    */
   readonly daily?: string | undefined
+  /**
+   * v1.4: o caso (tema) da partida, como `camp-lantern`. Ausente: o caso original (o bolo), para
+   * salas e aparelhos de antes da v1.4. O protocolo só confere o formato; o servidor confere se o
+   * caso existe (o protocolo não depende do conteúdo).
+   */
+  readonly theme?: string | undefined
 }
 
 export const defaultRoomConfig: RoomConfig = { level: 'apprentice' }
@@ -36,13 +42,17 @@ export const defaultRoomConfig: RoomConfig = { level: 'apprentice' }
 const RoomConfigSchema = z.strictObject({
   level: LevelIdSchema,
   daily: z.string().refine(isDailyDate).optional(),
+  theme: z
+    .string()
+    .regex(/^[a-z][a-z0-9-]{0,31}$/)
+    .optional(),
 })
 
 export function parseRoomConfig(value: unknown): RoomConfig | null {
   const result = RoomConfigSchema.safeParse(value)
   if (!result.success) return null
-  const { level, daily } = result.data
-  return daily ? { level, daily } : { level }
+  const { level, daily, theme } = result.data
+  return { level, ...(daily ? { daily } : {}), ...(theme ? { theme } : {}) }
 }
 
 const DAY_MS = 86_400_000

@@ -1,11 +1,10 @@
 // O jogo (magnifier-cases) visto pelo kit de salas (GameDefinition): liga o motor, o tema e os bots às
 // salas. O estado só sai por viewFor (PublicView); o bot joga só com a visão.
 import { botMove } from '@magnifier-cases/bots'
-import { partyCake } from '@magnifier-cases/content'
+import { isThemeId, themeDailySeed, themeIdOr, themes } from '@magnifier-cases/content'
 import {
   activeSeatOf,
   actorsOf,
-  dailySeed,
   difficultyOf,
   endGame,
   newGame,
@@ -40,20 +39,27 @@ export const magnifierCases: GameDefinition<GameState, Action, GameEvent, RoomCo
     minSeats: 2,
     maxSeats: 6,
     defaultConfig: defaultRoomConfig,
-    parseConfig: parseRoomConfig,
+    // v1.4: caso desconhecido é recusado; sem caso, o original (o bolo)
+    parseConfig: (value) => {
+      const config = parseRoomConfig(value)
+      return config && (config.theme === undefined || isThemeId(config.theme)) ? config : null
+    },
     parseAction,
     parseSuggestion,
     parseMark,
     maxSuggestionChangesPerTurn: roomParams.maxSuggestionChangesPerTurn,
-    // desafio do dia (v1.3): a semente sai da data e do nível (pública, exceção aprovada em
-    // 18/12/2026); sem ele, a semente sorteada pela sala (secreta)
-    newGame: (config, seats, seed) =>
-      newGame({
+    // desafio do dia (v1.3): a semente sai da data, do nível e do caso (pública, exceção
+    // aprovada em 18/12/2026); sem ele, a semente sorteada pela sala (secreta). v1.4: o caso da
+    // sala; sem caso, o original
+    newGame: (config, seats, seed) => {
+      const themeId = themeIdOr(config.theme)
+      return newGame({
         params: difficultyOf(config.level),
-        theme: partyCake,
+        theme: themes[themeId].pack,
         seats,
-        seed: config.daily ? dailySeed(config.daily, config.level) : seed,
-      }),
+        seed: config.daily ? themeDailySeed(config.daily, config.level, themeId) : seed,
+      })
+    },
     transition(state, action, seat) {
       const result = transition(state, action, { seat })
       return result.ok

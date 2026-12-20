@@ -121,6 +121,7 @@ export function makeState(
 ): GameState {
   const params = difficultyOf(level)
   return {
+    themeId: 'test-theme',
     level,
     params,
     seed: 12345,

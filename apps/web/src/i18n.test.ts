@@ -34,12 +34,7 @@ describe('i18n da interface', () => {
 
   it('traduz com parâmetros e plural', () => {
     expect(t('en', 'turn.of', { name: 'Ana' })).toBe("Ana's turn")
-    expect(tn('pt-BR', 'clock.left', 1, { deadline: '18:00' })).toBe(
-      'Resta 1 ação até a festa das 18:00',
-    )
-    expect(tn('pt-BR', 'clock.left', 4, { deadline: '18:00' })).toBe(
-      'Restam 4 ações até a festa das 18:00',
-    )
+    expect(tn('pt-BR', 'duration.hours', 2)).toBe(t('pt-BR', 'duration.hours.other', { n: 2 }))
   })
 
   it('durações legíveis', () => {

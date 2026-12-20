@@ -1,12 +1,13 @@
 // Formatadores de concordância (spec, seção 7). A concordância nunca fica nas frases: os
 // modelos pedem uma forma ({places|in}) e o formatador escolhe o artigo pelo gênero e pelo
 // idioma ("na Padaria", "no Coreto", "at the Bakery").
+//
+// v1.4: os nomes e os textos dependem do caso. Por isso as funções recebem o caso
+// (`ThemeContent`) primeiro; quem usa pede as funções já ligadas ao caso em `themeKit` (kit.ts).
 import { START_PLACE_ID, type Slots } from '@magnifier-cases/engine'
 import type { Locale } from './i18n.ts'
-import { names, type Noun } from './party-cake/names.ts'
-import { clueTexts } from './party-cake/texts.ts'
-import { themeTexts } from './party-cake/ui.ts'
-import { partyCake } from './party-cake/theme.ts'
+import type { Noun } from './party-cake/names.ts'
+import type { ThemeContent } from './themes.ts'
 
 /**
  * Forma do nome: def ("a Padaria"), of ("da Padaria"), in ("na Padaria"), to ("à Padaria"),
@@ -23,22 +24,22 @@ interface Item {
   readonly gender: 'm' | 'f'
 }
 
-function itemOf(id: string, locale: Locale): Item {
-  const cast = [...partyCake.suspects, ...partyCake.places].find((i) => i.id === id)
+function itemOf(theme: ThemeContent, id: string, locale: Locale): Item {
+  const cast = [...theme.pack.suspects, ...theme.pack.places].find((i) => i.id === id)
   const nameKey = cast?.nameKey ?? (id === START_PLACE_ID ? 'place.square' : null)
-  const noun = nameKey ? names[locale][nameKey] : undefined
+  const noun = nameKey ? theme.names[locale][nameKey] : undefined
   if (!noun) throw new RangeError(`item sem nome: ${id}`)
   return { noun, gender: cast?.gender ?? 'f' }
 }
 
 /** Nome curto (o das pistas): "Seu Zé", "Padaria". */
-export function nameOf(id: string, locale: Locale): string {
-  return itemOf(id, locale).noun.name
+export function nameOf(theme: ThemeContent, id: string, locale: Locale): string {
+  return itemOf(theme, id, locale).noun.name
 }
 
 /** Nome completo (o da interface): "Seu Zé, o padeiro". */
-export function titleOf(id: string, locale: Locale): string {
-  return itemOf(id, locale).noun.title
+export function titleOf(theme: ThemeContent, id: string, locale: Locale): string {
+  return itemOf(theme, id, locale).noun.title
 }
 
 const PT_ARTICLES: Record<Form, Record<'m' | 'f', string>> = {
@@ -52,8 +53,13 @@ const PT_BARE: Record<Form, string> = { def: '', of: 'de ', in: 'em ', to: 'a ',
 const EN_BARE: Record<Form, string> = { def: '', of: 'of ', in: 'at ', to: 'to ', by: 'by ' }
 
 /** Um item na forma pedida: formatItem('bakery', 'pt-BR', 'in') → "na Padaria". */
-export function formatItem(id: string, locale: Locale, form: Form = 'def'): string {
-  const { noun, gender } = itemOf(id, locale)
+export function formatItem(
+  theme: ThemeContent,
+  id: string,
+  locale: Locale,
+  form: Form = 'def',
+): string {
+  const { noun, gender } = itemOf(theme, id, locale)
   if (locale === 'pt-BR')
     return (noun.article ? PT_ARTICLES[form][gender] : PT_BARE[form]) + noun.name
   return EN_BARE[form] + (noun.article ? 'the ' : '') + noun.name
@@ -67,12 +73,13 @@ const JOIN: Record<Locale, Record<Joiner, string>> = {
 
 /** Lista na forma pedida: "na Padaria, na Escola e no Coreto" / "the Bakery or the School". */
 export function formatList(
+  theme: ThemeContent,
   ids: readonly string[],
   locale: Locale,
   form: Form = 'def',
   joiner: Joiner = 'and',
 ): string {
-  const parts = ids.map((id) => formatItem(id, locale, form))
+  const parts = ids.map((id) => formatItem(theme, id, locale, form))
   if (parts.length <= 1) return parts[0] ?? ''
   return `${parts.slice(0, -1).join(', ')} ${JOIN[locale][joiner]} ${parts.at(-1)}`
 }
@@ -84,6 +91,7 @@ const capitalize = (text: string, locale: Locale) =>
 
 /** Preenche os marcadores de um texto com listas de ids, na forma e ligação pedidas. */
 export function renderText(
+  theme: ThemeContent,
   template: string,
   slots: Readonly<Record<string, readonly string[]>>,
   locale: Locale,
@@ -98,7 +106,7 @@ export function renderText(
         throw new RangeError(`forma desconhecida: ${form}`)
       if (!(joiners as readonly string[]).includes(joiner))
         throw new RangeError(`ligação desconhecida: ${joiner}`)
-      return formatList(ids, locale, form as Form, joiner as Joiner)
+      return formatList(theme, ids, locale, form as Form, joiner as Joiner)
     },
   )
   return capitalize(rendered, locale)
@@ -106,23 +114,33 @@ export function renderText(
 
 /** Texto de uma carta aberta no idioma pedido. */
 export function renderClue(
+  theme: ThemeContent,
   card: { readonly textKey: string; readonly slots: Slots },
   locale: Locale,
 ): string {
-  const text = clueTexts[locale][card.textKey]
+  const text = theme.clueTexts[locale][card.textKey]
   if (!text) throw new RangeError(`modelo sem texto: ${card.textKey}`)
   const listed = card.slots.suspects ?? card.slots.places ?? []
   const template = listed.length === 1 && text.one ? text.one : text.other
-  return renderText(template, card.slots, locale, card.textKey)
+  return renderText(theme, template, card.slots, locale, card.textKey)
 }
 
-/** Texto do tema para a interface: themeText('theme.revealHideout', 'pt-BR', { hideout: ['school'] }). */
+/**
+ * Texto do caso para a interface: themeText(tema, 'theme.revealHideout', 'pt-BR', { hideout:
+ * ['school'] }). `values` preenche marcadores que não são do elenco ({deadline}, {n}), antes dos
+ * formatadores.
+ */
 export function themeText(
+  theme: ThemeContent,
   key: string,
   locale: Locale,
   slots: Readonly<Record<string, readonly string[]>> = {},
+  values: Readonly<Record<string, string | number>> = {},
 ): string {
-  const template = themeTexts[locale][key]
+  const template = theme.texts[locale][key]
   if (template === undefined) throw new RangeError(`texto do tema sem tradução: ${key}`)
-  return renderText(template, slots, locale, key)
+  const filled = template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    values[name] === undefined ? match : String(values[name]),
+  )
+  return renderText(theme, filled, slots, locale, key)
 }

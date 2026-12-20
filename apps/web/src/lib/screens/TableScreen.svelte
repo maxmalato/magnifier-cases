@@ -2,15 +2,7 @@
   // Mesa (tela grande: TV, notebook ou tablet). Só mostra a partida; cada um joga no próprio
   // celular. Mostra o mapa, a pista mais recente, as contagens, o caderno compacto (sempre
   // visível: na TV sem toque ninguém precisa abrir nada) e a vez de cada um.
-  import {
-    formatItem,
-    formatList,
-    nameOf,
-    renderClue,
-    splitNote,
-    storyLines,
-    themeText,
-  } from '@magnifier-cases/content'
+  import { splitNote } from '@magnifier-cases/content'
   import { dailyLabel } from '../daily.ts'
   import { formatCode } from '@magnifier-cases/kit'
   import type { OnlineGame } from '../online/online-game.svelte.ts'
@@ -28,6 +20,11 @@
   import { askedTitle, endTitleKey, suggestionText } from '../text.ts'
   import { duration, t, ui } from '../locale.svelte.ts'
   import { appName } from '@magnifier-cases/content'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatItem, formatList, nameOf, renderClue, storyLines, themeText } = kit
 
   let { game, onclose }: { game: OnlineGame; onclose: () => void } = $props()
 
@@ -257,7 +254,7 @@
                 </span>
                 {#if latest.source.type === 'suspect'}
                   <p class="asked">
-                    {askedTitle(latest.source.id, latest.source.question, ui.locale)}
+                    {askedTitle(kit, latest.source.id, latest.source.question, ui.locale)}
                   </p>
                 {/if}
                 <p class="clue">{renderClue(latest, ui.locale)}</p>
@@ -329,7 +326,7 @@
             <li>
               {t('suggest.by', {
                 name: s.seat.name,
-                what: suggestionText(s.target, ui.locale, enigma?.puzzle),
+                what: suggestionText(kit, s.target, ui.locale, enigma?.puzzle),
               })}
             </li>
           {/each}

@@ -43,6 +43,7 @@ export function newGame({ params, theme, seats, seed }: NewGameInput): GameState
   if (new Set(seats).size !== seats.length) throw new RangeError('assentos repetidos')
   const mystery = generateMystery(params, theme, seed)
   return {
+    themeId: theme.id,
     level: params.id,
     params,
     seed,
@@ -507,6 +508,7 @@ export function viewFor(state: GameState, _viewer?: SeatId): PublicView {
     .sort((a, b) => a.openedAtAction - b.openedAtAction)
   const lists: CandidateLists = candidatesOf(state.cast, opened)
   const view: PublicView = {
+    themeId: state.themeId,
     level: state.level,
     params: state.params,
     cast: state.cast,

@@ -3,7 +3,6 @@
   // com a marca "um dos N"). Nos outros níveis quem risca é a equipe: cada item tem o botão
   // Riscar/Desfazer; no Investigador o jogo avisa se riscarem algo que ainda pode ser. O estado
   // nunca depende só de cor: riscado + tarja.
-  import { formatItem, nameOf, renderClue } from '@magnifier-cases/content'
   import { evidenceOf } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import {
@@ -19,6 +18,11 @@
   import TraitChips from '../ui/TraitChips.svelte'
   import Icon from '../ui/Icon.svelte'
   import { t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatItem, nameOf, renderClue } = kit
 
   let { game, onback }: { game: GameController; onback: () => void } = $props()
   const view = $derived(game.view)
@@ -162,7 +166,7 @@
               <li>
                 {#if card.source.type === 'suspect'}
                   <span class="asked">
-                    {askedTitle(card.source.id, card.source.question, ui.locale)}
+                    {askedTitle(kit, card.source.id, card.source.question, ui.locale)}
                   </span>
                 {/if}
                 <span>{renderClue(card, ui.locale)}</span>

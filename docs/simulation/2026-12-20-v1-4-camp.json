@@ -1,0 +1,504 @@
+{
+  "meta": {
+    "label": "v1.4: caso do acampamento (10.000 mistérios por nível e bot; 365 datas)",
+    "theme": "camp-lantern",
+    "runs": 10000,
+    "baseSeed": 1,
+    "engine": "magnifier-cases/engine"
+  },
+  "targets": {
+    "levels": {
+      "apprentice": {
+        "idealMin": 0.98,
+        "casual": {
+          "min": 0.8,
+          "max": 0.9
+        }
+      },
+      "investigator": {
+        "idealMin": 0.9,
+        "casual": {
+          "min": 0.6,
+          "max": 0.75
+        }
+      },
+      "expert": {
+        "idealMin": 0.75,
+        "casual": {
+          "min": 0.4,
+          "max": 0.55
+        }
+      },
+      "legend": {
+        "idealMin": 0.55,
+        "casual": {
+          "min": 0.2,
+          "max": 0.35
+        }
+      }
+    },
+    "minIdealRandomGap": 0.25,
+    "casualEnforced": false
+  },
+  "results": [
+    {
+      "level": "apprentice",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.8781,
+      "slack": {
+        "3": 184,
+        "4": 905,
+        "5": 2014,
+        "6": 1783,
+        "7": 5114
+      },
+      "avgMinCost": 4.9262,
+      "avgGenerationMs": 0.10047600730000192,
+      "enigmaKeyRate": 0.271,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.9957,
+          "winRateCi95": {
+            "low": 0.9942133470999059,
+            "high": 0.9968059429296363
+          },
+          "avgActionsUsed": 5.7304,
+          "avgSolvedAt": "15:21",
+          "endCauses": {
+            "won": 9957,
+            "timeout-actions": 0,
+            "timeout-accusation": 43,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 2.7464,
+          "avgCardsOpened": 2.943,
+          "avgEnigmasSolved": 0.0372,
+          "avgEnigmasSkipped": 0,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.0372,
+          "provedRate": 0.10404740383649694,
+          "provableRate": 0.10404740383649694
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.9781,
+          "winRateCi95": {
+            "low": 0.9750424856355331,
+            "high": 0.9807903216332263
+          },
+          "avgActionsUsed": 5.9292,
+          "avgSolvedAt": "15:24",
+          "endCauses": {
+            "won": 9781,
+            "timeout-actions": 5,
+            "timeout-accusation": 214,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 2.1324,
+          "avgCardsOpened": 3.4057,
+          "avgEnigmasSolved": 0.0485,
+          "avgEnigmasSkipped": 0.0148,
+          "avgEnigmaWrongTries": 0.0296,
+          "enigmaGameRate": 0.0633,
+          "provedRate": 0.09181065330743278,
+          "provableRate": 0.18474593599836417
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.6324,
+          "winRateCi95": {
+            "low": 0.6229006617405014,
+            "high": 0.641797651755386
+          },
+          "avgActionsUsed": 9.1624,
+          "avgSolvedAt": "16:33",
+          "endCauses": {
+            "won": 6324,
+            "timeout-actions": 317,
+            "timeout-accusation": 3359,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.5527,
+          "avgCardsOpened": 6.0945,
+          "avgEnigmasSolved": 0,
+          "avgEnigmasSkipped": 0.4103,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.4103,
+          "provedRate": 0,
+          "provableRate": 0.6238140417457305
+        }
+      ],
+      "idealRandomGap": 0.36330000000000007
+    },
+    {
+      "level": "investigator",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.5786,
+      "slack": {
+        "2": 340,
+        "3": 1095,
+        "4": 2230,
+        "5": 1883,
+        "6": 4452
+      },
+      "avgMinCost": 5.0988,
+      "avgGenerationMs": 0.10289989160000733,
+      "enigmaKeyRate": 0.2251,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.9254,
+          "winRateCi95": {
+            "low": 0.920085240690761,
+            "high": 0.9303880414931552
+          },
+          "avgActionsUsed": 6.3902,
+          "avgSolvedAt": "16:03",
+          "endCauses": {
+            "won": 9254,
+            "timeout-actions": 0,
+            "timeout-accusation": 746,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 1.8715,
+          "avgCardsOpened": 4.4237,
+          "avgEnigmasSolved": 0.0757,
+          "avgEnigmasSkipped": 0,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.0757,
+          "provedRate": 0.25459260860168575,
+          "provableRate": 0.25459260860168575
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.8612,
+          "winRateCi95": {
+            "low": 0.854284717258476,
+            "high": 0.8678378721275852
+          },
+          "avgActionsUsed": 6.7417,
+          "avgSolvedAt": "16:06",
+          "endCauses": {
+            "won": 8612,
+            "timeout-actions": 24,
+            "timeout-accusation": 1364,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 1.5407,
+          "avgCardsOpened": 4.7531,
+          "avgEnigmasSolved": 0.06,
+          "avgEnigmasSkipped": 0.0222,
+          "avgEnigmaWrongTries": 0.0444,
+          "enigmaGameRate": 0.0822,
+          "provedRate": 0.13632141198327916,
+          "provableRate": 0.279842080817464
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.3831,
+          "winRateCi95": {
+            "low": 0.3736182248058376,
+            "high": 0.3926715573114641
+          },
+          "avgActionsUsed": 9.2295,
+          "avgSolvedAt": "17:00",
+          "endCauses": {
+            "won": 3831,
+            "timeout-actions": 361,
+            "timeout-accusation": 5808,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6707,
+          "avgCardsOpened": 6.0797,
+          "avgEnigmasSolved": 0,
+          "avgEnigmasSkipped": 0.3397,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.3397,
+          "provedRate": 0,
+          "provableRate": 0.47898720960584706
+        }
+      ],
+      "idealRandomGap": 0.5423
+    },
+    {
+      "level": "expert",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.4113,
+      "slack": {
+        "1": 1,
+        "2": 8,
+        "3": 29,
+        "4": 89,
+        "5": 301,
+        "6": 809,
+        "7": 1734,
+        "8": 2361,
+        "9": 4668
+      },
+      "avgMinCost": 5.0143,
+      "avgGenerationMs": 0.13408087199999935,
+      "enigmaKeyRate": 0.1053122708791575,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.8831,
+          "winRateCi95": {
+            "low": 0.8766548742790594,
+            "high": 0.8892508953604759
+          },
+          "avgActionsUsed": 8.7708,
+          "avgSolvedAt": "15:36",
+          "endCauses": {
+            "won": 8831,
+            "timeout-actions": 0,
+            "timeout-accusation": 1169,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6159,
+          "avgCardsOpened": 7.537,
+          "avgEnigmasSolved": 0.0759,
+          "avgEnigmasSkipped": 0,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.0735,
+          "provedRate": 0.42407428377307216,
+          "provableRate": 0.42407428377307216
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.8156,
+          "winRateCi95": {
+            "low": 0.8078782218395909,
+            "high": 0.8230793894844427
+          },
+          "avgActionsUsed": 9.24,
+          "avgSolvedAt": "15:44",
+          "endCauses": {
+            "won": 8156,
+            "timeout-actions": 10,
+            "timeout-accusation": 1582,
+            "accusations-exhausted": 252
+          },
+          "avgWrongAccusations": 0.8106,
+          "avgCardsOpened": 7.2409,
+          "avgEnigmasSolved": 0.0782,
+          "avgEnigmasSkipped": 0.0243,
+          "avgEnigmaWrongTries": 0.0486,
+          "enigmaGameRate": 0.1014,
+          "provedRate": 0.20610593428151056,
+          "provableRate": 0.4085335948994605
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.4202,
+          "winRateCi95": {
+            "low": 0.4105580720616215,
+            "high": 0.42990321632983003
+          },
+          "avgActionsUsed": 11.8966,
+          "avgSolvedAt": "16:41",
+          "endCauses": {
+            "won": 4202,
+            "timeout-actions": 378,
+            "timeout-accusation": 5420,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.6365,
+          "avgCardsOpened": 7.9149,
+          "avgEnigmasSolved": 0,
+          "avgEnigmasSkipped": 0.4876,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.4471,
+          "provedRate": 0,
+          "provableRate": 0.502855782960495
+        }
+      ],
+      "idealRandomGap": 0.4629
+    },
+    {
+      "level": "legend",
+      "mysteries": 10000,
+      "generationFailures": 0,
+      "avgAttempts": 1.3478,
+      "slack": {
+        "0": 9,
+        "1": 23,
+        "2": 87,
+        "3": 256,
+        "4": 723,
+        "5": 1747,
+        "6": 2205,
+        "7": 4950
+      },
+      "avgMinCost": 4.9528,
+      "avgGenerationMs": 0.16193170510001872,
+      "enigmaKeyRate": 0.06495,
+      "bots": [
+        {
+          "skill": "ideal",
+          "games": 10000,
+          "winRate": 0.626,
+          "winRateCi95": {
+            "low": 0.6164695851878017,
+            "high": 0.6354336436678012
+          },
+          "avgActionsUsed": 9.42,
+          "avgSolvedAt": "16:44",
+          "endCauses": {
+            "won": 6260,
+            "timeout-actions": 0,
+            "timeout-accusation": 3740,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.5055,
+          "avgCardsOpened": 8.5941,
+          "avgEnigmasSolved": 0.0556,
+          "avgEnigmasSkipped": 0,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.0552,
+          "provedRate": 0.4988817891373802,
+          "provableRate": 0.4988817891373802
+        },
+        {
+          "skill": "casual",
+          "games": 10000,
+          "winRate": 0.4864,
+          "winRateCi95": {
+            "low": 0.4766107282096511,
+            "high": 0.4961997169297441
+          },
+          "avgActionsUsed": 9.5265,
+          "avgSolvedAt": "16:38",
+          "endCauses": {
+            "won": 4864,
+            "timeout-actions": 25,
+            "timeout-accusation": 4329,
+            "accusations-exhausted": 782
+          },
+          "avgWrongAccusations": 0.7156,
+          "avgCardsOpened": 7.7991,
+          "avgEnigmasSolved": 0.0764,
+          "avgEnigmasSkipped": 0.0261,
+          "avgEnigmaWrongTries": 0.0522,
+          "enigmaGameRate": 0.1011,
+          "provedRate": 0.23478618421052633,
+          "provableRate": 0.4642269736842105
+        },
+        {
+          "skill": "random",
+          "games": 10000,
+          "winRate": 0.21,
+          "winRateCi95": {
+            "low": 0.20212887829648585,
+            "high": 0.21809384894061873
+          },
+          "avgActionsUsed": 10.6539,
+          "avgSolvedAt": "17:11",
+          "endCauses": {
+            "won": 2100,
+            "timeout-actions": 460,
+            "timeout-accusation": 7440,
+            "accusations-exhausted": 0
+          },
+          "avgWrongAccusations": 0.7587,
+          "avgCardsOpened": 6.961,
+          "avgEnigmasSolved": 0,
+          "avgEnigmasSkipped": 0.4522,
+          "avgEnigmaWrongTries": 0,
+          "enigmaGameRate": 0.4215,
+          "provedRate": 0,
+          "provableRate": 0.4838095238095238
+        }
+      ],
+      "idealRandomGap": 0.41600000000000004
+    }
+  ],
+  "issues": [
+    {
+      "level": "apprentice",
+      "severity": "warning",
+      "message": "bot casual 97.8% (meta: 80.0%–90.0%)"
+    },
+    {
+      "level": "investigator",
+      "severity": "warning",
+      "message": "bot casual 86.1% (meta: 60.0%–75.0%)"
+    },
+    {
+      "level": "expert",
+      "severity": "warning",
+      "message": "bot casual 81.6% (meta: 40.0%–55.0%)"
+    },
+    {
+      "level": "legend",
+      "severity": "warning",
+      "message": "bot casual 48.6% (meta: 20.0%–35.0%)"
+    }
+  ],
+  "daily": [
+    {
+      "level": "apprentice",
+      "from": "2026-12-20",
+      "to": "2027-12-19",
+      "days": 365,
+      "generationFailures": 0,
+      "notUnique": 0,
+      "belowSlack": 0,
+      "repeated": 0,
+      "avgGenerationMs": 0.10478730958907176,
+      "maxGenerationMs": 0.7147850000037579,
+      "idealWinRate": 1
+    },
+    {
+      "level": "investigator",
+      "from": "2026-12-20",
+      "to": "2027-12-19",
+      "days": 365,
+      "generationFailures": 0,
+      "notUnique": 0,
+      "belowSlack": 0,
+      "repeated": 0,
+      "avgGenerationMs": 0.12566065753418204,
+      "maxGenerationMs": 0.8515479999987292,
+      "idealWinRate": 0.9287671232876712
+    },
+    {
+      "level": "expert",
+      "from": "2026-12-20",
+      "to": "2027-12-19",
+      "days": 365,
+      "generationFailures": 0,
+      "notUnique": 0,
+      "belowSlack": 0,
+      "repeated": 0,
+      "avgGenerationMs": 0.16340676438352827,
+      "maxGenerationMs": 0.637548999999126,
+      "idealWinRate": 0.9068493150684932
+    },
+    {
+      "level": "legend",
+      "from": "2026-12-20",
+      "to": "2027-12-19",
+      "days": 365,
+      "generationFailures": 0,
+      "notUnique": 0,
+      "belowSlack": 0,
+      "repeated": 0,
+      "avgGenerationMs": 0.22049343013673087,
+      "maxGenerationMs": 2.689818999999261,
+      "idealWinRate": 0.6136986301369863
+    }
+  ]
+}

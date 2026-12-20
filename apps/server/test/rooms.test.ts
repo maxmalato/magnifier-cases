@@ -4,6 +4,7 @@
 // Ajudantes adaptados do village-flood.
 import { exports } from 'cloudflare:workers'
 import { env, runInDurableObject } from 'cloudflare:test'
+import { themeDailySeed, themes } from '@magnifier-cases/content'
 import { dailySeed, legalActions, type GameState } from '@magnifier-cases/engine'
 import type { Notice, RoomRecord } from '@magnifier-cases/kit'
 import type {
@@ -16,10 +17,10 @@ import type { Room } from '../src/room.ts'
 
 type Message = MagnifierServerMessage
 
-async function createRoom(level = 'apprentice'): Promise<string> {
+async function createRoom(level = 'apprentice', theme?: string): Promise<string> {
   const response = await exports.default.fetch('https://example.com/api/rooms', {
     method: 'POST',
-    body: JSON.stringify({ config: { level } }),
+    body: JSON.stringify({ config: theme ? { level, theme } : { level } }),
   })
   expect(response.status).toBe(201)
   return ((await response.json()) as { code: string }).code
@@ -103,8 +104,8 @@ async function join(code: string, name: string) {
 }
 
 /** Ana (anfitriã) e Bruno na sala, partida começada. */
-async function startedRoom(level = 'apprentice') {
-  const code = await createRoom(level)
+async function startedRoom(level = 'apprentice', theme?: string) {
+  const code = await createRoom(level, theme)
   const ana = await join(code, 'Ana')
   const bruno = await join(code, 'Bruno')
   ana.send({ type: 'start' })
@@ -276,39 +277,83 @@ describe('desafio do dia (v1.3)', () => {
   })
 })
 
-describe('vazamento', () => {
-  it('nenhuma mensagem contém a solução, a semente, o oráculo ou carta fechada antes do fim', async () => {
-    const { code, ana, bruno } = await startedRoom('investigator')
-    const secret = await secretOf(code)
-    const clients = [ana, bruno]
-    // joga ações que não encerram a partida, alternando a vez, enquanto houver tempo
-    for (let step = 0; step < 6; step++) {
-      const view = await ana.room((r) => r.game !== null)
-      const game = view.game
-      if (!game || game.phase !== 'playing' || game.actionsLeft <= 1) break
-      const action = legalActions(game).find((a) => a.type !== 'accuse')
-      const active = clients.find((c) => c.seat === game.activeSeat)
-      if (!active || !action) break
-      active.send({ type: 'action', action })
-      await ana.room((r) => r.game?.turn === game.turn + 1)
-    }
-    const all = [...ana.raw, ...bruno.raw]
-    expect(all.length).toBeGreaterThan(5)
-    for (const text of all) {
-      expect(text).not.toMatch(/"solution"|"seed"|"oracle"|"culpritId"|"hideoutId"|"keyCardIds"/)
-      expect(text).not.toContain(String(secret.seed))
-      expect(text).not.toMatch(/tokenHash/)
-      // enigmas (v1.2): a resposta nunca sai, nem com o enigma aberto na tela
-      expect(text).not.toMatch(/"answer"/)
-      // história e prova (v1.3): só na revelação, depois do fim
-      expect(text).not.toMatch(/"story"|"culpritRoute"|"hideoutTrait"|"proved"|"proof"/)
-    }
-    // as cartas fechadas aparecem só pela origem e, nos lugares com enigma, pelo tipo dele
-    // (decisão de 18/12/2026); nunca com texto, efeito ou o desenho do enigma
-    const last = await ana.room()
-    for (const closed of last.game?.unopened ?? []) {
-      expect(Object.keys(closed).filter((k) => k !== 'enigma')).toEqual(['source'])
-      if (closed.enigma) expect(['note', 'lock']).toContain(closed.enigma)
-    }
+describe('caso da sala (v1.4)', () => {
+  it('joga o caso escolhido; sem caso, o bolo; caso desconhecido é recusado', async () => {
+    const camp = await startedRoom('apprentice', 'camp-lantern')
+    expect((await camp.ana.room()).game?.themeId).toBe('camp-lantern')
+    const campIds = new Set(themes['camp-lantern'].pack.suspects.map((x) => x.id))
+    const cast = (await camp.ana.room()).game?.cast.suspects ?? []
+    expect(cast.length).toBeGreaterThan(0)
+    expect(cast.every((id) => campIds.has(id))).toBe(true)
+    const cake = await startedRoom('apprentice')
+    expect((await cake.ana.room()).game?.themeId).toBe('party-cake')
+
+    const unknown = await exports.default.fetch('https://example.com/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ config: { level: 'apprentice', theme: 'circus' } }),
+    })
+    expect(unknown.status).toBe(400)
+    // trocar o caso no lobby: só para um caso conhecido
+    const code = await createRoom('apprentice')
+    const ana = await join(code, 'Ana')
+    ana.send({ type: 'config', config: { level: 'apprentice', theme: 'circus' } })
+    expect((await ana.waitFor(isError)).code).toBe('invalidConfig')
+    ana.send({ type: 'config', config: { level: 'apprentice', theme: 'camp-lantern' } })
+    await ana.room((r) => r.config.theme === 'camp-lantern')
   })
+
+  it('o desafio do dia do acampamento usa a semente do caso', async () => {
+    const date = new Date().toISOString().slice(0, 10)
+    const response = await exports.default.fetch('https://example.com/api/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ config: { level: 'expert', daily: date, theme: 'camp-lantern' } }),
+    })
+    expect(response.status).toBe(201)
+    const { code } = (await response.json()) as { code: string }
+    const ana = await join(code, 'Ana')
+    await join(code, 'Bruno')
+    ana.send({ type: 'start' })
+    await ana.room((r) => r.status === 'playing')
+    expect((await secretOf(code)).seed).toBe(themeDailySeed(date, 'expert', 'camp-lantern'))
+  })
+})
+
+describe('vazamento', () => {
+  it.each(['party-cake', 'camp-lantern'])(
+    'nenhuma mensagem contém a solução, a semente, o oráculo ou carta fechada antes do fim (%s)',
+    async (theme) => {
+      const { code, ana, bruno } = await startedRoom('investigator', theme)
+      const secret = await secretOf(code)
+      const clients = [ana, bruno]
+      // joga ações que não encerram a partida, alternando a vez, enquanto houver tempo
+      for (let step = 0; step < 6; step++) {
+        const view = await ana.room((r) => r.game !== null)
+        const game = view.game
+        if (!game || game.phase !== 'playing' || game.actionsLeft <= 1) break
+        const action = legalActions(game).find((a) => a.type !== 'accuse')
+        const active = clients.find((c) => c.seat === game.activeSeat)
+        if (!active || !action) break
+        active.send({ type: 'action', action })
+        await ana.room((r) => r.game?.turn === game.turn + 1)
+      }
+      const all = [...ana.raw, ...bruno.raw]
+      expect(all.length).toBeGreaterThan(5)
+      for (const text of all) {
+        expect(text).not.toMatch(/"solution"|"seed"|"oracle"|"culpritId"|"hideoutId"|"keyCardIds"/)
+        expect(text).not.toContain(String(secret.seed))
+        expect(text).not.toMatch(/tokenHash/)
+        // enigmas (v1.2): a resposta nunca sai, nem com o enigma aberto na tela
+        expect(text).not.toMatch(/"answer"/)
+        // história e prova (v1.3): só na revelação, depois do fim
+        expect(text).not.toMatch(/"story"|"culpritRoute"|"hideoutTrait"|"proved"|"proof"/)
+      }
+      // as cartas fechadas aparecem só pela origem e, nos lugares com enigma, pelo tipo dele
+      // (decisão de 18/12/2026); nunca com texto, efeito ou o desenho do enigma
+      const last = await ana.room()
+      for (const closed of last.game?.unopened ?? []) {
+        expect(Object.keys(closed).filter((k) => k !== 'enigma')).toEqual(['source'])
+        if (closed.enigma) expect(['note', 'lock']).toContain(closed.enigma)
+      }
+    },
+  )
 })

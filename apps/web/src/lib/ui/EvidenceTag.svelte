@@ -1,10 +1,13 @@
 <script lang="ts">
   // Uma evidência da maleta (v1.3): etiqueta com o mesmo ícone da característica nas fichas, o
   // nome da evidência, de onde veio e, se pedido, o que a pista diz. Nunca só o ícone.
-  import { formatItem, renderClue, themeText } from '@magnifier-cases/content'
   import type { OpenedCard } from '@magnifier-cases/engine'
   import { t, ui } from '../locale.svelte.ts'
   import Icon from './Icon.svelte'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { formatItem, renderClue, themeText } = useTheme()
 
   let { card, details = true }: { card: OpenedCard; details?: boolean } = $props()
   type IconName = Parameters<typeof Icon>[1]['name']

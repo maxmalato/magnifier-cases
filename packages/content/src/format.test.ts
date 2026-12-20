@@ -1,18 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import {
-  formatItem,
-  formatList,
-  forms,
-  nameOf,
-  renderClue,
-  renderText,
-  themeText,
-  titleOf,
-} from './format.ts'
+import { forms } from './format.ts'
+import { themeKit } from './kit.ts'
 import { themeTexts } from './party-cake/ui.ts'
 import { locales } from './i18n.ts'
 import { partyCake } from './party-cake/theme.ts'
 
+// o caso original (bolo): os textos esperados abaixo são os dele
+const { formatItem, formatList, nameOf, renderClue, renderText, themeText, titleOf } =
+  themeKit('party-cake')
 const allIds = [...partyCake.suspects, ...partyCake.places].map((i) => i.id)
 
 describe('formatadores de concordância', () => {

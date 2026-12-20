@@ -1,6 +1,5 @@
 <script lang="ts">
   // Vez de alguém: mapa, menu de ações (com motivo quando bloqueada), caderno e acusação.
-  import { formatItem } from '@magnifier-cases/content'
   import type { Action } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
@@ -11,6 +10,11 @@
   import { crossedIds } from '../notebook.ts'
   import { askParams } from '../text.ts'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatItem } = kit
 
   let {
     game,
@@ -72,7 +76,7 @@
     const loc = ui.locale
     hintText =
       a.type === 'interrogate'
-        ? t('hint.interrogate', askParams(a.suspectId, a.question, loc))
+        ? t('hint.interrogate', askParams(kit, a.suspectId, a.question, loc))
         : a.type === 'investigate'
           ? t('hint.investigate', { place: formatItem(here, loc) })
           : a.type === 'move'

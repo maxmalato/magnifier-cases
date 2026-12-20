@@ -1,7 +1,7 @@
 // Controlador da partida de treino: uma partida do modo de um aparelho (LocalGame) com um
 // roteiro. Só a ação do passo atual é aceita; qualquer outra é recusada com um aviso no painel.
 import type { Decision } from '@magnifier-cases/bots'
-import { partyCake, tutorial } from '@magnifier-cases/content'
+import { themes, tutorial } from '@magnifier-cases/content'
 import type { Action } from '@magnifier-cases/engine'
 import type { GameController } from '../game/controller.ts'
 import { LocalGame } from '../game/local-game.svelte.ts'
@@ -27,7 +27,7 @@ export class TutorialGame implements GameController {
   constructor(playerName: string) {
     this.#game = new LocalGame({
       params: tutorialParams(),
-      theme: partyCake,
+      theme: themes[tutorial.themeId].pack,
       seats: [{ id: TUTORIAL_SEAT, name: playerName, kind: 'human' }],
       seed: tutorial.seed,
       state: this.#initial,

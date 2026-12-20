@@ -1,7 +1,8 @@
 // Conferência do desafio do dia (v1.3, docs/v1.3-proposal.md, seção 3): para cada data e cada
-// nível, o mistério da semente `dailySeed(data, nível)` precisa ser gerado, ter solução única e
-// a folga do nível. Também mede o tempo de geração, mistérios repetidos entre datas e a vitória
+// nível, o mistério da semente do dia (`dailySeed`; na v1.4, também pelo caso) precisa ser
+// gerado, ter solução única e a folga do nível. Também mede o tempo de geração, mistérios repetidos entre datas e a vitória
 // do bot ideal nesses casos (só informação: o desafio usa os mesmos níveis de sempre).
+import { isThemeId, themeDailySeed } from '@magnifier-cases/content'
 import {
   dailySeed,
   difficultyOf,
@@ -93,7 +94,11 @@ export function checkDailyLevel(level: LevelId, options: DailyOptions): DailyLev
   let wins = 0
   let played = 0
   for (const [i, date] of dates.entries()) {
-    const seed = dailySeed(date, level)
+    // v1.4: a semente do caso (o bolo mantém a da v1.3)
+    const themeId = options.theme.id
+    const seed = isThemeId(themeId)
+      ? themeDailySeed(date, level, themeId)
+      : dailySeed(date, level, themeId)
     const start = now()
     let mystery
     try {
@@ -166,7 +171,7 @@ export function dailyMarkdown(results: readonly DailyLevelResult[]): string {
   const lines = [
     '## Desafio do dia',
     '',
-    `${first.days} datas por nível, de ${first.from} a ${first.to}, com \`dailySeed(data, nível)\`.`,
+    `${first.days} datas por nível, de ${first.from} a ${first.to}, com a semente do dia de cada caso.`,
     '',
     '| Nível | Sem mistério | Sem solução única | Folga abaixo | Repetidos | Geração média (ms) | Geração máxima (ms) | Vitória do ideal |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',

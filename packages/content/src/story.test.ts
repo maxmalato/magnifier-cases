@@ -10,19 +10,22 @@ import {
 } from '@magnifier-cases/engine'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { formatItem, nameOf } from './format.ts'
+import { themeKit } from './kit.ts'
+import { themeIds, themes, type ThemeId } from './themes.ts'
 import { locales } from './i18n.ts'
 import { partyCake } from './party-cake/theme.ts'
 import { themeTexts } from './party-cake/ui.ts'
-import { storyLines, type EndPhase } from './story.ts'
+import type { EndPhase } from './story.ts'
+
+const { formatItem, storyLines } = themeKit('party-cake')
 
 const phases: readonly EndPhase[] = ['won', 'timeout', 'exhausted', 'ended']
 
 /** Revelação de uma partida encerrada, sem nenhuma carta aberta ou com todas abertas. */
-function revealFor(seed: number, opened: 'none' | 'all'): Reveal {
+function revealFor(seed: number, opened: 'none' | 'all', themeId: ThemeId = 'party-cake'): Reveal {
   let state: GameState = newGame({
     params: difficultyOf('investigator'),
-    theme: partyCake,
+    theme: themes[themeId].pack,
     seats: ['seat-1', 'seat-2', 'seat-3'],
     seed,
   })
@@ -43,16 +46,17 @@ function revealFor(seed: number, opened: 'none' | 'all'): Reveal {
 }
 
 describe('história da revelação', () => {
-  it('monta de 3 a 5 frases sem marcador sobrando', () => {
+  it('monta de 3 a 5 frases sem marcador sobrando, nos dois casos', () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 2 ** 31 }),
         fc.constantFrom(...phases),
         fc.constantFrom('none', 'all' as const),
-        (seed, phase, opened) => {
-          const reveal = revealFor(seed, opened)
+        fc.constantFrom(...themeIds),
+        (seed, phase, opened, themeId) => {
+          const reveal = revealFor(seed, opened, themeId)
           for (const locale of locales) {
-            const lines = storyLines(reveal, phase, locale, '16:30')
+            const lines = themeKit(themeId).storyLines(reveal, phase, locale, '16:30')
             expect(lines.length).toBeGreaterThanOrEqual(3)
             expect(lines.length).toBeLessThanOrEqual(5)
             // o tamanho dos modelos fica no teste de leitura (as listas contam como uma palavra)
@@ -69,32 +73,39 @@ describe('história da revelação', () => {
     )
   })
 
-  it('só cita o culpado, o esconderijo e os lugares da rota do culpado', () => {
+  it('só cita o culpado, o esconderijo e os lugares da rota do culpado, nos dois casos', () => {
     fc.assert(
-      fc.property(fc.integer({ min: 1, max: 2 ** 31 }), (seed) => {
-        const reveal = revealFor(seed, 'none')
-        const { culpritId: suspectId, hideoutId: placeId } = reveal.solution
-        const allowedPlaces = new Set([
-          placeId,
-          ...reveal.story.culpritRoute,
-          ...(reveal.story.missedSource?.type === 'place' ? [reveal.story.missedSource.id] : []),
-        ])
-        const allowedSuspects = new Set([
-          suspectId,
-          ...(reveal.story.missedSource?.type === 'suspect' ? [reveal.story.missedSource.id] : []),
-        ])
-        for (const locale of locales) {
-          const text = storyLines(reveal, 'timeout', locale, '18:00').join(' ')
-          expect(text).toContain(nameOf(suspectId, locale))
-          expect(text).toContain(formatItem(placeId, locale, 'in'))
-          for (const place of partyCake.places)
-            if (!allowedPlaces.has(place.id))
-              expect(text).not.toContain(formatItem(place.id, locale, 'in'))
-          for (const suspect of partyCake.suspects)
-            if (!allowedSuspects.has(suspect.id))
-              expect(text).not.toContain(nameOf(suspect.id, locale))
-        }
-      }),
+      fc.property(
+        fc.integer({ min: 1, max: 2 ** 31 }),
+        fc.constantFrom(...themeIds),
+        (seed, id) => {
+          const { formatItem, nameOf, storyLines, content } = themeKit(id)
+          const reveal = revealFor(seed, 'none', id)
+          const { culpritId: suspectId, hideoutId: placeId } = reveal.solution
+          const allowedPlaces = new Set([
+            placeId,
+            ...reveal.story.culpritRoute,
+            ...(reveal.story.missedSource?.type === 'place' ? [reveal.story.missedSource.id] : []),
+          ])
+          const allowedSuspects = new Set([
+            suspectId,
+            ...(reveal.story.missedSource?.type === 'suspect'
+              ? [reveal.story.missedSource.id]
+              : []),
+          ])
+          for (const locale of locales) {
+            const text = storyLines(reveal, 'timeout', locale, '18:00').join(' ')
+            expect(text).toContain(nameOf(suspectId, locale))
+            expect(text).toContain(formatItem(placeId, locale, 'in'))
+            for (const place of content.pack.places)
+              if (!allowedPlaces.has(place.id))
+                expect(text).not.toContain(formatItem(place.id, locale, 'in'))
+            for (const suspect of content.pack.suspects)
+              if (!allowedSuspects.has(suspect.id))
+                expect(text).not.toContain(nameOf(suspect.id, locale))
+          }
+        },
+      ),
       { numRuns: 60 },
     )
   })

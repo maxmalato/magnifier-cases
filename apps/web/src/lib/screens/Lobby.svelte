@@ -1,14 +1,19 @@
 <script lang="ts">
-  // Montar a equipe: nível, detetives (pessoa com apelido digitado ou bot) e ordem das vezes.
+  // Montar a equipe: caso (v1.4), nível, detetives (pessoa com apelido digitado ou bot) e ordem
+  // das vezes.
+  import type { ThemeId } from '@magnifier-cases/content'
   import { difficulties, levelIds, startTime, type LevelId } from '@magnifier-cases/engine'
   import { MAX_NAME_LENGTH } from '@magnifier-cases/kit'
   import Header from '../ui/Header.svelte'
   import { MAX_SEATS, setupError, type SeatDraft } from '../game/setup.ts'
   import { dailyLabel, dailyRecord } from '../daily.ts'
   import Icon from '../ui/Icon.svelte'
+  import CaseChoice from '../ui/CaseChoice.svelte'
+  import { rememberCase } from '../case-choice.ts'
   import { t, ui } from '../locale.svelte.ts'
 
   let {
+    theme = $bindable(),
     level = $bindable(),
     seats = $bindable(),
     daily = $bindable(),
@@ -16,6 +21,8 @@
     onstart,
     onback,
   }: {
+    /** v1.4: o caso da partida (o aparelho lembra a última escolha). */
+    theme: ThemeId
     level: LevelId
     seats: SeatDraft[]
     /** Desafio do dia (v1.3): a data, ou null na partida comum. */
@@ -27,7 +34,7 @@
   } = $props()
 
   /** O que o aparelho lembra do desafio deste nível (só "jogado" e o horário). */
-  const played = $derived(daily ? dailyRecord(daily, level) : null)
+  const played = $derived(daily ? dailyRecord(daily, level, theme) : null)
 
   let tried = $state(false)
   const error = $derived(setupError(seats))
@@ -55,6 +62,14 @@
   <h1>{t('lobby.title')}</h1>
 
   <form class="form" onsubmit={submit} novalidate>
+    <CaseChoice
+      value={theme}
+      onpick={(id) => {
+        theme = id
+        rememberCase(id)
+      }}
+    />
+
     <fieldset>
       <legend class="label">{t('lobby.level')}</legend>
       <div class="levels">

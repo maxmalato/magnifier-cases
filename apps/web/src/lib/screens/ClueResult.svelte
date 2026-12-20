@@ -1,7 +1,6 @@
 <script lang="ts">
   // Nova pista ou depoimento. "OK" só fecha esta tela neste aparelho: o estado já mudou e a
   // pista fica no caderno.
-  import { formatItem, nameOf, renderClue, themeText, titleOf } from '@magnifier-cases/content'
   import type { GameController, Overlay } from '../game/controller.ts'
   import ActionSegments from '../ui/ActionSegments.svelte'
   import Avatar from '../ui/Avatar.svelte'
@@ -9,6 +8,11 @@
   import { askedTitle, effectSummary } from '../text.ts'
   import { isManual } from '../notebook.ts'
   import { t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatItem, nameOf, renderClue, themeText, titleOf } = kit
 
   let {
     game,
@@ -73,7 +77,7 @@
           <span class="label">{t('result.testimony')}</span>
           <h1>{titleOf(card.source.id, ui.locale)}</h1>
           {#if card.source.type === 'suspect'}
-            <p class="asked">{askedTitle(card.source.id, card.source.question, ui.locale)}</p>
+            <p class="asked">{askedTitle(kit, card.source.id, card.source.question, ui.locale)}</p>
           {/if}
         </div>
       </div>
@@ -91,7 +95,7 @@
       {#if showSummary}
         <hr />
         <span class="label">{t('result.shows')}</span>
-        <p class="shows">{effectSummary(card.effect, ui.locale)}</p>
+        <p class="shows">{effectSummary(kit, card.effect, ui.locale)}</p>
       {:else if asksToCross}
         <hr />
         <p class="shows">{t('result.crossYourself')}</p>

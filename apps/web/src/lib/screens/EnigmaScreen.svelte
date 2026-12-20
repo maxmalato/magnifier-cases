@@ -2,7 +2,7 @@
   // Enigma pendente (v1.2): quem investigou monta o bilhete ou abre o cadeado. Errar é de graça;
   // pular gasta tempo e mostra a pista. Os outros veem o mesmo enigma: no online, tocam para
   // sugerir uma resposta; com bot na vez, só acompanham. A conferência é sempre do motor.
-  import { renderClue, splitNote, themeText } from '@magnifier-cases/content'
+  import { splitNote } from '@magnifier-cases/content'
   import type { PublicEnigma } from '@magnifier-cases/engine'
   import { untrack } from 'svelte'
   import type { GameController } from '../game/controller.ts'
@@ -11,6 +11,10 @@
   import Header from '../ui/Header.svelte'
   import SuggestionList from '../ui/SuggestionList.svelte'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { renderClue, themeText } = useTheme()
 
   let {
     game,

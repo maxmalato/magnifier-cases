@@ -5,6 +5,8 @@ import { targetOf, targets } from './targets.ts'
 
 export interface ReportMeta {
   readonly label: string
+  /** v1.4: o caso simulado (`party-cake`, `camp-lantern`). */
+  readonly theme: string
   readonly runs: number
   readonly baseSeed: number
   readonly engine: string
@@ -31,7 +33,7 @@ export function toMarkdown(
   const lines: string[] = []
   lines.push(`# Simulação: ${meta.label}`, '')
   lines.push(
-    `${meta.runs} mistérios por nível e por bot, sementes ${meta.baseSeed} a ${meta.baseSeed + meta.runs - 1} (${meta.engine}).`,
+    `Caso \`${meta.theme}\`: ${meta.runs} mistérios por nível e por bot, sementes ${meta.baseSeed} a ${meta.baseSeed + meta.runs - 1} (${meta.engine}).`,
     '',
   )
   lines.push('## Taxa de vitória', '')

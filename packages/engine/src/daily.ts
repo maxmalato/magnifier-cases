@@ -26,11 +26,15 @@ export function isDailyDate(date: string): boolean {
   )
 }
 
-/** Semente do desafio do dia: mesma data e mesmo nível, mesma semente (FNV-1a + mistura). */
-export function dailySeed(date: string, level: LevelId): number {
+/**
+ * Semente do desafio do dia: mesma data, mesmo nível e mesmo caso, mesma semente (FNV-1a +
+ * mistura). v1.4: o caso (`themeId`) entra na conta; sem ele, a conta é a da v1.3, para o desafio
+ * do caso original (o bolo) não mudar. Quem chama decide qual caso vai sem id (o conteúdo).
+ */
+export function dailySeed(date: string, level: LevelId, themeId?: string): number {
   if (!isDailyDate(date)) throw new RangeError('data do desafio inválida')
   let h = 0x811c9dc5
-  for (const ch of `daily|${date}|${level}`) {
+  for (const ch of `daily|${date}|${level}${themeId === undefined ? '' : `|${themeId}`}`) {
     h ^= ch.charCodeAt(0)
     h = Math.imul(h, 0x01000193)
   }

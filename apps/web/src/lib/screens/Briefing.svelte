@@ -1,12 +1,15 @@
 <script lang="ts">
   // Novo mistério: o caso, o relógio do nível (dos dados), o elenco sorteado e a ordem das vezes.
-  import { formatItem, themeText, titleOf } from '@magnifier-cases/content'
   import { startTime } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import Header from '../ui/Header.svelte'
   import Icon from '../ui/Icon.svelte'
   import { t, tn, ui } from '../locale.svelte.ts'
   import { dailyLabel } from '../daily.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { formatItem, themeText, titleOf } = useTheme()
 
   let { game, onstart }: { game: GameController; onstart: () => void } = $props()
   const view = $derived(game.view)
@@ -28,10 +31,12 @@
     <span class="icon"><Icon name="clock" size={26} /></span>
     <div>
       <p class="clock-title">
-        {t('briefing.clockTitle', {
-          start: startTime(view.params),
-          deadline: view.params.deadline,
-        })}
+        {themeText(
+          'theme.clockTitle',
+          ui.locale,
+          {},
+          { start: startTime(view.params), deadline: view.params.deadline },
+        )}
       </p>
       <p class="clock-text">
         {tn('briefing.clockText', view.params.actionsTotal, {

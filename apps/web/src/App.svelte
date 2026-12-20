@@ -1,14 +1,8 @@
 <script lang="ts">
   // Início → (um aparelho) montar a equipe → novo mistério → partida;
   //        → (online) criar ou entrar na sala → lobby online → partida.
-  import { partyCake } from '@magnifier-cases/content'
-  import {
-    canShowTable,
-    dailySeed,
-    difficultyOf,
-    isDailyDate,
-    type LevelId,
-  } from '@magnifier-cases/engine'
+  import { themeDailySeed, themes, type ThemeId } from '@magnifier-cases/content'
+  import { canShowTable, difficultyOf, isDailyDate, type LevelId } from '@magnifier-cases/engine'
   import { localDate } from './lib/daily.ts'
   import { LocalGame, type Seat } from './lib/game/local-game.svelte.ts'
   import { cleanName, type SeatDraft } from './lib/game/setup.ts'
@@ -27,6 +21,8 @@
   import Coach from './lib/tutorial/Coach.svelte'
   import { howToPlay } from './lib/tutorial/launcher.svelte.ts'
   import { TutorialGame } from './lib/tutorial/tutorial-game.svelte.ts'
+  import { provideTheme } from './lib/theme.ts'
+  import { savedCase } from './lib/case-choice.ts'
   import { untrack } from 'svelte'
   import type { MessageKey } from './i18n.ts'
 
@@ -50,6 +46,8 @@
   ])
   /** Desafio do dia (v1.3): a data escolhida no lobby, ou null na partida comum. */
   let daily = $state<string | null>(null)
+  /** v1.4: o caso da partida neste aparelho; começa no último escolhido. */
+  let themeId = $state<ThemeId>(savedCase())
   let game = $state<LocalGame | null>(null)
   let online = $state<OnlineGame | null>(null)
   let saved = $state(savedRoom())
@@ -89,10 +87,10 @@
     game?.destroy()
     game = new LocalGame({
       params: difficultyOf(level),
-      theme: partyCake,
+      theme: themes[themeId].pack,
       seats: buildSeats(),
-      // desafio do dia: a semente sai da data e do nível (a mesma para todos)
-      seed: daily ? dailySeed(daily, level) : (fromUrl('seed') ?? randomSeed()),
+      // desafio do dia: a semente sai da data, do nível e do caso (a mesma para todos)
+      seed: daily ? themeDailySeed(daily, level, themeId) : (fromUrl('seed') ?? randomSeed()),
       botSeed: randomSeed(),
       botDelayMs: fromUrl('botDelay') ?? BOT_DELAY_MS,
       daily: daily ?? undefined,
@@ -117,7 +115,7 @@
 
   async function openTable() {
     try {
-      const { code, token } = await createTableRoom({ level: 'apprentice' })
+      const { code, token } = await createTableRoom({ level: 'apprentice', theme: savedCase() })
       enterRoom(code, { token })
     } catch {
       // sem servidor: fica na tela inicial
@@ -163,6 +161,16 @@
       }
     })
   })
+  /**
+   * v1.4: o caso que as telas mostram (nomes, textos, fichas). Vem da visão da partida: o treino,
+   * a sala online (ou a configuração dela, antes de começar) ou a partida deste aparelho.
+   */
+  provideTheme(() => {
+    if (tutorial) return tutorial.view.themeId
+    if (screen === 'online') return online?.room?.game?.themeId ?? online?.room?.config.theme
+    return game?.view.themeId ?? themeId
+  })
+
   function closeTutorial() {
     howToPlay.open = false
   }
@@ -193,6 +201,7 @@
   />
 {:else if screen === 'lobby'}
   <Lobby
+    bind:theme={themeId}
     bind:level
     bind:seats
     bind:daily

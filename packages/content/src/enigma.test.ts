@@ -1,9 +1,13 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { enigmaSymbols, splitNote, symbolName } from './enigma.ts'
+import { splitNote } from './enigma.ts'
 import { locales } from './i18n.ts'
 import { clueTexts } from './party-cake/texts.ts'
+import { themeKit } from './kit.ts'
+import { enigmaSymbols } from './party-cake/symbols.ts'
 import { partyCake } from './party-cake/theme.ts'
+
+const { symbolName } = themeKit('party-cake')
 
 /** O maior número de pedaços previsto na proposta (Perito e Lenda). */
 const MAX_PARTS = 4

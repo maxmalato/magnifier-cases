@@ -1,6 +1,6 @@
 // Ajudantes dos testes de ponta a ponta. A solução é calculada com o próprio motor, com a mesma
 // semente (?seed=) e os mesmos assentos da partida: o teste sabe a resposta sem olhar a tela.
-import { partyCake } from '@magnifier-cases/content'
+import { themes } from '@magnifier-cases/content'
 import { difficultyOf, newGame, type LevelId } from '@magnifier-cases/engine'
 import { expect, type Page } from '@playwright/test'
 
@@ -15,7 +15,7 @@ export interface Player {
 export function mysteryOf(level: LevelId, players: readonly Player[], seed = SEED) {
   const state = newGame({
     params: difficultyOf(level),
-    theme: partyCake,
+    theme: themes['party-cake'].pack,
     seats: players.map((_, i) => `seat-${i + 1}`),
     seed,
   })

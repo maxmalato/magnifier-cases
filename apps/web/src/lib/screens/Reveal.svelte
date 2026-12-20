@@ -6,7 +6,6 @@
   // movimento", todas de uma vez). O leitor de tela lê o bloco inteiro de uma vez, sem anunciar
   // frase a frase. O selo "Caso provado" aparece se a equipe provou. No desafio do dia, o
   // aparelho lembra que jogaram (e o horário da vitória).
-  import { formatList, nameOf, renderClue, storyLines, themeText } from '@magnifier-cases/content'
   import { onDestroy, untrack } from 'svelte'
   import { dailyLabel, rememberDaily } from '../daily.ts'
   import type { GameController } from '../game/controller.ts'
@@ -15,6 +14,11 @@
   import Icon from '../ui/Icon.svelte'
   import { t, ui } from '../locale.svelte.ts'
   import { endTitleKey } from '../text.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
+  const { formatList, nameOf, renderClue, storyLines, themeText } = kit
 
   /** Tempo entre uma frase e a próxima (ms). */
   const LINE_MS = 1400
@@ -59,7 +63,7 @@
   // desafio do dia: o aparelho lembra que jogaram (uma vez, ao abrir a revelação)
   $effect(() => {
     untrack(() => {
-      if (game.daily) rememberDaily(game.daily, view.level, won ? view.clock : null)
+      if (game.daily) rememberDaily(game.daily, view.level, kit.id, won ? view.clock : null)
     })
   })
 </script>
@@ -69,6 +73,7 @@
   {#if reveal}
     <div class="top anim-pop" role="status" aria-live="polite">
       <Avatar name={nameOf(reveal.solution.culpritId, ui.locale)} size={96} />
+      <span class="case-title">{themeText('theme.title', ui.locale)}</span>
       {#if game.daily}
         <span class="daily">
           <Icon name="calendar" size={18} />
@@ -213,6 +218,11 @@
   .no-blame {
     margin: 0;
     text-align: center;
+    color: var(--text-muted);
+  }
+  .case-title {
+    font-size: 0.875rem;
+    font-weight: 700;
     color: var(--text-muted);
   }
   .daily {

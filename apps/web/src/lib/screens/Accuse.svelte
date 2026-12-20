@@ -7,7 +7,6 @@
   // v1.3: com evidência de suspeito e de lugar na maleta, a equipe pode provar o caso (se
   // quiser): uma evidência para cada metade. Provar só dá o selo; nunca muda vitória nem tempo.
   // Sem as duas evidências, a acusação segue como antes, sem aviso.
-  import { formatItem, nameOf, themeText } from '@magnifier-cases/content'
   import { evidenceDomain, evidenceOf, type Proof } from '@magnifier-cases/engine'
   import type { GameController } from '../game/controller.ts'
   import EvidenceTag from '../ui/EvidenceTag.svelte'
@@ -15,6 +14,10 @@
   import Icon from '../ui/Icon.svelte'
   import { crossedIds, isManual, wrongAccusationsLeft } from '../notebook.ts'
   import { duration, t, tn, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const { formatItem, nameOf, themeText } = useTheme()
 
   let {
     game,
@@ -180,7 +183,7 @@
         placeEvidence,
         proofPlace,
         (id) => (proofPlace = id),
-        t('accuse.provePlace', { place: formatItem(place, ui.locale, 'in') }),
+        themeText('theme.provePlace', ui.locale, { place: [place] }),
       )}
     </section>
   {/if}

@@ -192,6 +192,8 @@ export interface WrongAccusation {
 export type Phase = 'playing' | 'won' | 'timeout' | 'ended' | 'exhausted'
 
 export interface GameState {
+  /** v1.4: o caso (tema) da partida, como `party-cake`. Público: não revela a solução. */
+  readonly themeId: string
   readonly level: LevelId
   /** Cópia dos dados do nível no início da partida. */
   readonly params: DifficultyParams
@@ -404,6 +406,8 @@ export interface PublicEnigma {
 export type PublicDifficultyParams = DifficultyParams
 
 export interface PublicView {
+  /** v1.4: o caso (tema) da partida. A interface escolhe os textos e os nomes por ele. */
+  readonly themeId: string
   readonly level: LevelId
   readonly params: PublicDifficultyParams
   readonly cast: Cast

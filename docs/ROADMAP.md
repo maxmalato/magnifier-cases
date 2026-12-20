@@ -23,6 +23,7 @@ A ordem é **motor, gerador, solucionador, bots e simulação antes de qualquer 
 | 10 – v1.2: enigmas | Concluída em 18/12/2026 | `v1.2` |
 | Correção v1.2.1: aviso de versão nova (PWA) | Concluída em 18/12/2026 | `v1.2.1` |
 | 11 – v1.3: maleta de evidências, desafio do dia e revelação em história | Concluída em 19/12/2026 | `v1.3` |
+| 12 – v1.4: caso novo "A lanterna do acampamento sumiu" | Concluída em 20/12/2026 | `v1.4` |
 
 ## Etapa 0 – Fundação
 
@@ -222,6 +223,26 @@ Andamento:
 - **Passo 5 (Como jogar e fechamento):** aprovado pelo dono em 19/12/2026. O treino ganhou um passo (20 no total): logo depois de riscar a primeira evidência (os óculos, da pergunta ao Vovô Nando), o painel diz "Essa pista virou uma evidência!" e destaca a aba "Maleta"; abrir a aba avança o passo. A acusação do treino continua sem a prova, para ensinar primeiro a acusação básica. E2E novos: prova e história só com o teclado, e maleta, prova, história e desafio em 320 px. E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 115 KB, meta de 150 KB; `docs/quality-checklist.md`). READMEs em PT e EN com a v1.3. Texto novo, para revisão: o painel do treino na maleta (`tutorial.case`), nos dois idiomas.
 
 **Pronto quando:** desafios dos próximos 365 dias conferidos na simulação, gerador abaixo de 50 ms por mistério, testes (unidade, propriedades, ponta a ponta e acessibilidade) passando e revisão do dono.
+
+## Etapa 12 – v1.4: caso novo "A lanterna do acampamento sumiu"
+
+Proposta em `docs/v1.4-proposal.md`, aprovada pelo dono em 19/12/2026 (sete pontos com as recomendações). Concluída em 20/12/2026, com a revisão do dono, o merge na `main` e a release `v1.4` (tag no commit do merge). Em 19/12/2026, o dono escolheu começar "outros temas" com um tema novo, o acampamento (entre acampamento, museu e circo).
+
+- Caso novo com outro elenco, lugares, características, pistas e história; mesmas regras, níveis e relógio.
+- Escolha do caso no lobby, na sala online e na mesa; desafio do dia por caso.
+- O tema deixa de estar fixo no código (interface, servidor, formatadores, simulação).
+
+**Passo 1 (conteúdo), aprovado em 19/12/2026:** fichas dos 10 suspeitos e 10 lugares, 16 características (9 novas), 20 modelos de pista, evidências, motivos, história e símbolos do cadeado, em PT e EN (`packages/content/src/camp-lantern/`). Testes de leitura e de consistência para os dois casos. Desenhos novos das características e dos símbolos. A coruja passou a se chamar Pipoca, para não repetir o símbolo Lua do cadeado. O conteúdo ainda não está ligado ao jogo; isso é o passo 2.
+
+**Passo 2 (tema como dado), aprovado em 20/12/2026:** registro dos casos em `packages/content` (`themes`, `themeKit`); `themeId` no estado e na `PublicView`; formatadores, história e símbolos por caso; `dailySeed` com o caso (o bolo com a semente de antes); `RoomConfig.theme` no protocolo e no servidor (caso desconhecido é recusado); `--theme` na simulação; a interface recebe o caso pelo contexto do Svelte. Os textos da interface que falavam da festa e do bolo (título do relógio, "restam N ações até…" e a pergunta da prova) passaram para os dados de cada caso. Testes: registro, desafio do dia por caso, história e pistas nos dois casos, salas e vazamento nos dois casos, e uma partida online do acampamento de ponta a ponta. Nada muda no que se vê no caso do bolo.
+
+**Passo 3 (simulação), aprovado em 20/12/2026:** 10.000 mistérios por nível e por bot no acampamento (`docs/simulation/2026-12-20-v1-4-camp`). O acampamento cumpre as metas do bot ideal e da diferença ideal − aleatório e fica a cerca de 1 ponto do bolo em todos os níveis; nenhum valor mudou. Os desafios do dia dos dois casos foram conferidos (365 datas × 4 níveis × 2 casos), sem falha. A CI (`pnpm simulate:check`) passou a conferir os dois casos.
+
+**Passo 4 (interface), aprovado em 20/12/2026, com os textos novos:** escolha do caso em cartões ("Caso", com o título e uma frase de cada caso) no lobby de um aparelho, na criação da sala online e no lobby online (só quem comanda muda; os outros veem a escolha). Na mesa, o celular que comanda escolhe, e a tela grande mostra o título do caso. O aparelho lembra o último caso (`localStorage`, `magnifier-cases:case`, só o id). O briefing, o relógio, a mesa e a revelação usam o título e os textos do caso; a revelação mostra o título do caso. Desafio do dia por caso: cada caso tem o seu mistério e o seu "Vocês já jogaram este desafio." (a chave guardada ganha o caso; a do bolo segue igual à da v1.3, para não perder o que já foi jogado). Frase de cada caso (`theme.pitch`) nos dados, em PT e EN. Testes: `case-choice.ts`, `daily.ts` com o caso, e ponta a ponta (escolher o acampamento e jogar com os nomes dele, a escolha lembrada depois de recarregar, desafio do dia por caso, lobby online com quem comanda e quem entrou, sala criada já com o caso, mesa com o título; axe nos temas claro e escuro e alvos de 44 px).
+
+**Passo 5 (fechamento), aprovado em 20/12/2026:** E2E novos: escolher o caso só com o teclado (setas no grupo de rádios, contorno de foco) e telas do acampamento em 320 px (lobby com a escolha, briefing, vez, escolher suspeito, caderno e revelação). E2E, acessibilidade (axe-core, 44 px, teclado, 320 px) e medições de desempenho refeitos, todos dentro das metas (JavaScript 125 KB, meta de 150 KB; abaixo dos 130 KB que pediriam carregar o caso só quando precisar; `docs/quality-checklist.md`). READMEs em PT e EN com a seção "Casos" e a v1.4. A versão mostrada na tela inicial passou para 1.4.0 (estava em 1.2.1 desde a v1.2.1).
+
+**Pronto quando:** o acampamento cumprir as metas de vitória na simulação, os desafios do dia dos dois casos estiverem conferidos, os testes (unidade, propriedades, ponta a ponta e acessibilidade) passarem e o dono revisar.
 
 ## Depois da v1
 

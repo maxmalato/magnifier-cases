@@ -22,6 +22,7 @@ const ptBR = {
   'home.playLocalHint': 'De 2 a 6 detetives em volta da mesma tela. Bots completam a equipe.',
 
   'lobby.title': 'Montar a equipe',
+  'lobby.case': 'Caso',
   'lobby.level': 'Nível',
   'lobby.levelInfo': '{suspects} suspeitos · {places} lugares · começa às {start}',
   'lobby.seats': 'Detetives',
@@ -44,16 +45,12 @@ const ptBR = {
   'level.expert': 'Perito',
   'level.legend': 'Lenda',
 
-  'briefing.clockTitle': 'Começa às {start}, festa às {deadline}',
   'briefing.clockText.one': '{n} ação de {minutes} minutos. A equipe começa {square}.',
   'briefing.clockText.other': '{n} ações de {minutes} minutos. A equipe começa {square}.',
   'briefing.suspects': '{n} suspeitos',
   'briefing.places': '{n} lugares',
   'briefing.order': 'Ordem dos detetives',
   'briefing.start': 'Começar a investigação',
-
-  'clock.left.one': 'Resta 1 ação até a festa das {deadline}',
-  'clock.left.other': 'Restam {n} ações até a festa das {deadline}',
 
   'turn.of': 'Vez de {name}',
   'turn.botThinking': '{name} está pensando…',
@@ -345,7 +342,6 @@ const ptBR = {
   'case.toldBy': 'Contado {suspect}',
   'accuse.prove': 'Provar o caso (se quiserem)',
   'accuse.proveSuspect': 'Qual evidência mostra que foi {suspect}?',
-  'accuse.provePlace': 'Qual evidência mostra o bolo {place}?',
   'accuse.noProof': 'Acusar sem provar',
   'story.title': 'A história do caso',
   'story.showAll': 'Ver tudo',
@@ -381,6 +377,7 @@ const en: Record<MessageKey, string> = {
   'home.playLocalHint': '2 to 6 detectives around the same screen. Bots fill the team.',
 
   'lobby.title': 'Build the team',
+  'lobby.case': 'Case',
   'lobby.level': 'Level',
   'lobby.levelInfo': '{suspects} suspects · {places} places · starts at {start}',
   'lobby.seats': 'Detectives',
@@ -403,16 +400,12 @@ const en: Record<MessageKey, string> = {
   'level.expert': 'Expert',
   'level.legend': 'Legend',
 
-  'briefing.clockTitle': 'Starts at {start}, party at {deadline}',
   'briefing.clockText.one': '{n} action of {minutes} minutes. The team starts {square}.',
   'briefing.clockText.other': '{n} actions of {minutes} minutes. The team starts {square}.',
   'briefing.suspects': '{n} suspects',
   'briefing.places': '{n} places',
   'briefing.order': 'Detectives in order',
   'briefing.start': 'Start investigating',
-
-  'clock.left.one': '1 action left until the {deadline} party',
-  'clock.left.other': '{n} actions left until the {deadline} party',
 
   'turn.of': "{name}'s turn",
   'turn.botThinking': '{name} is thinking…',
@@ -702,7 +695,6 @@ const en: Record<MessageKey, string> = {
   'case.toldBy': 'Told {suspect}',
   'accuse.prove': 'Prove the case (optional)',
   'accuse.proveSuspect': 'Which evidence shows it was {suspect}?',
-  'accuse.provePlace': 'Which evidence shows the cake {place}?',
   'accuse.noProof': 'Accuse without proof',
   'story.title': 'The story of the case',
   'story.showAll': 'Show all',

@@ -1,6 +1,8 @@
 // Desafio do dia (v1.3, docs/v1.3-proposal.md, seção 3): a data vem do calendário do aparelho
-// (funciona sem internet). O aparelho lembra só, por data e nível, que o desafio foi jogado e,
-// na vitória, o horário do relógio. Nada de nome, apelido, sequência de dias ou ranking.
+// (funciona sem internet). O aparelho lembra só, por data, nível e caso (v1.4), que o desafio
+// foi jogado e, na vitória, o horário do relógio. Nada de nome, apelido, sequência de dias ou
+// ranking.
+import { defaultThemeId, type ThemeId } from '@magnifier-cases/content'
 import { isDailyDate, type LevelId } from '@magnifier-cases/engine'
 
 const STORAGE_KEY = 'magnifier-cases:daily'
@@ -29,7 +31,9 @@ export function dailyLabel(date: string, locale: string): string {
   )
 }
 
-const keyOf = (date: string, level: LevelId) => `${date}|${level}`
+/** O caso original fica com a chave da v1.3 (o que já foi jogado continua lembrado). */
+const keyOf = (date: string, level: LevelId, theme: ThemeId) =>
+  theme === defaultThemeId ? `${date}|${level}` : `${date}|${level}|${theme}`
 
 function read(storage: Storage | undefined): Store {
   try {
@@ -59,9 +63,10 @@ const defaultStorage = (): Storage | undefined => {
 export function dailyRecord(
   date: string,
   level: LevelId,
+  theme: ThemeId,
   storage: Storage | undefined = defaultStorage(),
 ): DailyRecord | null {
-  return read(storage)[keyOf(date, level)] ?? null
+  return read(storage)[keyOf(date, level, theme)] ?? null
 }
 
 /**
@@ -71,15 +76,16 @@ export function dailyRecord(
 export function rememberDaily(
   date: string,
   level: LevelId,
+  theme: ThemeId,
   solvedAt: string | null,
   storage: Storage | undefined = defaultStorage(),
 ): void {
   if (!isDailyDate(date)) return
   const store = read(storage)
-  const previous = store[keyOf(date, level)]
+  const previous = store[keyOf(date, level, theme)]
   const best =
     previous?.solvedAt && (!solvedAt || previous.solvedAt < solvedAt) ? previous.solvedAt : solvedAt
-  store[keyOf(date, level)] = { solvedAt: best }
+  store[keyOf(date, level, theme)] = { solvedAt: best }
   const recent = [...new Set(Object.keys(store).map((k) => k.split('|')[0] ?? ''))]
     .sort()
     .slice(-KEEP_DAYS)

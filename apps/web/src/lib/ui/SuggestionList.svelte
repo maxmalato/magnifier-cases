@@ -4,6 +4,10 @@
   import type { OnlineControls } from '../game/controller.ts'
   import { suggestionText } from '../text.ts'
   import { t, ui } from '../locale.svelte.ts'
+  import { useTheme } from '../theme.ts'
+
+  // v1.4: nomes e textos do caso da partida
+  const kit = useTheme()
 
   let {
     online,
@@ -23,7 +27,7 @@
         <li class:mine={s.seat.id === online.mySeat}>
           {t('suggest.by', {
             name: s.seat.name,
-            what: suggestionText(s.target, ui.locale, puzzle),
+            what: suggestionText(kit, s.target, ui.locale, puzzle),
           })}
         </li>
       {/each}

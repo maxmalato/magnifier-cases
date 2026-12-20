@@ -2,11 +2,13 @@
 // servidor aplica as ações; aqui só se envia o pedido, mostra a visão pública e monta as telas
 // de resultado a partir dos eventos. O OK de cada tela só fecha a tela neste aparelho.
 import { suggest as hintFor, type Decision } from '@magnifier-cases/bots'
-import type { Action, GameEvent, PublicView, SeatId } from '@magnifier-cases/engine'
+import type { ThemeId } from '@magnifier-cases/content'
+import type { Action, GameEvent, LevelId, PublicView, SeatId } from '@magnifier-cases/engine'
 import { TABLE_SEAT, type Notice } from '@magnifier-cases/kit'
 import {
   decodeSuggestion,
   type MagnifierRoomView,
+  type RoomConfig,
   type SuggestionTarget,
 } from '@magnifier-cases/protocol'
 import {
@@ -242,15 +244,30 @@ export class OnlineGame implements GameController {
 
   // ---------- comandos da sala ----------
 
-  setLevel(level: string) {
-    const daily = this.room?.config.daily
-    this.connection.send({ type: 'config', config: daily ? { level, daily } : { level } })
+  /** Manda a configuração da sala com uma mudança; o resto (nível, desafio, caso) fica. */
+  #setConfig(change: Partial<RoomConfig>) {
+    const current = this.room?.config ?? { level: 'apprentice' }
+    const next = { ...current, ...change }
+    const config: RoomConfig = {
+      level: next.level,
+      ...(next.daily ? { daily: next.daily } : {}),
+      ...(next.theme ? { theme: next.theme } : {}),
+    }
+    this.connection.send({ type: 'config', config })
+  }
+
+  setLevel(level: LevelId) {
+    this.#setConfig({ level })
   }
 
   /** Liga ou desliga o desafio do dia (v1.3) com a data deste aparelho. */
   setDaily(date: string | null) {
-    const level = this.room?.config.level ?? 'apprentice'
-    this.connection.send({ type: 'config', config: date ? { level, daily: date } : { level } })
+    this.#setConfig({ daily: date ?? undefined })
+  }
+
+  /** v1.4: troca o caso da sala (só quem comanda; o servidor confere). */
+  setCase(theme: ThemeId) {
+    this.#setConfig({ theme })
   }
   addBot() {
     this.connection.send({ type: 'add-bot' })
